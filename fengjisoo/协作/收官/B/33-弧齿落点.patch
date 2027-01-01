@@ -1,0 +1,245 @@
+--- /dev/null
++++ b/Game/BitePath.hpp
+@@ -0,0 +1,82 @@
++#pragma once
++#include "Play.hpp"
++
++namespace alley::bitepath {
++// A finite segment in the axes of an existing Blocker. Tangency against an
++// exposed jamb is OK. Traversing even a thin, intact plaster cell is not.
++inline bool crosses(V a,V b,V low,V high){
++    if(simd_any(simd_min(a,b)>=high)||simd_any(simd_max(a,b)<=low))return false;
++    float enter=0,leave=1;
++    for(int k=0;k<3;++k){
++        float d=b[k]-a[k];
++        if(fabsf(d)<1.e-7f)continue;
++        float u=(low[k]-a[k])/d,w=(high[k]-a[k])/d;
++        enter=std::max(enter,std::min(u,w));
++        leave=std::min(leave,std::max(u,w));
++        if(enter>=leave)return false;
++    }
++    return true;
++}
++// Check the segment from inside the player, not from an animated lip which
++// can already be sticking through a closed shutter. Only architecture in the
++// shop wing shares this rule. The current target never blocks itself.
++inline bool open(const Game& g,V to){
++    if(g.big()||g.brokenShop())return true;
++    if(std::min(g.p.y,to.y)>.62f||std::max(g.p.y,to.y)<backWall-.16f||
++       std::min(g.p.x,to.x)>shopHalf+.19f||std::max(g.p.x,to.x)<-5.92f)return true;
++    if(g.throughSpeaker(to))return false;
++    V from=g.p;
++    from.z=g.mouth().z;
++    if((from.y<0)!=(to.y<0)){
++        float t=from.y/(from.y-to.y);
++        V at=mix(from,to,t);
++        if(fabsf(at.x)<=doorHalf){
++            if(at.z<ledge&&!g.beyondSill(at.x)&&!(g.railReady&&fabsf(at.x)<.325f))return false;
++        }else if(at.x>doorHalf&&at.x<=shopHalf){
++            if(!g.fitsInset(at.x,at.z,.013f,.027f))return false;
++        }else if(at.x< -doorHalf&&at.x>=-shopHalf){
++            if(g.chute.rip<0||fabsf(at.x-marquee::x)>marquee::half||
++               at.z<marquee::sill||at.z>marquee::lintel)return false;
++        }
++    }
++    if((from.y<sillY)!=(to.y<sillY)){
++        V gate=mix(from,to,(sillY-from.y)/(to.y-from.y));
++        if(fabsf(gate.x)<hatchHalf)
++            for(int i=0;i<bars;++i)
++                if(!g.yard.open(i)&&fabsf(gate.x-barCenter(i))<.0745f)return false;
++    }
++    if(std::max(from.y,to.y)>.01f&&std::min(from.y,to.y)<.61f&&
++       std::min(from.x,to.x)<1.04f&&std::max(from.x,to.x)>-1.04f){
++        for(int side:{-1,1}){
++            M panel=hingePose(side,g.door);
++            V hinge=pt(panel),along=vec(panel,-X*side);
++            auto local=[&](V q){
++                V d=q-hinge;
++                return v(dotp(d,along),d.x*along.y-d.y*along.x,d.z);
++            };
++            if(crosses(local(from),local(to),v(0,-.035f,0),v(shutterWidth,.035f,2.7f)))return false;
++        }
++    }
++    // Use the same active cells and door swing threshold as contactShop.
++    // Live props have independent owners and are deliberately not opaque.
++    for(const auto& wall:g.scene->walls){
++        if(wall.owner!=g.scene->shopID||wall.binding==darkroom::Plinth)continue;
++        if(wall.s==0){
++            if(!crosses(from,to,wall.lo,wall.hi))continue;
++        }else if(!crosses(wall.local(from),wall.local(to),wall.lo,wall.hi))continue;
++        if(g.liveWall(wall))return false;
++    }
++    return true;
++}
++inline bool clear(const Game& g,int j,V edge){
++    if(g.big()||j==g.scene->shopID||g.brokenShop()||std::min(g.p.y,edge.y)>.62f)return true;
++    if(!g.fragmented(j)){
++        float z=g.town[j].pos.z;
++        edge.z=clamp(g.mouth().z,z+.01f,z+std::max(.01f,2*g.scene->sites[j].half.z));
++    }
++    return open(g,edge);
++}
++inline bool clear(const Game& g,int j){
++    return g.big()||g.brokenShop()||clear(g,j,g.nearestEdge(j,g.p));
++}
++}
+--- /dev/null
++++ b/Game/BiteSkin.hpp
+@@ -0,0 +1,76 @@
++#pragma once
++#include "Play.hpp"
++namespace alley::biteskin {
++inline V onTriangle(V p,V a,V b,V c){
++    V ab=b-a,ac=c-a,ap=p-a;
++    float d1=dotp(ab,ap),d2=dotp(ac,ap);
++    if(d1<=0&&d2<=0)return a;
++    V bp=p-b;
++    float d3=dotp(ab,bp),d4=dotp(ac,bp);
++    if(d3>=0&&d4<=d3)return b;
++    float vc=d1*d4-d3*d2;
++    if(vc<=0&&d1>=0&&d3<=0&&d1>d3)return a+ab*(d1/(d1-d3));
++    V cp=p-c;
++    float d5=dotp(ab,cp),d6=dotp(ac,cp);
++    if(d6>=0&&d5<=d6)return c;
++    float vb=d5*d2-d1*d6;
++    if(vb<=0&&d2>=0&&d6<=0&&d2>d6)return a+ac*(d2/(d2-d6));
++    float va=d3*d6-d5*d4;
++    if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0&&(d4-d3)+(d5-d6)>0)
++        return b+(c-b)*((d4-d3)/((d4-d3)+(d5-d6)));
++    float det=va+vb+vc;
++    return det>1.e-22f?a+(ab*vb+ac*vc)/det:a;
++}
++
++// The ink projected by Street uses a half-width of .792 radii. Contact
++// follows this chord: near a corner, the outside teeth trail the incisors.
++// Limit the adjustment to the toothprint. Keep the old distance gate and
++// always project the result onto an actual surviving surface afterwards.
++inline V aim(const Game& g,V start){
++    V lip=g.mouth(),side=across(g.yaw),forward=heading(g.yaw);
++    float r=clamp(g.size*.176f,.029f,8.f);
++    float t=clamp(dotp(start-lip,side)/(.792f*r),-1.f,1.f);
++    V tooth=lip+side*(.792f*r*t)-forward*(.243f*r*t*t);
++    V near=unit(xy(start-g.p));
++    if(len2(near)<.5f)near=forward;
++    V offset=tooth-start;
++    // Pull back towards the source of the bite, not through a thin sheet.
++    // Keep a high/low attack high/low even if the lip is inside the panel.
++    offset-=near*std::max(.0f,dotp(offset,near));
++    offset*=std::min(.74f,.67f*r/std::max(.00001f,len(offset)));
++    return start+offset-near*((.25f+.243f*t*t)*r);
++}
++
++// An overlapping AABB is not a piece of timber. When the jaw has a known
++// surface point, honour its owning slot for the very first piece of a cut.
++// A decoration linked via next belongs to the parent slot as well.
++inline uint32_t touched(const Scene& scene,const CutPattern& cut,uint32_t removed,V hit){
++    constexpr float slack=.00022f;
++    uint32_t possible=0;
++    auto close=[&](const CutPiece& f){
++        return len2(hit-simd_clamp(hit,f.bounds.l,f.bounds.h))<=slack*slack;
++    };
++    for(const auto& f:cut.fragments)
++        if(!(f.bit&removed)&&close(f))possible|=f.bit;
++    if(!possible)return 0;
++    // After a hole opens skinContact uses these exact same cut meshes.
++    if(removed&&!(possible&(possible-1)))return possible;
++    // The supplied point can be on a moving rig or a supply of fruit that
++    // vanishes when the stand opens. A real surface must own it in either case.
++    for(const auto& f:cut.fragments){
++        if(!(possible&f.bit)||!close(f))continue;
++        const auto& mesh=scene.meshes[f.draw.mesh];
++        auto at=[&](uint32_t i){
++            auto p=scene.vertices[scene.indices[i]].p;
++            return pt(f.draw.transform,v(p.x,p.y,p.z));
++        };
++        for(uint32_t k=mesh.start;k+2<mesh.start+mesh.count;k+=3){
++            V a=at(k),b=at(k+1),c=at(k+2);
++            V lo=simd_min(a,simd_min(b,c)),hi=simd_max(a,simd_max(b,c));
++            if(len2(hit-simd_clamp(hit,lo,hi))>slack*slack)continue;
++            if(len2(onTriangle(hit,a,b,c)-hit)<=slack*slack)return f.bit;
++        }
++    }
++    return 0;
++}
++}
+--- a/Game/Toothprints.cpp
++++ b/Game/Toothprints.cpp
+@@ -1,33 +1,14 @@
+ #include "Play.hpp"
++#include "BitePath.hpp"
++#include "BiteSkin.hpp"
+ namespace alley {
+-namespace {
+-V onTriangle(V p,V a,V b,V c){
+-    V ab=b-a,ac=c-a,ap=p-a;
+-    float d1=dotp(ab,ap),d2=dotp(ac,ap);
+-    if(d1<=0&&d2<=0)return a;
+-    V bp=p-b;
+-    float d3=dotp(ab,bp),d4=dotp(ac,bp);
+-    if(d3>=0&&d4<=d3)return b;
+-    float vc=d1*d4-d3*d2;
+-    if(vc<=0&&d1>=0&&d3<=0&&d1>d3)return a+ab*(d1/(d1-d3));
+-    V cp=p-c;
+-    float d5=dotp(ab,cp),d6=dotp(ac,cp);
+-    if(d6>=0&&d5<=d6)return c;
+-    float vb=d5*d2-d1*d6;
+-    if(vb<=0&&d2>=0&&d6<=0&&d2>d6)return a+ac*(d2/(d2-d6));
+-    float va=d3*d6-d5*d4;
+-    if(va<=0&&(d4-d3)>=0&&(d5-d6)>=0&&(d4-d3)+(d5-d6)>0)
+-        return b+(c-b)*((d4-d3)/((d4-d3)+(d5-d6)));
+-    float det=va+vb+vc;
+-    return det>1.e-22f?a+(ab*vb+ac*vc)/det:a;
+-}
+-}
+ // A single closest-triangle query at impact gives the teeth an exact contact
+ // even on thin metal, shafts, a lantern shade or a wall with a window cut in it.
+ V Game::skinContact(int j,V start)const{
+     const auto& lot=scene->sites[j];
+     const auto& cut=scene->patterns[j];
+     M root=lotRoot(j);V best=start;
++    start=biteskin::aim(*this,start);
+     float err=1e24f;
+     auto surface=[&](int id,M model){
+         if(id<0)return;
+@@ -44,7 +25,7 @@
+             V a=get(k),b=get(k+1),c=get(k+2);
+             V lo=simd_min(a,simd_min(b,c)),hi=simd_max(a,simd_max(b,c));
+             if(len2(start-simd_clamp(start,lo,hi))>=err)continue;
+-            V hit=onTriangle(start,a,b,c);
++            V hit=biteskin::onTriangle(start,a,b,c);
+             float d=len2(hit-start);if(d>=err)continue;
+             best=hit;err=d;
+         }
+@@ -77,7 +58,7 @@
+         V edge=nearestEdge(j,p);
+         edge.z=clamp(hit.z,town[j].pos.z+.033f,town[j].pos.z+s.half.z*1.73f);
+         hit=skinContact(j,mix(edge,hit,.18f));
+-        if(len(hit-mouth())>size*1.64f+.151f)return;
++        if(len(hit-mouth())>size*1.64f+.151f||!bitepath::open(*this,hit))return;
+         *chosen={j,-1,pt(simd_inverse(lotRoot(j)),hit),radius,time,-40};
+     }else{
+         auto& item=food[f];
+--- a/Game/Breakage.cpp
++++ b/Game/Breakage.cpp
+@@ -1,4 +1,5 @@
+ #include "Play.hpp"
++#include "BiteSkin.hpp"
+ #include <bit>
+ #include <optional>
+ #include <unordered_map>
+@@ -566,6 +567,15 @@
+         int before=std::popcount(state.removed);
+         int requested=int(ceilf(.724f*cut.groups*(1.f-float(state.hp)/spec.hp)));
+         int n=std::min(cut.groups-1,std::max(before+1,requested));
++        // Only a direct bite has a projected skin contact. First follow
++        // that tooth, then keep the original support order and piece count.
++        if(before<n&&!quiet&&q>.32f*size&&s.kind!=K::Workshop&&s.kind!=K::Arch&&
++           (spec.material==Break::Steel||spec.material==Break::Timber)){
++            if(auto bit=biteskin::touched(*scene,cut,state.removed,localPoint)){
++                state.removed|=bit;
++                ++before;
++            }
++        }
+         while(before<n){
+             float best=1.e28f;uint32_t bit=0;
+             for(int i=0;i<cut.groups;i++){

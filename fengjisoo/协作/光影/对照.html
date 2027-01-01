@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一口老街 · M2 实机对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#f8efda;--gold:#f5bf70;--fade:#a7bdb2;--line:#38504b;--sea:#112722;--paper:#e7caa2;--red:#b53e25}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 12% 0,#213c34,transparent 59vw),#0c1a19;font:15px/1.6 -apple-system,"PingFang SC",sans-serif}
+button,input{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+button{cursor:pointer;background:none;border:none;border-radius:4px;padding:6px 10px}
+button:hover{background:#ffffff12}button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1280px;width:94%;margin:auto;padding:22px 0 36px}
+header,.caption,footer,.edition,.switch,.brand,.select{display:flex;align-items:center}
+header,.caption,footer{justify-content:space-between;gap:16px}
+.brand{gap:13px}
+.emblem{width:52px;height:52px}
+h1,h2,p{margin:0}
+h1{font:800 26px/1.2 "Songti SC",STSong,serif;letter-spacing:.09em}
+small,.num,.spec{font:600 11px/1.6 ui-monospace,"SF Mono",monospace;letter-spacing:.09em;color:var(--gold);text-transform:uppercase}
+.edition{gap:14px;color:var(--fade);font-size:13px}
+.edition b{color:var(--ink);font-weight:600}
+.switch{gap:2px;border:1px solid var(--line);border-radius:8px;padding:3px;background:#08161275}
+.switch button{font-size:13px;min-width:62px}
+.switch [aria-pressed=true]{background:var(--paper);color:#22281e;font-weight:700}
+nav{padding:0 0 6px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center;margin:14px 0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+nav button{flex:1 0 auto;position:relative;white-space:nowrap;color:#c0d1c4;font-size:14px}
+nav button[aria-pressed=true]{background:#f5bf7016;color:var(--gold);font-weight:600}
+nav button[aria-pressed=true]:after{content:"";position:absolute;height:2px;background:var(--gold);bottom:-6px;left:8px;right:8px}
+figure{position:relative;width:min(100%,max(62vw,calc((100svh - 295px) * 1.777778)));aspect-ratio:16/9;margin:0 auto;border-radius:8px;overflow:hidden;isolation:isolate;--split:50%;background:#09120f;box-shadow:0 2px 14px #0003}
+figure img{width:100%;height:100%;display:block;position:absolute;top:0;left:0;pointer-events:none;user-select:none}
+#before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#slider{position:absolute;inset:0;margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:3;touch-action:pan-y}
+figure:has(#slider:focus-visible){outline:2px solid var(--gold);outline-offset:4px}
+#pin{position:absolute;pointer-events:none;top:0;bottom:0;left:var(--split);width:2px;margin-left:-1px;background:#fff4d9;box-shadow:0 0 7px #37230a77}
+#pin svg{position:absolute;width:39px;height:39px;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 1px 4px #24190055)}
+.caption{margin:18px 0 24px}
+.num{font-size:13px}.num span{color:var(--fade)}
+h2{font:700 24px/1.5 "Songti SC",STSong,serif;letter-spacing:.055em}p{color:#c3d0c5}
+.select{align-items:stretch;gap:8px;flex-shrink:0}
+.select>*{padding:7px 13px;display:flex;align-items:center;justify-content:center;background:#213933;border:1px solid #39564f;color:var(--ink);border-radius:7px}
+.select button{font-size:19px;line-height:1}
+.select a{font-size:13px}
+footer{padding:14px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--fade);flex-wrap:wrap}
+footer b{color:var(--gold)}
+footer a{color:var(--ink);white-space:nowrap}
+footer div{display:flex;gap:15px}
+[hidden]{display:none!important}
+@media(max-height:860px) and (min-width:760px){main{padding-top:13px}figure{width:min(100%,max(680px,calc((100svh - 265px) * 1.777778)))}nav{margin:9px 0 11px}.caption{margin:12px 0 15px}h2{font-size:22px}.num{display:inline-block;float:left;margin-right:14px;margin-top:6px}}
+@media(max-width:759px){main{width:94%;padding-top:12px}header{gap:6px}.brand{gap:8px}h1{font-size:19px}.emblem{width:36px;height:36px}small{font-size:9px}.edition{display:none}.switch button{font-size:12px;min-width:auto;padding:6px 8px}figure{width:100%}.caption{flex-direction:column;align-items:flex-start;gap:14px}.num{font-size:11px}h2{font-size:22px}p{font-size:14px}footer div{gap:10px;flex-wrap:wrap}footer{gap:6px;font-size:12px}#pin svg{width:30px;height:30px}}
+@media(max-width:400px){header{flex-wrap:wrap}.brand{flex:1 0 auto}nav{margin:10px 0}.switch button{white-space:nowrap}.caption{margin-top:10px}.emblem{height:30px;width:30px}}
+@media(max-width:348px){.brand{justify-content:center}.switch,.select{width:100%;justify-content:center}.switch button{flex:1}.select a{flex:1}}
+</style>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg class="emblem" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#ab3820" stroke="#f4c47b" stroke-width="2"/><circle cx="28" cy="28" r="22" fill="none" stroke="#efb879" stroke-opacity=".6" stroke-dasharray="1.3 2.55"/><path d="M38 9 11 31h15l-8 16 28-25H31z" fill="#ffe6ac"/></svg>
+    <div><h1>一口老街</h1><small>Apple M2 · Metal</small></div>
+  </div>
+  <div class="edition"><b>同机位实机画面</b><span>均衡档　1152 × 648</span></div>
+  <div class="switch" role="group" aria-label="画面对照方式">
+    <button data-pos="100">提升前</button><button data-pos="50" aria-pressed="true">拖动对照</button><button data-pos="0">最新版</button>
+  </div>
+</header>
+<nav aria-label="游戏场景"></nav>
+<figure id="frame">
+  <img id="now" alt="最新版" draggable="false">
+  <img id="before" alt="提升前" draggable="false">
+  <div id="pin"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.6" fill="#102724" stroke="#fff4d9" stroke-width="2"/><path d="m16 14-6 6 6 6m8-12 6 6-6 6" stroke="#ffda97" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <input id="slider" type="range" aria-label="分界线位置，左侧为提升前，右侧为最新版" min="0" max="100" step=".1" value="50">
+</figure>
+<section class="caption">
+  <div aria-live="polite">
+    <div class="num"><b id="number"></b> <span>/ 10</span></div>
+    <h2 id="title"></h2>
+    <p id="desc"></p>
+  </div>
+  <div class="select">
+    <button id="prev" aria-label="上一个场景">←</button>
+    <a id="orig" target="_blank" rel="noopener">查看新版原图 ↗</a>
+    <button id="next" aria-label="下一个场景">→</button>
+  </div>
+</section>
+<footer>
+  <div><span>左侧为提升前，右侧为最新版</span><span>按 ↑ ↓ 换场景，← → 拖动</span></div>
+  <div><b>精细档 2048</b>
+    <a href="实机/灯丝.png" target="_blank" rel="noopener">收音机 ↗</a>
+    <a href="实机/飞板.png" target="_blank" rel="noopener">冲出屋门 ↗</a>
+    <a href="实机/夜航.png" target="_blank" rel="noopener">江桥夜航 ↗</a>
+  </div>
+</footer>
+<noscript>浏览器需要允许本地脚本才能拖动。可直接在同目录的「实机」文件夹里查看图片。</noscript>
+</main>
+<script>
+const shots=[
+  {
+    "id": "radio",
+    "key": "收音机",
+    "title": "灯丝初亮",
+    "desc": "看四支电子管里的螺旋灯丝、黄铜压圈和木板上的暖光。",
+    "old": "起点/收音机.png",
+    "current": "实机/收音机.png"
+  },
+  {
+    "id": "tug81",
+    "key": "刻度盘",
+    "title": "第一口",
+    "desc": "侧光落在咬开的漆木瓣上，开合时还能看清牙尖和铜鸟哨。",
+    "old": "../全景/实机/刻度盘.png",
+    "current": "实机/刻度盘.png"
+  },
+  {
+    "id": "door",
+    "key": "修理铺",
+    "title": "门口的阳光",
+    "desc": "从暗处看向窗外，先看小巴车顶和门框的亮边，再看树梢。",
+    "old": "起点/修理铺.png",
+    "current": "实机/修理铺.png"
+  },
+  {
+    "id": "plank",
+    "key": "冲出橘子门",
+    "title": "冲出橘子门",
+    "desc": "木板飞散时，小巴、门闩和咬落的碎片留在焦内。",
+    "old": "起点/冲出橘子门.png",
+    "current": "实机/冲出橘子门.png"
+  },
+  {
+    "id": "market",
+    "key": "江桥街站",
+    "title": "江桥街站",
+    "desc": "看看左边街坊的斗笠和围裙，再对比公交车的车漆与远处的码头。",
+    "old": "起点/江桥街站.png",
+    "current": "实机/江桥街站.png"
+  },
+  {
+    "id": "b0320",
+    "key": "铜壶厨房",
+    "title": "果酱罐滚下桌",
+    "desc": "天窗的斜光穿过屋梁，沿着翻倒的木桌落到地板上。",
+    "old": "../全景/实机/铜壶厨房.png",
+    "current": "实机/铜壶厨房.png"
+  },
+  {
+    "id": "seat227",
+    "key": "风车玩具店",
+    "title": "玩具车逃跑了",
+    "desc": "发条鼠靠近车尾，观察后方坐垫的织纹和地板上的明暗分区。",
+    "old": "../全景/实机/风车玩具店.png",
+    "current": "实机/风车玩具店.png"
+  },
+  {
+    "id": "b9172",
+    "key": "沉船花园",
+    "title": "水下的折光",
+    "desc": "交错的波纹把亮斑投到水底。沿着沙地的光带，看它经过石柱和珊瑚。",
+    "old": "../全景/实机/沉船花园.png",
+    "current": "实机/沉船花园.png"
+  },
+  {
+    "id": "night0",
+    "key": "灯市",
+    "title": "灯市入夜",
+    "desc": "看钟楼背光、沿街灯笼、远处桥拱的灯带和水面的倒影。",
+    "old": "../全景/实机/灯市.png",
+    "current": "实机/灯市.png"
+  },
+  {
+    "id": "wheel",
+    "key": "游乐港",
+    "title": "港湾全景",
+    "desc": "山脊上有树丛和岩石水痕。水下深浅色带与水面细波的尺度不同。",
+    "old": "起点/游乐港.png",
+    "current": "实机/游乐港.png"
+  }
+];
+
+const $ = id => document.getElementById(id);
+const slider=$('slider'), stage=$('frame'), modes=[...document.querySelectorAll('[data-pos]')];
+const nav=document.querySelector('nav');
+let index=-1, requested=-1, turn=0;
+const tabs=shots.map((scene,i)=>{
+  const button=document.createElement('button');
+  button.textContent=scene.key;
+  button.onclick=()=>openScene(i);
+  nav.appendChild(button);
+  return button;
+});
+function split(value){
+  const x=Math.min(100, Math.max(0, Number(value)));
+  stage.style.setProperty('--split', x+'%');
+  $('pin').hidden=x===0||x===100;
+  slider.value=x;
+  slider.setAttribute('aria-valuetext','提升前 '+Math.round(x)+'%，最新版 '+Math.round(100-x)+'%');
+  modes.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.pos)===(x===0?0:x===100?100:50))));
+}
+function load(url){
+  return new Promise((resolve,reject)=>{
+     const img=new Image();
+     img.onload=()=>resolve(img);
+     img.onerror=reject;
+     img.src=url;
+  });
+}
+async function openScene(num){
+  const i=(num+shots.length)%shots.length, scene=shots[i], which=++turn;
+  requested=i;
+  stage.setAttribute('aria-busy','true');
+  try{
+    const [prior,latest]=await Promise.all([load(scene.old),load(scene.current)]);
+    if(turn!==which)return;
+    if(prior.naturalWidth!==latest.naturalWidth||prior.naturalHeight!==latest.naturalHeight)throw new Error();
+    index=i;
+    $('now').src=latest.src;
+    $('before').src=prior.src;
+    $('now').alt=scene.key+'，最新版';
+    $('before').alt=scene.key+'，提升前';
+    $('orig').href=latest.src;
+    $('title').textContent=scene.title;
+    $('desc').textContent=scene.desc;
+    $('number').textContent=String(index+1).padStart(2,'0');
+    tabs.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===index)));
+    const target=tabs[i];
+    if(target.offsetLeft-nav.offsetLeft<nav.scrollLeft||target.offsetLeft+target.offsetWidth-nav.offsetLeft>nav.scrollLeft+nav.clientWidth){
+      nav.scrollLeft=target.offsetLeft-nav.offsetLeft-(nav.clientWidth-target.offsetWidth)/2;
+    }
+  }catch(e){
+    if(turn===which){
+      $('title').textContent='图片未能打开';
+      $('desc').textContent='请将对照页和它所在的文件夹留在工程目录里。';
+    }
+  }finally{if(turn===which)stage.removeAttribute('aria-busy');}
+}
+slider.oninput=()=>split(slider.value);
+modes.forEach(b=>b.onclick=()=>split(b.dataset.pos));
+$('prev').onclick=()=>openScene(requested-1);
+$('next').onclick=()=>openScene(requested+1);
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const n=e.shiftKey?1:4;
+  switch(e.key){
+    case 'ArrowLeft':split(Number(slider.value)-n);break;
+    case 'ArrowRight':split(Number(slider.value)+n);break;
+    case 'ArrowUp':openScene(requested-1);break;
+    case 'ArrowDown':openScene(requested+1);break;
+    default:return;
+  }
+  e.preventDefault();
+});
+split(50);
+openScene(Math.max(0,shots.findIndex(s=>s.id===location.hash.slice(1))));
+</script>
+</body>
+</html>

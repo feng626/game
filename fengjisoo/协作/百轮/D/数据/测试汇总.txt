@@ -1,0 +1,76 @@
+[test]
+Pass: four routes, two round trips, four held key variations, gate check.
+
+[fractures]
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 107 direction tests with distinct removals.
+
+[courtyard]
+Pass: 35 different saves from 3.0, including new and finished runs.
+Pass: all 19 domino starts ring the gong.
+Pass: 4/4 courtyard expeditions
+
+[expedition]
+Pass: 13 saves from 2.0, including after the bridge.
+Finished 4/4 long expeditions.
+
+[tour]
+Finished 4/4 real input paths
+
+[archive]
+Pass: 209 round trips from shop to whale, plus 1045 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 166.60s, 2824 meals, 246 buildings, 3 keys, 2 baskets, 36 achievements
+
+[stress]
+Stress passed. 414315 random steps starting from 31 stages, 248 reloads, peak 5249 objects per shot, 52 tracks, 3712000 stereo frames, peak 0.848.
+
+[checkpoint]
+Pass: 24 atomic writes, restart backup, recovery from truncated file and read-back in a separate slot.
+
+[listen]
+Mix: checked 18300000 samples in memory, peak 0.4482, RMS 0.0321
+
+[season]
+Pass: three 4.0 checkpoints, upgraded and saved.
+Completed 14/14 new-game paths.
+
+[sightline]
+Door turn. 854 panel instances, 2 crossings, 0 unprotected.
+Sightline PASS. 13529 viewpoints, 98 near cutaways, 6 radio crossings, 0 blocked.
+
+[trail]
+River trip PASS. 720 meals 14 buildings 59 forms. 225.52s. 960 saves. Basket 7
+
+[challenges]
+Pass: 12 courses x2, clock, record and isolated save.
+
+[small]
+Pass: 209 round trips from shop to whale, plus 1045 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 252.02s, 1501 meals, 89 buildings, 3 keys, 2 baskets, 36 achievements
+
+[mixyard]
+Mix: checked 20828000 samples in memory, peak 0.4858, RMS 0.0307
+
+[finish]
+Finish checks passed
+
+[century]
+Century PASS: 553 exact reloads, 120 invalid states rejected without side effects
+
+[BiteDebris]
+B / debris checks complete
+
+[gpu-direct]
+Soda input PASS. 3 lids, Return, keypad and pressure lock.
+Roof input PASS. Clipper, hold and release front camera.
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 12 separate challenges, results, hop and restart.
+Offscreen check PASS. direct, 1600x900, MSAA x4, 11.27 sim seconds, street 5.750, 159 samples. GPU p50 16.04 ms, p95 19.46 ms.
+
+[gpu-loft]
+Soda input PASS. 3 lids, Return, keypad and pressure lock.
+Roof input PASS. Clipper, hold and release front camera.
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 12 separate challenges, results, hop and restart.
+Offscreen check PASS. loft, 1600x900, MSAA x4, 16.40 sim seconds, street 15.158, 236 samples. GPU p50 16.82 ms, p95 20.06 ms.
+
+[metal]
+2026-12-27 12:45:19.428 compile[55178:2658636] Apple M2   12 original functions, 12 saved entries
+

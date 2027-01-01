@@ -1,0 +1,204 @@
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -239,84 +239,148 @@
+         // A doubled indigo bench apron hangs on the fixed panel under the cinema window.
+         // Keep it inside the original collision slab, on the same shard as its peg.
+         at(v(-doorHalf-(shopHalf-doorHalf)/6,0),[&]{
+-            Mat canvas(0x577ca1,Straw,.53f,.91f),hem(0x8298a6,Straw,.48f,.87f);
+-            Mat leather(0xac7545,Straw,.43f,.85f),iron(0x794932,WornSteel,.3f,.55f,.37f);
++            Mat canvas(0x5479a0,Straw,.53f,.91f),hem(0x91a6ad,Straw,.48f,.87f);
++            Mat leather(0xb47e4a,Straw,.43f,.85f),iron(0x75472f,WornSteel,.3f,.55f,.37f);
++            Mat thread(0xe5c696,Chalk,1,.89f);
+             struct Row{float z,half,shift,slant;};
+             constexpr Row cut[]={{.244,.171,-.014,.018},{.259,.174,-.013,.017},
+-                {.361,.187,-.008,.012},{.463,.191,.002,.009},{.477,.192,.004,.009},
++                {.353,.187,-.008,.012},{.473,.191,.002,.009},{.49,.192,.004,.009},
+                 {.532,.19,.008,.006},{.561,.153,.011,.012},{.667,.111,.005,.005},
+-                {.723,.104,.001,.008},{.755,.101,-.003,.006},{.766,.10,-.003,.006}};
+-            constexpr float u[]={-1,-.94f,-.73f,-.51f,-.24f,0,.21f,.49f,.71f,.94f,1};
+-            constexpr float fold[]={-.34f,-.17f,.90f,-.54f,.42f,.82f,-.62f,.31f,.75f,-.39f,-.27f};
++                {.723,.104,.001,.008},{.751,.102,-.003,.006},{.766,.10,-.003,.006}};
++            constexpr float u[]={-1,-.94f,-.67f,-.51f,-.24f,0,.21f,.49f,.67f,.94f,1};
++            // Creases fan out below the neck tape and gather under the pocket.
++            constexpr float skirt[]={-.42f,.13f,.96f,-.71f,.31f,.85f,-.57f,.16f,.81f,-.44f,-.24f};
++            constexpr float bib[]={-.34f,.68f,.86f,.12f,-.85f,-.17f,.81f,-.52f,.79f,.51f,-.33f};
+             V cloth[11][11];
++            float pleat[11][11];
+             for(int j=0;j<=10;j++)for(int i=0;i<=10;i++){
+                 auto a=cut[j];
+-                float t=u[i],pleat=fold[i]*(.010f-.00061f*j);
+-                cloth[j][i]=v(a.shift+a.half*t,-.034f-pleat-.002f*sinf(j*.92f+t*3),
+-                              a.z+a.slant*t-.006f*(1-t*t));
+-            }
+-            V back=Y*.0025f;
+-            for(int side:{0,1})for(int j=0;j<=10;j++)for(int i=0;i<=10;i++){
+-                V p=cloth[j][i]+back*side;
++                float t=u[i],gather=smooth(.32f,.744f,a.z);
++                float f=pleat[j][i]=mix(skirt[i],bib[i],gather);
++                float sag=(1.f-t*t)*(j<=2?.021f:.009f);
++                V p=v(a.shift+a.half*t,-.0345f-.009f*f,a.z+a.slant*t-sag);
++                if(j<=2)p.z-=.013f*(1.f-smooth(0.f,.56f,fabsf(t+.24f)));
++                if(j==10)p.y=-.028f-.003f*f;
++                // One corner of the old repair was pulled out of square.
++                if(i==6&&(j==7||j==8))p+=v(-.008f,0,j==7?-.009f:-.004f);
++                if(i==8&&j==8)p.z+=.007f;
++                cloth[j][i]=p;
++            }
++            for(int j=0;j<=10;j++)for(int i=0;i<=10;i++){
++                V p=cloth[j][i];
+                 V du=cloth[j][std::min(i+1,10)]-cloth[j][std::max(0,i-1)];
+                 V dv=cloth[std::min(j+1,10)][i]-cloth[std::max(0,j-1)][i];
+-                Mat dye=(i==0||i==10||j==0||j==10?hem:canvas).tint(.94f+fold[i]*.13f+.009f*j);
+-                auto k=vertex(p,unit(crossp(du,dv))*(side?-1:1),uv(p.x,p.z),side?canvas.tint(.61f):dye);
++                bool border=i==0||i==10||j==0||j==10;
++                Mat dye=(border?hem:canvas).tint(.87f+pleat[j][i]*.235f+.012f*j);
++                float shade=(j==2&&i>=3&&i<=7)?.63f:(j==1||j==9)?.86f:1.f;
++                auto k=vertex(p,unit(crossp(du,dv)),uv(p.x,p.z),dye,shade);
+                 if(!i||!j)continue;
+                 bool pocket=(j==3||j==4)&&i>=4&&i<=7,patch=j==8&&(i==7||i==8);
+-                if(side)quadI(k-1,k,k-11,k-12);
+-                else if(!pocket&&!patch)quadI(k-12,k-11,k,k-1);
+-            }
+-            auto edge=[&](V a,V b){quad(a,a+back,b+back,b,hem);};
++                if(!pocket&&!patch)quadI(k-12,k-11,k,k-1);
++            }
++            // A flat lining against the panel needs only the perimeter.
++            auto lining=[](V p){p.y=-.023f;return p;};
++            Mat inside=canvas.tint(.42f);
++            uint32_t hub=vertex(v(0,-.023f,.515f),Y,uv(0,.515f),inside);
++            auto edge=[&](V a,V b,bool strap=false){
++                V c=lining(a),d=lining(b);
++                auto k=vertex(c,Y,uv(c.x,c.z),inside);
++                vertex(d,Y,uv(d.x,d.z),inside);
++                triI(k,hub,k+1);
++                if(!strap)quad(a,c,d,b,canvas.tint(.71f));
++            };
+             for(int i=0;i<10;i++){
+                 edge(cloth[0][i],cloth[0][i+1]);
+-                if(i!=1&&i!=8)edge(cloth[10][i+1],cloth[10][i]);
++                edge(cloth[10][i+1],cloth[10][i],i==1||i==8);
+                 edge(cloth[i+1][0],cloth[i][0]);edge(cloth[i][10],cloth[i+1][10]);
+             }
+-            // The pocket turns out at the lip. The small red repair follows the chest fold.
+-            auto pocket=[&](int i,int j){
+-                return cloth[j][i]-Y*((i==3||i==7||j==2)?0.f:.0068f);
++            auto sew=[&](V a,V b,float half){
++                V w=unit(crossp(Y,b-a))*half;
++                a-=Y*.0018f;b-=Y*.0018f;
++                quad(a+w,b+w,b-w,a-w,thread,-Y);
+             };
+-            for(int i=3;i<7;i++){
+-                auto a=pocket(i,3),c=pocket(i+1,3),d=pocket(i+1,4),e=pocket(i,4);
+-                quad(pocket(i,2),pocket(i+1,2),c,a,canvas.tint(.73));
+-                quad(a,c,d,e,hem);
+-                Mat inside=canvas.tint(.4f);
+-                if(i==3)tri(e,d,cloth[4][i+1],inside);
+-                else if(i==6)tri(e,d,cloth[4][i],inside);
+-                else quad(e,d,cloth[4][i+1],cloth[4][i],inside);
+-            }
++            // Only the top lip is loose. The corners and bottom share
++            // their exact vertices with the skirt, including the turn-up.
++            constexpr float load[]={0.f,.93f,1.f,.51f,0.f};
++            V belly[5],roll[5],lip[5];
++            for(int k=0;k<5;k++){
++                float pull=load[k];
++                int i=k+3;
++                auto bow=[&](V p,float depth){
++                    p.y=mix(p.y,depth,pull);
++                    p.z-=.041f*pull;
++                    return p;
++                };
++                lip[k]=bow(cloth[4][i],-.0505f);
++                roll[k]=bow(cloth[3][i],-.052f);
++                belly[k]=mix(cloth[2][i],roll[k],pull>0?.54f:0.f);
++                belly[k].y=mix(belly[k].y,-.053f,pull);
++            }
++            for(int k=0;k<4;k++){
++                int i=k+3;
++                V a=cloth[2][i],b=cloth[2][i+1],c=belly[k+1],d=belly[k];
++                Mat bag=canvas.tint(.76f+.19f*load[k+1]);
++                if(!k)tri(a,b,c,bag);
++                else if(k==3)tri(a,b,d,bag);
++                else quad(a,b,c,d,bag);
++                quad(d,c,roll[k+1],roll[k],bag.tint(.82f));
++                quad(roll[k],roll[k+1],lip[k+1],lip[k],hem.tint(.94f));
++                V l=lip[k],r=lip[k+1],m=cloth[4][i+1],n=cloth[4][i];
++                if(!k)tri(l,r,m,inside);
++                else if(k==3)tri(l,r,n,inside);
++                else quad(l,r,m,n,inside);
++                V left=mix(roll[k],l,.52f),right=mix(roll[k+1],r,.52f);
++                sew(mix(left,right,.16f),mix(left,right,.64f),.0019f);
++            }
++            // A short carpenter's pencil sits behind the loaded side.
++            at(trans(v(-.02f,-.046f,.419f))*ry(-.23f),[&]{
++                block(Z*.043f,v(.018f,.0055f,.086f),paint(0xcb872e));
++                V tip=Z*.111f,w=X*.009f,d=Y*.00275f,o=Z*.086f;
++                V corners[]={o+w-d,o+w+d,o-w+d,o-w-d};
++                for(int k=0;k<4;k++){
++                    V a=corners[k],b=corners[(k+1)%4];
++                    V l=mix(a,tip,.71f),r=mix(b,tip,.71f);
++                    quad(a,b,r,l,k%2?wood(0xe4be82):walnut);
++                    tri(l,r,tip,tire());
++                }
++            });
+             for(int i:{6,7}){
+                 V a=cloth[7][i],c=cloth[7][i+1],d=cloth[8][i+1],e=cloth[8][i];
+-                quad(a,c,d,e,Mat(i==6?0x9b4134:0xb85640,Straw,.4f,.87f));
+-                V seam=mix(e,d,.35f),w=(d-e)*.085f;
+-                V from=seam-Z*.006f+Y*.001f,to=seam+Z*.006f+Y*.001f,turn=seam-Y*.0017f;
+-                Mat thread(0xd4b887,Chalk,1,.88f);
+-                quad(from-w,from+w,turn+w,turn-w,thread);
+-                quad(turn-w,turn+w,to+w,to-w,thread);
+-            }
+-            V peg=v(0,-.037,.888);
+-            block(peg+Y*.013f,v(.038,.008,.064),iron,.003f);
+-            rod(peg+Y*.011f,peg-Y*.012f,.009f,iron,8);
+-            block(peg-Y*.013f,v(.032,.009,.032),brass(0xbb884e),.004f);
+-            V neck=peg+Z*.009f,crown=peg+Z*.024f;
+-            V innerL=neck-X*.007f,innerR=neck+X*.007f,left=crown-X*.021f,right=crown+X*.021f;
++                quad(a,c,d,e,Mat(i==6?0xac4634:0xc25b3e,Straw,.4f,.87f));
++                for(float t:{.26f,.78f}){
++                    V top=mix(e,d,t);
++                    sew(mix(top,mix(a,c,t),.145f),mix(top,mix(cloth[9][i],cloth[9][i+1],t),.39f),.0026f);
++                }
++                sew(mix(a,c,.12f)+Z*.008f,mix(a,c,.64f)+Z*.008f,.0022f);
++            }
++            V peg=v(0,-.037f,.888f);
++            block(peg+Y*.013f,v(.044f,.008f,.066f),iron);
++            rod(peg+Y*.011f,peg-Y*.01f,.011f,iron,8);
++            at(trans(peg)*rx(.5f*pi)*rz(-.37f),[&]{
++                spin(O,{{.011f,.009f},{.021f,.011f},{.0175f,.017f},{0,.017f}},brass(0xbc884c),9);
++                V h=Z*.0175f,w=X*.011f,t=Y*.0022f;
++                quad(h-w-t,h+w-t,h+w+t,h-w+t,iron,Z);
++            });
++            V back=Y*.003f,neck=peg+Z*.011f,crown=peg+Z*.032f;
++            V innerL=neck-X*.009f,innerR=neck+X*.009f,left=crown-X*.029f,right=crown+X*.029f;
+             quad(innerL,innerR,right,left,leather);
+             quad(left+back,right+back,innerR+back,innerL+back,leather);
+-            edge(innerL,innerR);edge(right,left);
++            quad(innerL,innerL+back,innerR+back,innerR,iron);
++            quad(right,right+back,left+back,left,hem);
+             for(int s:{-1,1}){
+                 int i=s<0?1:8;
+-                V a=cloth[10][i],c=cloth[10][i+1];
++                V a=cloth[10][i],c=cloth[10][i+1],ra=lining(a),rc=lining(c);
+                 auto tape=[&](V d,V e,Mat tint){
+                     quad(a,c,d,e,tint);
+-                    quad(e+back,d+back,c+back,a+back,tint);
+-                    edge(c,d);edge(e,a);
+-                    a=e;c=d;
++                    quad(e+back,d+back,rc,ra,tint);
++                    quad(c,rc,d+back,d,leather);quad(e,e+back,ra,a,leather);
++                    a=e;c=d;ra=e+back;rc=d+back;
+                 };
+-                V crease=mix((a+c)*.5f,neck,.54f)+v(s*.012,.003,-.006);
+-                V half=v(.0095,.002,s*.005);
++                V crease=mix((a+c)*.5f,neck,.54f)+v(s*.009f,-.005f,-.005f);
++                V half=v(.0125f,.0025f,s*.006f);
+                 tape(crease+half,crease-half,leather);
+-                tape(s<0?innerL:right,s<0?left:innerR,leather.tint(.83f));
++                sew(mix(a,c,.16f),mix(a,c,.84f),.0027f);
++                tape(s<0?innerL:right,s<0?left:innerR,leather.tint(.74f));
+             }
+         });
+     });

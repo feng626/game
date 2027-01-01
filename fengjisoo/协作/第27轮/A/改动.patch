@@ -1,0 +1,57 @@
+--- a/Game/ReceiverArt.cpp
++++ b/Game/ReceiverArt.cpp
+@@ -229,11 +229,49 @@
+                     quad(label(r-.131f,z),label(r,z),label(r+.116f,z+.01f),label(r-.015f,z+.01f),ink);
+                 }
+             }else if(i==1){
+-                cyl(a+Z*.164,.045,.228,wire,19);
+-                for(int k=0;k<24;k++){
+-                    float z=.069f+k*.00825f;
+-                    ring(a+Z*z,Z,.049,.0043,brass(k%3?0xd66627:0xbc5322),22,5);
+-                }
++                // Seat the coil inside the old end caps, clear of the lining and lead.
++                // Carry the wire between the two packs on the back of the paper sleeve.
++                constexpr int steps=22,around=6;
++                constexpr float radius=.0405f,pitch=.0096f,gap=.022f,span=.4f;
++                rod(a+Z*.067f,a+Z*.265f,.037f,Mat(0x603723,Solid,1,.84f),steps);
++                spin(a,{{.0365f,.186f},{.039f,.188f},{.039f,.205f},{.0365f,.207f}},
++                     Mat(0xb28b59,Straw,.144f,.88f),steps);
++                for(int j=0;j<=18*steps;j++){
++                    float turn=float(j)/steps,theta=.5f*pi+tau*(j%steps)/steps;
++                    float u=clamp((turn-11.8f)/span),rise=u*u*(3-2*u);
++                    V radial=v(cosf(theta),sinf(theta)),tangent=crossp(Z,radial);
++                    float slope=pitch+6*gap/span*u*(1-u);
++                    V up=unit(Z*(radius*tau)-tangent*slope);
++                    V p=a+radial*radius+Z*(.0695f+pitch*turn+gap*rise);
++                    Mat copper(blend(0xbf6030,0x9e4526,rise),Solid,1,.48f,.53f);
++                    uint32_t base=uint32_t(vertices.size());
++                    for(int k=0;k<around;k++){
++                        float t=tau*k/around;
++                        V n=radial*cosf(t)+up*sinf(t);
++                        vertex(p+n*.00445f,n,uv(turn,float(k)/around),copper,.86f+.14f*cosf(t));
++                    }
++                    if(j)for(int k=0;k<around;k++){
++                        auto l=base+k,r=base+(k+1)%around;
++                        quadI(l-around,l,r,r-around);
++                    }
++                }
++                // Fold a saddle around the lead and seat both feet in the former.
++                V high=a+v(.046f,0,.29f),low=a+v(.056f,-.048f,.14f);
++                V seat=mix(high,low,.091f/.15f),axis=unit(high-low);
++                V across=unit(crossp(axis,xy(seat-a)));
++                at(basis(crossp(across,axis),across,axis,seat),[&]{
++                    Mat strap(0x987249,WornSteel,.17f,.58f,.35f);
++                    auto bend=[](int k,float r){
++                        float t=pi*(clamp(k/6.f)-.5f);
++                        return v(r*cosf(t)-(k<0||k>6?.0265f:0),r*sinf(t));
++                    };
++                    V h=Z*.0052f;
++                    for(int k=-1;k<=6;k++){
++                        V l=bend(k,.0058f),r=bend(k+1,.0058f),p=bend(k,.0031f),q=bend(k+1,.0031f);
++                        quad(l-h,r-h,r+h,l+h,strap);quad(q-h,p-h,p+h,q+h,strap);
++                        quad(l+h,r+h,q+h,p+h,strap);quad(p-h,q-h,r-h,l-h,strap);
++                    }
++                });
+                 for(float z:{.064f,.27f})cyl(a+Z*z,.058,.022,trim,18,.004);
+                 line({a+Z*.274,a+Z*.29-X*s*.046,a+v(-.056*s,-.048,.14),a+v(-.02*s,-.146,.061)},.0036,brass(0xe7762d),6);
+             }else{

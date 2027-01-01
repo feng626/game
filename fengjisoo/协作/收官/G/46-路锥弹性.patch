@@ -1,0 +1,39 @@
+--- a/Game/CityDraw.cpp
++++ b/Game/CityDraw.cpp
+@@ -90,14 +90,15 @@
+         V4 breeze{};
+         if(!animated&&!relaxed&&streetTime>=0&&detail&&dist<15.f&&a.hp==loot.hp&&!a.removed&&
+            q.y>0&&q.y<60.f&&fabsf(q.x)<10.f&&time-streetWind.last<StreetWind::lifetime){
+-            if(lot.kind==K::Scooter&&hero){
+-                V bars=q+heading(a.yaw)*.38f;
+-                breeze=streetWind.response(bars,time,.98f,23.4f);
++            switch(lot.kind){
++                case K::Scooter:
++                    breeze=streetWind.response(q+heading(a.yaw)*.38f,time,.98f,23.4f);
++                    break;
++                case K::Parasol:breeze=streetWind.response(q,time,1.57f,18.3f);break;
++                case K::Cart:breeze=streetWind.response(q,time,1.12f,15.2f);break;
++                case K::Marker:breeze=streetWind.response(q,time,.84f,26.1f);break;
++                default:break;
+             }
+-            if(lot.kind==K::Parasol)
+-                breeze=streetWind.response(q,time,1.57f,18.3f);
+-            if(lot.kind==K::Cart&&hero)
+-                breeze=streetWind.response(q,time,1.12f,15.2f);
+             if(breeze.w>0){
+                 // Use the moving shadow pass only during the brief response.
+                 // Refresh cached scenery on entry and exit, not each frame.
+@@ -160,6 +161,13 @@
+             M root=effect*lotRoot(j);
+             // Turn about the inclined shaft, never about the world origin.
+             if(lot.kind==K::Parasol&&breeze.w>0)root=root*rz(.098f*breeze.z);
++            if(lot.kind==K::Marker&&breeze.w>0){
++                // Flex over the incline in the direction of passing traffic.
++                // The underside of the black foot is z = .029 - .060 / 2.
++                V pressure=xy(breeze.xyz);
++                V bend=vec(rz(a.yaw),pressure)*(.096f/std::max(1.f,len(pressure)));
++                root=root*basis(X,Y,Z+bend,.001f*bend);
++            }
+             int id=detail?lot.nearID:lot.farID;
+             if(id>=0)list.add(id,root);
+             if(tree)for(int t=0;t<6;t++)if(lot.nearID==s.orchard[t][0]){

@@ -1,0 +1,161 @@
+--- a/Game/Breakage.cpp
++++ b/Game/Breakage.cpp
+@@ -146,6 +146,124 @@
+             }
+         }
+     }
++    // The closed, lobed shoulders in OrangeCrown have a worn edge. The flat
++    // leaves, fruit and stems do not belong to the same section.
++    struct Crown {
++        int id=-1;
++        uint32_t start=0,count=0;
++        CarvingPtr shape;
++    };
++    using Tops=std::array<Crown,8>;
++    Tops lineTops(int source)const{
++        Tops result{};
++        const auto& parts=world.pieces[source];
++        if(parts.size()!=16||cuts[0]!=2||cuts[1]!=2||cuts[2]!=4)return result;
++        // In the oblique grid, the eight crown cells meet at one point.
++        // Work in that basis so the faces of a cell share their radial edges.
++        V level=v(levels[0][0],levels[1][0],levels[2][2]);
++        float det=dotp(normals[0],crossp(normals[1],normals[2]));
++        if(fabsf(det)<.1f)return result;
++        V axis[3],origin=O;
++        for(int a=0;a<3;a++){
++            axis[a]=crossp(normals[(a+1)%3],normals[(a+2)%3])/det;
++            origin+=axis[a]*level[a];
++        }
++        auto project=[&](V p){return v(dotp(p,normals[0]),dotp(p,normals[1]),dotp(p,normals[2]))-level;};
++        const auto& tree=world.meshes[source];
++        struct Segment{V x,y;};
++        std::vector<Segment> section[3];
++        for(uint32_t i=tree.start;i<tree.start+tree.count;i+=3){
++            auto& first=world.vertices[world.indices[i]];
++            if((first.params&255)!=Leaf||!(first.params>>24))continue;
++            V tri[3];
++            for(int k=0;k<3;k++)tri[k]=project(position(world.vertices[world.indices[i+k]]));
++            for(int a=0;a<3;a++){
++                V start=O;bool have=false;
++                for(int k=0;k<3;k++){
++                    V p=tri[k],q=tri[(k+1)%3];
++                    if((p[a]<0)==(q[a]<0))continue;
++                    V hit=mix(p,q,clamp(p[a]/(p[a]-q[a])));
++                    if(have){section[a].push_back({start,hit});break;}
++                    start=hit;have=true;
++                }
++            }
++        }
++        if(section[0].empty()||section[1].empty()||section[2].empty())return result;
++        constexpr int steps=12;
++        for(int j=0;j<8;j++){
++            V sign=v(j&4?1.f:-1.f,j&2?1.f:-1.f,j&1?1.f:-1.f);
++            V centre=origin+(axis[0]*sign.x+axis[1]*sign.y+axis[2]*sign.z)*.00004f;
++            Builder face;
++            for(int a=0;a<3;a++){
++                int u=(a+1)%3,w=(a+2)%3;
++                V rim[steps+1]={};
++                for(int h=0;h<=steps;h++){
++                    // Take the outermost crossing once, even where several
++                    // lobes interleave. Open sprays never produce a second lid.
++                    float t=float(h)/steps;
++                    auto side=[&](V p){return mix(p[w]*sign[w],-p[u]*sign[u],t);};
++                    float r=0;
++                    for(auto& e:section[a]){
++                        float x=side(e.x),y=side(e.y);
++                        if((x<0)==(y<0))continue;
++                        V hit=mix(e.x,e.y,clamp(x/(x-y)));
++                        r=std::max(r,hit[u]*sign[u]+hit[w]*sign[w]);
++                    }
++                    V p=axis[u]*(sign[u]*(1-t)*r)+axis[w]*(sign[w]*t*r);
++                    if(!(j&1)){
++                        float z=-dotp(p,normals[2]),limit=level.z-levels[2][1];
++                        if(z>limit)p*=limit/z;
++                    }
++                    rim[h]=p*.984f;
++                }
++                if(std::any_of(std::begin(rim),std::end(rim),[](V r){return len2(r)<.0004f;}))continue;
++                V n=-sign[a]*unit(normals[a]);
++                auto vertex=[&](V p,Mat m,float ao){return face.vertex(p,n,face.flat(p,n),m,ao);};
++                uint32_t root=vertex(centre,wood(0xeeb961,.32f).rotUV(),.96f);
++                for(int h=0;h<=steps;h++){
++                    V edge=rim[h];
++                    float lift=h==0||h==steps?0.f:.009f;
++                    V joint=centre+edge*clamp((h&1?.092f:.104f)/len(edge),.21f,.46f)+axis[a]*(lift*sign[a]);
++                    vertex(joint,wood(0xbf8445,.32f).rotUV(),.85f);
++                    vertex(joint,Mat(0x7d893b,Leaf,.16f,.81f),.83f);
++                    vertex(centre+edge,Mat(0x3d612c,Leaf,.16f,.81f),.91f);
++                    if(!h)continue;
++                    uint32_t k=root+3*h-2;
++                    if(dotp(n,crossp(rim[h-1],edge))<0){
++                        face.triI(root,k+3,k);face.quadI(k+1,k+4,k+5,k+2);
++                    }else{
++                        face.triI(root,k,k+3);face.quadI(k+1,k+2,k+5,k+4);
++                    }
++                }
++            }
++            if(face.indices.empty())continue;
++            // One cached drawing replaces one flying mesh. Reuse the original
++            // vertices verbatim. Nothing is added to the contact triangle list.
++            // Grid cell, independent of the saved damage-slot permutation.
++            int id=parts[(j/2)*4+2+j%2];
++            auto& mesh=world.meshes[id];
++            auto part=std::make_shared<Carving>();
++            part->bounds=mesh.bounds;
++            part->bounds.add(face.pending.bounds.l);part->bounds.add(face.pending.bounds.h);
++            part->points=std::move(face.vertices);part->triangles=std::move(face.indices);
++            part->triangles.reserve(part->triangles.size()+mesh.count);
++            std::unordered_map<uint32_t,uint32_t> remap;
++            remap.reserve(mesh.count/2);
++            for(uint32_t i=mesh.start;i<mesh.start+mesh.count;i++){
++                auto k=world.indices[i];
++                auto [it,fresh]=remap.emplace(k,uint32_t(part->points.size()));
++                if(fresh)part->points.push_back(world.vertices[k]);
++                part->triangles.push_back(it->second);
++            }
++            result[j]={id,mesh.start,mesh.count,std::move(part)};
++        }
++        return result;
++    }
++    static const Tops& crownTops(const Partition* build=nullptr,int source=-1){
++        // Every site uses the same compiled art. Keep no Scene pointers.
++        static const Tops tops=build?build->lineTops(source):Tops{};
++        return tops;
++    }
+     void make(int original){
+         auto mesh=world.meshes[original];
+         b=mesh.bounds;
+@@ -196,6 +314,7 @@
+                 world.meshes.push_back(full);
+             }
+         }
++        if(original==world.rig[int(Body::OrangeTree)].base)crownTops(this,original);
+     }
+ };
+ }
+@@ -561,6 +680,7 @@
+ void Game::drawChips(Shot& shot)const{
+     if(chips.empty())return;
+     V lips=mouth(),shopLips=workshopIntake(lips);
++    int linedTree=-1;
+     for(auto& c:chips){
+         float t=clamp(c.age/c.duration);
+         float shrink=1-smooth(.136f,.994f,t);
+@@ -606,6 +726,17 @@
+                 auto& skin=scene->meshes[mesh];auto& full=scene->meshes[mesh+1];
+                 if(full.start==skin.start&&full.count>skin.count)++mesh;
+             }
++            // Keep a burst of simultaneous breaks to one extra lining set.
++            if(kind==K::OrangeTree&&(linedTree<0||linedTree==c.site)){
++                const auto& tops=Partition::crownTops();
++                auto part=std::find_if(tops.begin(),tops.end(),[&](const auto& cap){return cap.id==mesh;});
++                const auto& skin=scene->meshes[mesh];
++                if(part!=tops.end()&&part->start==skin.start&&part->count==skin.count){
++                    linedTree=c.site;
++                    shot.carvings.push_back({part->shape,matrix*d.transform,d.tint});
++                    continue;
++                }
++            }
+             shot.moving.add(mesh,matrix*d.transform,d.tint);
+             // Detached crowns, wires and roof sections can pass through the
+             // lens during a turn. Keep the portions ahead of the player's jaw.

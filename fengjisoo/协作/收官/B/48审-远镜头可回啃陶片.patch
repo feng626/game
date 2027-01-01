@@ -1,0 +1,18 @@
+--- a/Game/Pottery.inc
++++ b/Game/Pottery.inc
+@@ -239,7 +239,14 @@
+             float elapsed=g.time-f.taken;
+             if(f.taken>=0&&elapsed>=pull)continue;
+             V delta=f.rest-g.camera.eye;
+-            if(len2(delta)>169.f||dotp(delta,g.camera.forward)<-1.f)continue;
++            if(dotp(delta,g.camera.forward)<-1.f)continue;
++            // Pulling the camera back must not hide a shard still within
++            // biting distance. The full reach bounds even a wound-up tap.
++            if(len2(delta)>169.f&&f.taken<0){
++                if(g.size>5.81f)continue;
++                float span=g.size*power(g.body).reach+.037f+.31f*pair.scale;
++                if(len2(xy(f.rest-g.p))>span*span)continue;
++            }
+             if(f.taken<0&&age>=f.flight+.094f&&age<fade){
+                 shot.carvings.push_back({shape(k),f.settled});
+                 continue;

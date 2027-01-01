@@ -1,0 +1,121 @@
+--- a/Game/Play.hpp
++++ b/Game/Play.hpp
+@@ -634,6 +634,18 @@
+     void drawPencil(Shot& s,M root,float bite,float flex)const;
+     float windDial()const;
+     float chompAmount()const;
++
++    // Short-lived pressure samples for street props. Never a part of a lot's
++    // damage record, the route clocks, or a resumable checkpoint.
++    struct StreetWind {
++        struct Sample { V4 point{},flow{}; };
++        static constexpr float lifetime=.56f;
++        std::array<Sample,12> samples{};
++        unsigned cursor=0;
++        float last=-10.f;
++        void record(V before,V now,V velocity,float size,float clock,float dt);
++        V4 response(V at,float clock,float reach,float rate)const;
++    } streetWind;
+ };
+ const char* nameOf(ItemType type);
+ }
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -515,6 +515,24 @@
+         leave(shift[grit.cursor%std::size(shift)],.357f);
+     }
+     grit.offset=0;grit.last=time;
++}
++void Game::StreetWind::record(V before,V now,V velocity,float size,float clock,float dt){
++    // Pin each gust to a real point on the approach, not to the chase camera.
++    // Reject teleports, lateral collision corrections and slow parking.
++    if(dt<=0||clock-last<.049f||size<.29f||size>7.25f||
++       now.y<.55f||now.y>58.f||fabsf(now.x)>11.f)return;
++    V d=xy(now-before);
++    float length=len(d);
++    if(length<1.42f*dt||length>14.f*dt)return;
++    V dir=d/length;
++    float speed=std::min(length/dt,dotp(xy(velocity),dir));
++    if(speed<=1.42f)return;
++    float power=smooth(1.42f,3.55f,speed);
++    float span=std::min(1.63f,.33f+.30f*size);
++    V bow=now+dir*(.23f+.34f*size);
++    samples[cursor%samples.size()]={w4(bow,clock),V4{dir.x,dir.y,span,power}};
++    ++cursor;
++    last=clock;
+ }
+ void Game::step(const Input& controls,float dt){
+     hasMotion=true;
+@@ -545,6 +563,8 @@
+     move(controls,dt);followPaper();
+     touchShore(previousPosition,wet,wasDown,downSpeed,dt);
+     touchFloor(previousPosition,wasDown,downSpeed,dt);
++    if(!relaxed&&streetTime>=0&&wasDown&&grounded&&height()<.32f)
++        streetWind.record(previousPosition,p,velocity,size,time,dt);
+     if(biting>=0)biting+=dt*jawTempo();
+     if(biting>(big()?(body==Body::Tram||body==Body::Dragon?.206f:.254f):.297f))biting=-1;
+     if((controls.bite||yard.rush>0)&&(biting<0||((!didBite||tapped)&&biting>reopen)))chew(!didBite||tapped);
+--- a/Game/CityDraw.cpp
++++ b/Game/CityDraw.cpp
+@@ -1,5 +1,31 @@
+ #include "Play.hpp"
+ namespace alley {
++// XY is a push along the path. Z is the signed turning moment at the prop.
++// W keeps one shadow classification through the zero crossings of the swing.
++V4 Game::StreetWind::response(V at,float clock,float reach,float rate)const{
++    V4 sum{};
++    if(clock-last>=lifetime)return sum;
++    unsigned n=std::min(cursor,unsigned(samples.size()));
++    for(unsigned i=0;i<n;i++){
++        const auto& s=samples[(cursor-1-i)%samples.size()];
++        float age=clock-s.point.w;
++        if(age>=lifetime)break;
++        if(age<0)continue;
++        V r=xy(at-s.point.xyz),f=v(s.flow.x,s.flow.y);
++        float side=r.y*f.x-r.x*f.y;
++        float u=dotp(r,f)/(.32f+.22f*s.flow.z),v0=side/(reach+s.flow.z);
++        float edge=1-u*u-v0*v0;
++        if(edge<=0)continue;
++        float weight=edge*s.flow.w;
++        if(weight<.022f)continue;
++        float t=1-age/lifetime;
++        float k=.62f*weight*t*t*sinf(age*rate);
++        sum.xyz+=k*v(f.x,f.y,clamp(side*2.5f,-1.f,1.f));
++        sum.w=1;
++    }
++    sum.xyz=simd_clamp(sum.xyz,-v(1,1,1),v(1,1,1));
++    return sum;
++}
+ void Game::drawDistricts(Shot& out)const{
+     auto& s=*scene;
+     drawChips(out);drawRemains(out);
+@@ -60,6 +86,18 @@
+             V axis=xy(p-q);
+             float rot=atan2f(axis.x,axis.y);
+             effect=trans(dest)*rz(-rot)*rx(-.83f*curve)*rz(rot+.66f*t*(j%2?1:-1))*scale(k)*trans(-q);
++        }
++        V4 breeze{};
++        if(!animated&&!relaxed&&streetTime>=0&&detail&&dist<15.f&&a.hp==loot.hp&&!a.removed&&
++           q.y>0&&q.y<60.f&&fabsf(q.x)<10.f&&time-streetWind.last<StreetWind::lifetime){
++            if(lot.kind==K::Parasol)
++                breeze=streetWind.response(q,time,1.57f,18.3f);
++            if(breeze.w>0){
++                // Use the moving shadow pass only during the brief response.
++                // Refresh cached scenery on entry and exit, not each frame.
++                animated=true;
++                out.lightingKey^=uint64_t(j+1)*0x9e3779b97f4a7c15ULL;
++            }
+         }
+         Draws& list=(animated||lot.kind==K::Clock)?out.moving:out.scenery;
+         size_t first=list.size();
+@@ -106,7 +144,9 @@
+             }
+             s.drawRig(list,loot.form,effect*local,nibble,0,spin,time,false);
+         }else{
+-            const M root=effect*lotRoot(j);
++            M root=effect*lotRoot(j);
++            // Turn about the inclined shaft, never about the world origin.
++            if(lot.kind==K::Parasol&&breeze.w>0)root=root*rz(.098f*breeze.z);
+             int id=detail?lot.nearID:lot.farID;
+             if(id>=0)list.add(id,root);
+             if(tree)for(int t=0;t<6;t++)if(lot.nearID==s.orchard[t][0]){

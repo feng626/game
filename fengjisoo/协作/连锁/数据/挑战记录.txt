@@ -1,0 +1,73 @@
+Course 0 run 0 at 61.69s. Stage 12. Count 45 combo 20. Record 7403 medal 3. 玩具到齐了
+Moment 0.0 tick 5413 priority 3, segments 4778 1547 1078
+Pace mode 0 route 938 marks, 26336 bytes, 0 visible samples, replaced 1
+Course 0 run 1 at 61.69s. Stage 12. Count 45 combo 20. Record 7403 medal 3. 玩具到齐了
+Moment 0.1 tick 5413 priority 3, segments 4778 1547 1078
+Pace mode 0 route 938 marks, 26336 bytes, 308 visible samples, replaced 0
+Course 1 run 0 at 60.00s. Stage 372. Count 372 combo 372. Record 372 medal 3. 横扫船队，长到 23.45 米
+Moment 1.0 tick 1469 priority 3, segments 88 184 100
+Pace mode 1 route 1043 marks, 29276 bytes, 0 visible samples, replaced 1
+Course 1 run 1 at 60.00s. Stage 416. Count 416 combo 285. Record 416 medal 3. 横扫船队，长到 23.45 米
+Moment 1.1 tick 1776 priority 3, segments 131 166 119
+Pace mode 1 route 1016 marks, 28520 bytes, 270 visible samples, replaced 1
+Course 2 run 0 at 41.01s. Stage 3. Count 52 combo 35. Record 4921 medal 3. 沿蓝浮标驶出江峡
+Moment 2.0 tick 346 priority 3, segments 340 2713 1868
+Pace mode 2 route 619 marks, 17404 bytes, 0 visible samples, replaced 1
+Course 2 run 1 at 46.98s. Stage 3. Count 49 combo 29. Record 4921 medal 3. 沿蓝浮标驶出江峡
+Moment 2.1 tick 346 priority 3, segments 340 2668 2629
+Pace mode 2 route 619 marks, 17404 bytes, 205 visible samples, replaced 0
+Course 3 run 0 at 14.29s. Stage 5. Count 101 combo 101. Record 1715 medal 3. 收集剩余形态
+Moment 3.0 tick 447 priority 3, segments 1003 424 288
+Pace mode 3 route 220 marks, 6232 bytes, 0 visible samples, replaced 1
+Course 3 run 1 at 25.54s. Stage 5. Count 87 combo 87. Record 1715 medal 3. 收集剩余形态
+Moment 3.1 tick 709 priority 3, segments 1624 700 741
+Pace mode 3 route 220 marks, 6232 bytes, 74 visible samples, replaced 0
+Course 4 run 0 at 18.71s. Stage 5. Count 113 combo 113. Record 2245 medal 3. 追上江桥 07 路
+Moment 4.0 tick 1964 priority 3, segments 1149 810 286
+Pace mode 4 route 285 marks, 8052 bytes, 0 visible samples, replaced 1
+Course 4 run 1 at 16.46s. Stage 5. Count 101 combo 101. Record 1975 medal 3. 追上江桥 07 路
+Moment 4.1 tick 1654 priority 3, segments 1075 574 326
+Pace mode 4 route 251 marks, 7100 bytes, 79 visible samples, replaced 1
+Course 5 run 0 at 23.27s. Stage 7. Count 556 combo 556. Record 2792 medal 3. 沿蓝浮标驶出江峡
+Moment 5.0 tick 1071 priority 3, segments 669 1279 844
+Pace mode 5 route 356 marks, 10040 bytes, 0 visible samples, replaced 1
+Course 5 run 1 at 17.44s. Stage 7. Count 35 combo 23. Record 2093 medal 3. 吞下远航号
+Moment 5.1 tick 796 priority 3, segments 503 951 639
+Pace mode 5 route 269 marks, 7604 bytes, 56 visible samples, replaced 1
+Course 6 run 0 at 9.30s. Stage 6. Count 10 combo 10. Record 1116 medal 3. 追上滚下坡的橘子
+Moment 6.0 tick 681 priority 3, segments 409 244 463
+Pace mode 6 route 145 marks, 4132 bytes, 0 visible samples, replaced 1
+Course 6 run 1 at 11.11s. Stage 6. Count 10 combo 6. Record 1116 medal 3. 追上滚下坡的橘子
+Moment 6.1 tick 766 priority 3, segments 409 329 595
+Pace mode 6 route 145 marks, 4132 bytes, 49 visible samples, replaced 0
+Course 7 run 0 at 7.03s. Stage 3. Count 678 combo 678. Record 843 medal 3. 红帆到家了
+Moment 7.0 tick 172 priority 3, segments 165 457 221
+Pace mode 7 route 109 marks, 3124 bytes, 0 visible samples, replaced 1
+Course 7 run 1 at 9.19s. Stage 3. Count 709 combo 709. Record 843 medal 3. 红帆到家了
+Moment 7.1 tick 195 priority 3, segments 188 694 221
+Pace mode 7 route 109 marks, 3124 bytes, 37 visible samples, replaced 0
+Course 8 run 0 at 7.43s. Stage 5. Count 11 combo 11. Record 892 medal 3. 追齐五个发光金橘
+Moment 8.0 tick 327 priority 3, segments 678 148 66
+Pace mode 8 route 117 marks, 3348 bytes, 0 visible samples, replaced 1
+Course 8 run 1 at 6.18s. Stage 5. Count 11 combo 11. Record 742 medal 3. 追齐五个发光金橘
+Moment 8.1 tick 215 priority 3, segments 300 284 158
+Pace mode 8 route 95 marks, 2732 bytes, 28 visible samples, replaced 1
+Course 9 run 0 at 8.67s. Stage 3. Count 38 combo 38. Record 1040 medal 3. 追上了！
+Moment 9.0 tick 59 priority 3, segments 1 802 237
+Pace mode 9 route 133 marks, 3796 bytes, 0 visible samples, replaced 1
+Course 9 run 1 at 6.29s. Stage 3. Count 21 combo 21. Record 755 medal 3. 追上了！
+Moment 9.1 tick 59 priority 3, segments 1 587 167
+Pace mode 9 route 98 marks, 2816 bytes, 25 visible samples, replaced 1
+Course 10 run 0 at 10.38s. Stage 5. Count 2 combo 2. Record 1246 medal 3. 穿过卷门上街
+Moment 10.0 tick 567 priority 3, segments 554 187 505
+Pace mode 10 route 160 marks, 4552 bytes, 0 visible samples, replaced 1
+Course 10 run 1 at 18.28s. Stage 5. Count 3 combo 2. Record 1246 medal 3. 穿过卷门上街
+Moment 10.1 tick 903 priority 3, segments 890 228 1075
+Pace mode 10 route 160 marks, 4552 bytes, 44 visible samples, replaced 0
+Course 11 run 0 at 12.24s. Stage 3. Count 90 combo 90. Record 1469 medal 3. 三种街屋都尝过了
+Moment 11.0 tick 109 priority 2, segments 81 220 1168
+Pace mode 11 route 187 marks, 5308 bytes, 0 visible samples, replaced 1
+Course 11 run 1 at 12.49s. Stage 3. Count 100 combo 100. Record 1469 medal 3. 三种街屋都尝过了
+Moment 11.1 tick 133 priority 2, segments 104 161 1234
+Pace mode 11 route 187 marks, 5308 bytes, 62 visible samples, replaced 0
+Pass: 12 courses x2, clock, record and isolated save.

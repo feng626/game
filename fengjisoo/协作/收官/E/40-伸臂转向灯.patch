@@ -1,0 +1,68 @@
+--- a/Game/Heroes.cpp
++++ b/Game/Heroes.cpp
+@@ -168,5 +168,26 @@
+         ring(v(0,0,.0096),Z,.0125,.0009,ivory,24,6);
+         ball(v(0,0,.011),v(.006,.006,.0027),steel(0xb7ae9a));
+-        for(int j=0;j<6;j++)cyl(.009f*heading(j*tau/6)+Z*.0094f,.00125,.0022,dark,6);
++        // Closed hex heads. Triangulate each flat from one of its six
++        // corners instead of emitting two zero-radius cylinder rings.
++        for(int j=0;j<6;j++){
++            V center=.009f*heading(j*tau/6)+Z*.0094f;
++            uint32_t first=uint32_t(vertices.size());
++            for(int i=0;i<6;i++){
++                V normal=across(-i*tau/6);
++                V a=center+normal*.00125f-Z*.0011f,b=a+Z*.0022f;
++                vertex(a,normal,flat(a,normal),dark);
++                vertex(b,normal,flat(b,normal),dark);
++                vertex(a,-Z,a.xy,dark);
++                vertex(b,Z,b.xy,dark);
++            }
++            for(uint32_t i=0;i<6;i++){
++                uint32_t a=first+4*i,b=first+4*((i+1)%6);
++                quadI(a,b,b+1,a+1);
++                if(i>0&&i<5){
++                    triI(first+2,b+2,a+2);
++                    triI(first+3,a+3,b+3);
++                }
++            }
++        }
+     });
+     auto coach=[&]{
+--- a/Game/Rigs.cpp
++++ b/Game/Rigs.cpp
+@@ -87,5 +87,34 @@
+             float open=alive?.036f+.664f*bite+.013f*sinf(time*3.12):0;
+             list.add(b.lid,lidAt(open));
+-            for(int d:{-1,1})wheelsAt(form==Body::Coach?1.026f:1.119f,b.length*.321f*d,.419f,0,d>0);
++            const bool bus=form==Body::Coach;
++            const float track=bus?1.026f:1.119f,span=b.length*.321f;
++            if(!alive){
++                for(int d:{-1,1})wheelsAt(track,span*d,.419f,0,d>0);
++                break;
++            }
++            // Spin arrives in toy-wheel radians. Round to whole turns over
++            // the 1000-revolution wrap. Only the outside wheel steers less.
++            constexpr float radius=.419f;
++            float drive=.001f*roundf(1000.f*wheelR*b.length/(busLength*radius));
++            float tangent=tanf(turn);
++            float outer=atan2f(tangent,1.f+fabsf(tangent)*track/span);
++            M rolling=rx(-spin*drive);
++            for(int d:{-1,1})for(int side:{-1,1}){
++                V p=v(side*track,d*span,radius);
++                float angle=d<0?0.f:(turn*side>0.f?outer:turn);
++                list.add(wheel,root*trans(p)*rz(angle)*rolling*ry(side*pi*.5f)*scale(radius/wheelR));
++            }
++            // Both folding trafficators answer the jaw. The one on the
++            // inside of a bend swings out past the rear pillar.
++            for(int side:{-1,1}){
++                float point=smooth(.031f,.393f,-turn*side);
++                float signal=mix(.49f*clamp(bite),1.f,point);
++                M post=root*trans(v(side*(bus?.936f:1.014f),-.5f*b.length,2.455f));
++                M arm=post*ry(-side*(.066f+1.34f*signal))*trans(v(0,-.11f,-.154f));
++                list.add(rail,arm*ry(pi*.5f)*scale(v(1.f,.86f,2.45f)),
++                         {1.76f+.63f*signal,.69f+.51f*signal,.29f,1.f});
++                list.add(sillNail,post*trans(-Y*.068f)*rx(pi*.5f)*scale(v(7.53f,7.53f,60.f)),
++                         {1.13f,.93f,.64f,1.f});
++            }
+             break;
+         }

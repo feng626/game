@@ -1,0 +1,96 @@
+--- a/MacPlayer/Renderer.mm
++++ b/MacPlayer/Renderer.mm
+@@ -282,10 +282,17 @@
+     V normals[6];
+     for(int k=0;k<6;k++)normals[k]=simd_abs(planes[k].xyz);
+     const unsigned pass=stage==-1?visiblePass:stage==-2?mirrorMask:depthMask;
++    // At toy scale only receivers beyond y=0 use the traffic map. When
++    // the sun is on that side, casters behind them cannot shadow them.
++    // Three PCF texels at 37.24/1536 plus the normal offset need <8 cm.
++    const bool streetOnly=stage==3&&frame.world.x<=1.f&&frame.sunlight.y>=0.f;
++    constexpr float indoorLimit=-.125f;
+     int visible=0;
+     for(int j=moving?stationary:int(firstDraw);j<n;j++){
+         const auto& box=draws[j];
+         if(!(box.mask&pass))continue;
++        // Folded screens can displace vertices along Y outside the bind pose.
++        if(streetOnly&&box.center.y+box.extent.y<indoorLimit&&box.source->mark.z>=-4.f)continue;
+         // The short skylight pass cannot see past the studio's four walls.
+         if(stage==4){
+             V d=simd_abs(box.center-v(-4.26f,-2.85f,1.62f))-box.extent;
+@@ -337,6 +344,7 @@
+         V center=pt(root,shape.bounds.center()),half=shape.bounds.size()*.5f;
+         V span=simd_abs(vec(root,half.x*X))+simd_abs(vec(root,half.y*Y))+simd_abs(vec(root,half.z*Z));
+         if(stage==-2&&(center.y+span.y<72.f||len(span)<.25f))continue;
++        if(streetOnly&&center.y+span.y<indoorLimit)continue;
+         bool visible=true;
+         for(auto plane:planes){
+             if(dotp(plane.xyz,center)+plane.w+dotp(simd_abs(plane.xyz),span)<0){visible=false;break;}
+@@ -522,7 +530,23 @@
+     pivot=grid(pivot,std::max(.125f,len0*.17f));
+     float closeMotion=std::max(pivot.y>1.3f?6.5f:4.6f,len0*4.51f);
+     frame.moveLight=orthoLight(pivot,ray,closeMotion,std::max(16.f,closeMotion*1.93f));
+-    frame.streetLight=orthoLight(grid(pivot,1.f),ray,std::max(26.5f,broadSpan*.606f),std::max(37.f,broadSpan));
++    // A camera entirely facing back into the room cannot sample traffic.
++    // Even a sliver of the street keeps the pass live, including on a turn.
++    float reachY=c.forward.y+(fabsf(c.right.y)*c.aspect+fabsf(c.up.y))*c.tangent;
++    bool streetView=!(len0<=1.f&&c.eye.y<-.04f&&reachY<-.02f);
++    frame.streetLight=streetView?orthoLight(grid(pivot,1.f),ray,std::max(26.5f,broadSpan*.606f),std::max(37.f,broadSpan)):M{};
++    if(shot.backdrop==Backdrop::Town&&len0<=1.f&&preset==0){
++        // These two toy-scale projections have fixed spans between zones.
++        // Round XY translation in light space, not the caster positions.
++        // A step of the world grid now moves by whole shadow texels.
++        auto lockGrid=[](M& map,float side){
++            float k=side*.5f;
++            map.columns[3].x=roundf(map.columns[3].x*k)/k;
++            map.columns[3].y=roundf(map.columns[3].y*k)/k;
++        };
++        lockGrid(frame.moveLight,float(shadow[2].width));
++        if(streetView)lockGrid(frame.streetLight,float(shadow[3].width));
++    }
+     frame.world={len0,shot.shop,shot.party,nearSpan/8.6f};
+     frame.anchor=w4(shot.focus+Z*len0*.341f,len0);
+     frame.eyeTan=w4(c.eye,c.tangent);frame.directionAspect=w4(c.forward,c.aspect);
+@@ -578,7 +602,7 @@
+     }
+     initialized=true;lightRevision=revision;
+     depthPass(cmd,2,frame.moveLight);
+-    depthPass(cmd,3,frame.streetLight);
++    if(streetView)depthPass(cmd,3,frame.streetLight);
+     if(skylight)depthPass(cmd,4,frame.studioLight);
+     mirror(cmd,pivot.y>35||c.eye.y>46||shot.length>8);
+     auto desc=[MTLRenderPassDescriptor renderPassDescriptor];
+@@ -595,7 +619,8 @@
+     [e setDepthStencilState:zState];[e setRenderPipelineState:world];
+     [e setFragmentBytes:&frame length:sizeof(Frame) atIndex:0];
+     for(int i=0;i<4;i++)[e setFragmentTexture:maps[i] atIndex:i];
+-    for(int i=0;i<4;i++)[e setFragmentTexture:shadow[i] atIndex:i+4];
++    for(int i=0;i<3;i++)[e setFragmentTexture:shadow[i] atIndex:i+4];
++    [e setFragmentTexture:streetView?shadow[3]:shadow[0] atIndex:7];
+     [e setFragmentTexture:signs atIndex:8];
+     [e setFragmentTexture:foliage atIndex:9];
+     [e setFragmentTexture:reflection atIndex:10];
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -286,7 +286,6 @@
+ float sunShadow(float3 p,float3 n,float nl,constant Frame& f,depth2d<float> nearTex,depth2d<float> farTex,depth2d<float> moveTex,depth2d<float> streetTex,uint kind){
+     float slope=1-nl;
+     float3 near=shadowUv(f.nearLight,p+n*(.00145*slope+.00048)*f.world.w);
+-    float3 moving=shadowUv(f.moveLight,p+n*(.001*slope+.00045)*max(1.f,f.world.x*.84));
+     float a=1;
+     float nearEdge=boundary(near);
+     if(near.z<.0||near.z>1.)nearEdge=-1.;
+@@ -307,8 +306,12 @@
+         float b=boundary(far)>.0&&far.z>0&&far.z<1?lightAccess(farTex,far,bias,1.16,tilt):1;
+         a=mix(b,a,smoothstep(.0,.034,nearEdge));
+     }
++    // Both dynamic maps can only lower visibility. Fully covered pixels
++    // need no further lookups. Keep every tap at partially lit edges.
++    if(a<=0.f)return 0.f;
++    float3 moving=shadowUv(f.moveLight,p+n*(.001*slope+.00045)*max(1.f,f.world.x*.84));
+     if(boundary(moving)>.0&&moving.z>0&&moving.z<1)a=min(a,lightAccess(moveTex,moving,.00010+.00015*slope,1.02));
+-    if(p.y>.0||f.world.x>1.0){
++    if(a>0.f&&(p.y>.0||f.world.x>1.0)){
+         float3 traffic=shadowUv(f.streetLight,p+n*(.0041*slope+.00225));
+         if(boundary(traffic)>.0&&traffic.z>0&&traffic.z<1)a=min(a,lightAccess(streetTex,traffic,.00020+.00032*slope,1.11));
+     }

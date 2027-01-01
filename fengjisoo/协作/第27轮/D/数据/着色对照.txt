@@ -1,0 +1,3 @@
+verify study 4 8 matched 4 same eye 4 identical PNG 4
+verifyGate studyGate 16 16 matched 16 same eye 16 identical PNG 16
+verifyWindow studyWindow 6 6 matched 6 same eye 6 identical PNG 6

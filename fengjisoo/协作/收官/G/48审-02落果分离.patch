@@ -1,0 +1,36 @@
+--- a/Game/Market.cpp
++++ b/Game/Market.cpp
+@@ -135,16 +135,28 @@
+             float distance=len(arm);
+             V normal=distance>.0001f?arm/distance:X;
+             float approachSpeed=dotp(a.velocity-b.velocity,normal);
+-            if(approachSpeed<=.027f)continue;
++            // A vertical landing can have zero closing speed in XY. Separate
++            // the skins even then, without waking a resting fruit or adding energy.
++            bool impact=approachSpeed>.027f;
++            float overlap=sqrtf(reach2)-distance;
++            if(!impact&&overlap<.0005f)continue;
+             float ma=ra*ra*ra,mb=rb*rb*rb;
+             float weight=mb/(ma+mb);
+             bool melon=a.kind==FallenMelon||b.kind==FallenMelon;
+-            float impulse=approachSpeed*(melon?1.38f:1.512f);
+-            float overlap=std::min(sqrtf(reach2)-distance,.63f*limit);
++            float impulse=impact?approachSpeed*(melon?1.38f:1.512f):0.f;
++            if(impact)overlap=std::min(overlap,.63f*limit);
++            else{
++                // A passive correction cannot push either centre by more
++                // than its own radius, including a concentric pair.
++                float share=std::min(ra,std::max(overlap-rb,weight*overlap));
++                weight=share/overlap;
++            }
+             auto move=[&](Food& item,float sign){
+                 item.p+=normal*(overlap*sign);
+-                item.velocity+=normal*(impulse*sign);
+-                item.rolling=true;
++                if(impact){
++                    item.velocity+=normal*(impulse*sign);
++                    item.rolling=true;
++                }
+                 marketWalls(*this,item);
+                 float floorZ=ground(item.p.y)+.003f;
+                 item.p.z=item.thrown?std::max(item.p.z,floorZ):floorZ;

@@ -1,0 +1,53 @@
+--- a/Game/Play.cpp
++++ b/Game/Play.cpp
+@@ -74,6 +74,11 @@
+     }
+     return k;
+ }
++// Keep the standing objective, subtitle and unpinned arrow consistent
++// when a previously open delivery slot cannot fit the current body.
++static bool outgrewSideExit(const Game& g){
++    return !g.railReady&&g.fractured<4&&g.inset.opened>=0.f&&g.outgrewInset();
++}
+ const char* Game::objective()const{
+     if(plan::valid(paper.pin)&&paper.waypoint.valid)return plan::keys[paper.pin].place;
+     if(ropeRide())return line.progress>.592f?"跳下去，追 07 路":"摆筐咬果串";
+@@ -118,7 +123,9 @@
+         case Stage::WaitForFall:return "接住掉下来的玩具";
+         case Stage::GetBus:return "吞下红白公交";
+         case Stage::Ramp:return facingThreshold(*this)?"咬开门槛":"推凳板，搭个坡";
+-        case Stage::Exit:return railReady?"冲上木板，开出店门":"从缺口开出去";
++        case Stage::Exit:
++            if(outgrewSideExit(*this))return "换个矮形态或走正门";
++            return railReady?"冲上木板，开出店门":"从缺口开出去";
+         case Stage::Market:return "追上滚下坡的橘子";
+         default:return chapterName();
+     }
+@@ -151,7 +158,9 @@
+         case Stage::WaitForFall:return "小心，车滚下来了";
+         case Stage::GetBus:return "靠近它，按住 J 或鼠标左键";
+         case Stage::Ramp:return facingThreshold(*this)?"对准门槛，按住 J 咬开缺口":"朝店门顶着木板走，也能直接咬开门槛";
+-        case Stage::Exit:return railReady?"对准坡道加速，按住 ⇧ 更快":fractured>=4?"从你咬开的缺口驶出去":"加速穿过右边的绿门";
++        case Stage::Exit:
++            if(outgrewSideExit(*this))return "对准门槛，按住 J 或鼠标左键";
++            return railReady?"对准坡道加速，按住 ⇧ 更快":fractured>=4?"从你咬开的缺口驶出去":"加速穿过右边的绿门";
+         case Stage::Market:return "吃下八个橘子，看看还能长多大";
+         default:return chapterTip();
+     }
+@@ -171,7 +180,7 @@
+         return {v(radio::x,radio::y,.121f),"喇叭布",true};
+     }
+     if(auto goal=studioGuide();goal.valid)return goal;
+-    if(sideGoal()&&unlockedSide()){
++    if(sideGoal()&&unlockedSide()&&!outgrewInset()){
+         auto lane=insetLane();
+         return {v(lane.x,lane.clear?.402f:-.021f,.227f),lane.clear?"绿门出口":inset.opened>=0?"咬宽缺口":"送货小门",true};
+     }
+@@ -202,6 +211,7 @@
+             if(facingThreshold(*this))return {v(0,0,.18),"咬开门槛",true};
+             else return {v(0,boardY,.118),"顶着走",true};
+         case Stage::Exit:
++            if(outgrewSideExit(*this))return {v(0,0,.18f),"咬开门槛",true};
+             if(!railReady&&fractured<4&&inset.opened>=0){
+                 auto lane=insetLane();
+                 return {v(lane.x,lane.clear?.38f:-.021f,.214f),lane.clear?"绿门出口":"咬宽缺口",true};

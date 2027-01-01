@@ -1,0 +1,39 @@
+Tests/Runtime.mk   AddressSanitizer + UndefinedBehaviorSanitizer   exit 0
+Checking .work/san/TestPlay
+Pass: four routes, two round trips, four held key variations, gate check.
+Checking .work/san/Expedition
+Pass: 13 saves from 2.0, including after the bridge.
+Finished 0 at 180.13 seconds, 599 objects, 45 forms, 148.00 m, 29.13 seconds of flight.
+Finished 1 at 164.92 seconds, 701 objects, 47 forms, 148.00 m, 16.14 seconds of flight.
+Finished 2 at 149.74 seconds, 741 objects, 48 forms, 148.00 m, 16.32 seconds of flight.
+Finished 3 at 213.18 seconds, 714 objects, 44 forms, 148.00 m, 16.85 seconds of flight.
+Finished 4/4 long expeditions.
+Checking .work/san/Archive
+Pass: 209 round trips from shop to whale, plus 1045 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 166.60s, 2824 meals, 246 buildings, 3 keys, 2 baskets, 36 achievements
+Checking .work/san/Stress
+Stress passed. 414315 random steps starting from 31 stages, 248 reloads, peak 5249 objects per shot, 52 tracks, 3712000 stereo frames, peak 0.848.
+Checking .work/san/Yard
+Pass: 35 different saves from 3.0, including new and finished runs.
+Pass: all 19 domino starts ring the gong.
+Pass: 4/4 courtyard expeditions
+Checking .work/san/Fractures
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 107 direction tests with distinct removals.
+Checking .work/san/Challenges
+Pass: 12 courses x2, clock, record and isolated save.
+Checking .work/san/Season
+Pass: three 4.0 checkpoints, upgraded and saved.
+Completed 14/14 new-game paths.
+Checking .work/san/Trail
+River trip PASS. 720 meals 14 buildings 59 forms. 225.52s. 960 saves. Basket 7
+Checking .work/san/Sightline
+Sightline PASS. 13529 viewpoints, 98 near cutaways, 6 radio crossings, 0 blocked.
+Checking .work/san/Finish
+Finish checks passed
+Checking .work/san/Century
+Foreground: 73728 centre and 73728 side samples, 48672 clear, 19584 fully yielded, no fade behind player
+Room: 144000 ray-linked boxes retained through front, windows, hatch and two side doors, fail-open at walls
+Structural: 100 cuts, 86 load losses, 150 detached bodies, 122 still around 2s later, 24 re-bites, max floor penetration 0.000000m
+Century PASS: 553 exact reloads, 120 invalid states rejected without side effects
+Pass: 209 round trips from shop to whale, plus 1045 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 252.02s, 1501 meals, 89 buildings, 3 keys, 2 baskets, 36 achievements

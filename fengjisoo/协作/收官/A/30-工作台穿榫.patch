@@ -1,0 +1,56 @@
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -412,13 +412,51 @@
+             float x=bx+sx*.682f,y=cy+sy*.45f;
+             V foot=v(x+sx*.086,y+sy*.042,0);
+             V cap=v(x,y,.855);
++            // Saw the splayed feet level. Slide only the bottom bevel along
++            // the existing grain so all four corners meet the plank floor.
++            size_t first=vertices.size();
+             beam(foot,cap,.122,.135,oak.rotUV(),.0063,X);
++            V axis=unit(cap-foot);
++            for(size_t i=first;i<vertices.size();i++){
++                auto& corner=vertices[i];
++                if(corner.p.z>.02f)continue;
++                V p=v(corner.p.x,corner.p.y,corner.p.z);
++                float seat=dotp(p-foot,axis)-.001f;
++                p+=axis*((seat-p.z)/axis.z);
++                corner.p={p.x,p.y,p.z};
++                pending.bounds.add(p);
++            }
+             obstacle((cap+foot)*.5f,v(.135,.15,.86),false);
+             block(v(x,y,.724),v(.145,.15,.072),walnut,.005);
+-            for(float j:{.67f,.77f})at(trans(v(x,y-.064,j))*rx(pi/2),[&]{bolts(O,.011,raw);});
++            // Seat both washers on the raked face, inboard of the side rails.
++            M upright=along(foot,cap,X)*rz(-pi*.5f);
++            auto height=[&](float z){return (z-.5f*cap.z)/axis.z;};
++            for(float h:{.66f,.783f}){
++                V seat=v(-.028f*sx,-.061f,height(h));
++                at(upright*trans(seat)*rx(.5f*pi)*rz(sx*sy*(h<.7f?.61f:-.28f)),[&]{
++                    spin(O,{{.015f,-.001f},{.014f,.0015f},{.011f,.0015f}},steel(0x645344,.62f),9);
++                    spin(O,{{.011f,.0015f},{.009f,.0045f},{0,.0045f}},raw,9);
++                    quad(v(-.007f,-.0012f,.0048f),v(.007f,-.0012f,.0048f),
++                         v(.007f,.0012f,.0048f),v(-.007f,.0012f,.0048f),tire(),Z);
++                });
++            }
++            if(sy>0){
++                // The low stretcher runs through the post. A cross pin shows
++                // from inside the passage, a wedged end on the return trip.
++                at(upright*trans(v(-sx*.0675f,0,height(.27f)))*ry(-sx*.5f*pi),[&]{
++                    spin(O,{{.018f,-.001f},{.016f,.001f}},walnut,9);
++                    spin(O,{{.016f,.001f},{.013f,.004f},{0,.004f}},wood(0xd49959,.18f),9);
++                });
++                at(upright*trans(v(0,.061f,height(.27f)))*rx(-.5f*pi),[&]{
++                    block(-Z*.021f,v(.074f,.052f,.044f),walnut.tint(.55f));
++                    block(Z*.002f,v(.066f,.045f,.01f),wood(0xcb9157,.21f),.002f);
++                    V a=v(.006f*sx,-.019f,.0073f);
++                    tri(a-X*.004f,a+X*.004f,a+Y*.038f+X*.006f,walnut.tint(.67f),Z);
++                });
++            }
+             // One bent shoe supports the knee of the repaired left upright. Work in
+             // the leg's own frame so the iron follows both the rake and the corner.
+-            if(sx<0&&sy>0)at(along(foot,cap,X)*rz(-pi*.5f)*trans(Z*(.598f-.5f*len(cap-foot))),[&]{
++            if(sx<0&&sy>0)at(upright*trans(Z*(.598f-.5f*len(cap-foot))),[&]{
+                 Mat iron(0x40605b,WornSteel,.291f,.58f,.31f),edge(0x988263,WornSteel,.41f,.55f,.45f);
+                 struct Bend{V p,n;float bottom,top;};
+                 V bevel=unit(X-Y);

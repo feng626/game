@@ -1,0 +1,42 @@
+archive.log
+Pass: 108/108 forms verified at 158.29s, 3264 meals, 266 buildings, 3 keys, 2 baskets, 36 achievements
+build.log
+challenges.log
+Pass: 10 courses x2, clock, record and isolated save.
+contacts.log
+gold box3 picked1
+courtyard.log
+Pass: 4/4 courtyard expeditions
+expedition.log
+Finished 4/4 long expeditions.
+fractures.log
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 105 direction tests with distinct removals.
+fruit.log
+mode6 a+8 exit5.76 eight-1.000 x2.91 y16.56 oranges4 basket1 behind0 cans0 releasedEaten0 keys0
+gpu-direct.log
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 10 separate challenges, results, hop and restart.
+Offscreen check PASS. direct, 1600x900, MSAA x4, 11.27 sim seconds, street 5.750, 159 samples. GPU p50 15.53 ms, p95 18.68 ms.
+           913080320  maximum resident set size
+          1446039616  peak memory footprint
+gpu-loft.log
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 10 separate challenges, results, hop and restart.
+Offscreen check PASS. loft, 1600x900, MSAA x4, 16.40 sim seconds, street 15.158, 236 samples. GPU p50 16.31 ms, p95 19.15 ms.
+           916209664  maximum resident set size
+          1440616640  peak memory footprint
+longbuild.log
+old.log
+Verified 7 checkpoints
+quality.log
+PASS. Stable, isolated stalls, repeated samples, pause, sustained load, recovery and moderate load.
+routes.log
+52 starts, 45 eight by 14s, 7/7 recovered with direction input, 6 X turns, 52 passed barrier. Last 18.266 s.
+season.log
+Completed 14/14 new-game paths.
+sightline.log
+Sightline PASS. 13528 viewpoints, 170 near cutaways, 5 radio crossings, 0 blocked.
+simulation.log
+Pass: four routes, two round trips, four held key variations, gate check.
+tour.log
+Finished 4/4 real input paths
+trail.log
+River trip PASS. 800 meals 16 buildings 57 forms. 225.51s. 961 saves. Basket 7

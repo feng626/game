@@ -1,0 +1,66 @@
+[test]
+Pass: four routes, two round trips, four held key variations, gate check.
+
+[fractures]
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 107 direction tests with distinct removals.
+
+[courtyard]
+Pass: 35 different saves from 3.0, including new and finished runs.
+Pass: all 19 domino starts ring the gong.
+Pass: 4/4 courtyard expeditions
+
+[expedition]
+Pass: 13 saves from 2.0, including after the bridge.
+Finished 4/4 long expeditions.
+
+[tour]
+Finished 4/4 real input paths
+
+[archive]
+Pass: 208 round trips from shop to whale, plus 1040 invalid or incomplete files. 108923 bytes at the whale
+Pass: 108/108 forms verified at 165.06s, 2846 meals, 245 buildings, 3 keys, 2 baskets, 36 achievements
+
+[stress]
+Stress passed. 414315 random steps starting from 31 stages, 248 reloads, peak 5308 objects per shot, 52 tracks, 3712000 stereo frames, peak 0.848.
+
+[checkpoint]
+Pass: 24 atomic writes, restart backup, recovery from truncated file and read-back in a separate slot.
+
+[listen]
+Mix: checked 17225600 samples in memory, peak 0.4531, RMS 0.0313
+
+[season]
+Pass: three 4.0 checkpoints, upgraded and saved.
+Completed 14/14 new-game paths.
+
+[sightline]
+Door turn. 854 panel instances, 2 crossings, 0 unprotected.
+Sightline PASS. 12367 viewpoints, 106 near cutaways, 5 radio crossings, 0 blocked.
+
+[trail]
+River trip PASS. 696 meals 17 buildings 58 forms. 206.16s. 944 saves. Basket 7
+
+[challenges]
+Pass: 10 courses x2, clock, record and isolated save.
+
+[small]
+Pass: 208 round trips from shop to whale, plus 1040 invalid or incomplete files. 108923 bytes at the whale
+Pass: 108/108 forms verified at 239.51s, 1500 meals, 86 buildings, 3 keys, 2 baskets, 36 achievements
+
+[mixyard]
+Mix: checked 20855200 samples in memory, peak 0.4978, RMS 0.0291
+
+[finish]
+Finish checks passed
+
+[gpu-direct]
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 10 separate challenges, results, hop and restart.
+Offscreen check PASS. direct, 1600x900, MSAA x4, 11.27 sim seconds, street 5.750, 159 samples. GPU p50 15.50 ms, p95 18.48 ms.
+
+[gpu-loft]
+Input check PASS. Pause, map, album, navigation, records, 3 graphics modes, resume, HUD, audio, photo mode, intro and return, 10 separate challenges, results, hop and restart.
+Offscreen check PASS. loft, 1600x900, MSAA x4, 16.40 sim seconds, street 15.158, 236 samples. GPU p50 15.97 ms, p95 18.75 ms.
+
+[metal]
+2026-12-27 11:01:52.299 compile[18620:2533456] Apple M2   12 original functions, 12 saved entries
+

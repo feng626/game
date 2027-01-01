@@ -1,0 +1,4 @@
+baked 1, 1088 x 612, MSAA 4, art level 1
+index bytes 80262180 -> 58096764, narrow 1559/3172, sections 8932
+frames 82, after first three n=79 GPU p50 11.858 p95 17.772 max 21.631 ms, mirror 30, uploads 41, peak cached cuts 8763432, sampled device peak 789135360
+paired pixel differences 0

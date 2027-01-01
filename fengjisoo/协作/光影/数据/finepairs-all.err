@@ -1,0 +1,6 @@
+baked 1, 2048 x 1152, MSAA 4, art level 2
+index bytes 80262180 -> 58096764, narrow 1559/3172, sections 8932
+roof 160, pixel (620,815) difference 1
+roof 160, pixel (622,817) difference 1
+frames 82, after first three n=79 GPU p50 23.203 p95 35.016 max 43.569 ms, mirror 30, uploads 41, peak cached cuts 8763432, sampled device peak 829980672
+paired pixel differences 2

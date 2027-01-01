@@ -1,0 +1,28 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -809,8 +809,10 @@
+     // Ease both camera presets with the rig, including a release of 8.
+-    const bool seaChange=formMix<1.f&&inBay()&&marineForm(body)&&
+-        (marineStart>=0.f||(marineForm(prior)&&towering(prior)!=towering(body)));
++    // An interrupted swap already carries its starting height. Keep it
++    // until the swap ends, even if the player enters the river first.
++    const bool carriedRig=marineStart>=0.f&&marineStart<=1.f;
++    const bool seaChange=formMix<1.f&&marineForm(body)&&
++        (carriedRig||(inBay()&&marineForm(prior)&&towering(prior)!=towering(body)));
+     if(seaChange){
+-        // A manual swap can straddle the mouth of the bay.
+-        float weight=(1.f-formMix)*(marineStart>=0.f?1.f:smooth(harborEdge,228.f,p.y));
+-        tower=mix(tower,marineStart>=0.f?marineStart:float(towering(prior)),weight);
++        float weight=(1.f-formMix)*(carriedRig?1.f:smooth(harborEdge,228.f,p.y));
++        tower=mix(tower,carriedRig?marineStart:float(towering(prior)),weight);
+         tall=.24f*tower;
+@@ -833,4 +835,7 @@
+     if(inBay()){
+-        elevation-=.066f*smooth(228.f,416.f,p.y)+transition*.061;
+-        dist*=1.f-.09f*transition;
++        // Flight continues through the strait. Blend the offshore lens
++        // between the river mouth and the exit used by updateBay().
++        float flightView=transition*smooth(harborEdge,292.f,p.y);
++        elevation-=.066f*smooth(228.f,416.f,p.y)+flightView*.061;
++        dist*=1.f-.09f*flightView;
+     }

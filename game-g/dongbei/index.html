@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#202725"><link rel="icon" href="data:,">
+<title>东北人家 · 辽宁乡村</title>
+<style>/* style */</style>
+</head>
+<body>
+<svg aria-hidden="true" id="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="house" viewBox="0 0 24 24"><path d="m2 12 10-9 10 9M5 10v11h14V10M9 21v-8h6v8M16 6V3h3v6"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path d="M10 5V2h4v3M4 17V9q0-5 8-5t8 5v10q0 2-2 2H6q-2 0-2-2zm3 4v-8h10v8M4 11H2v6h2m16-6h2v6h-2m-9-8h2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.8"/></symbol>
+<symbol id="logs" viewBox="0 0 24 24"><path d="m3 13.2 10-10c2.7-2.7 9.4 4 6.7 6.7l-10 10M15.9 13.9l-1.4-3.2-2.6-1M7.5 16.6l-.8-.4"/><ellipse cx="6.4" cy="16.8" rx="5" ry="3.8" transform="rotate(45 6.4 16.8)"/></symbol>
+<symbol id="yuan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 7 3 4 3-4m-3 4v6m-4-6h8m-8 3h8"/></symbol>
+<symbol id="fire" viewBox="0 0 24 24"><path d="M6 9q-2 2-2 6a8 8 0 1 0 16 0q0-5-4-9 0 3-2 4 1-5-5-9 3 6-2 11Z"/><path d="M9 20q-1-3 3-6 4 3 3 6"/></symbol>
+<symbol id="s0" viewBox="0 0 36 36"><path d="M3 33l11-11m-3-2 5 5 3-3-5-5zM14 17l10-10 6 6-11 10M22 9l-4-4-3 3 4 4M24 7l4-4 6 6-4 4M16 20l3-3m-1 5 3-3M3 33l1-3"/></symbol>
+<symbol id="s1" viewBox="0 0 36 36"><path d="m4 30 16-18 3 3L7 33Zm12-14L9 10l4-5q9 6 16-2 5 5 5 14l-12-2-3-3zM29 5l-1 10"/></symbol>
+<symbol id="s2" viewBox="0 0 36 36"><path d="m4 22 8-8 10 10-8 8H7l-3-3zm10-6 4-4 6 6-4 4m0-9L30 3l3 3-10 10m-13-2 3-5 7 1M8 21l4 4m-1-7 4 4"/></symbol>
+<symbol id="sledge" viewBox="0 0 36 36"><path d="m4 29 14-16 4 4L8 33l-4-4zm6-22 5-5 18 16-5 6zM14 10l5-5m5 15 5-5M8 25l4 4"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M2 10h12l3 6H2zm2 0V4h8l2 6m7-1v10m-5-6 5 4M4 16a2 2 0 0 0 0 4h11a2 2 0 0 0 0-4"/></symbol>
+</svg>
+<canvas id="screen" aria-label="东北农村冬日生活"></canvas>
+<div id="shade"></div>
+<div id="hud" hidden>
+ <div class="mission">
+  <button class="place" data-k="KeyB"><svg><use href="#house"/></svg><b id="town">老牛圈村</b><small id="lv">Lv.1</small></button>
+  <div class="goal"><small id="chapter">入冬第一天</small><strong id="objective">清扫院子</strong></div>
+  <div id="description"></div>
+  <div id="yearControls" hidden><button data-k="Digit8"><kbd>8</kbd><b>回村过大年</b></button><button data-k="KeyX" hidden><kbd>X</kbd><b>带路</b></button></div>
+  <div id="plotLinks" hidden><button id="plotHunt" data-k="Digit4"></button><button id="plotNext" data-k="KeyX">换位置</button><button id="plotReset" data-k="KeyO">复原</button></div>
+  <div id="countyPanel" hidden>
+   <div class="countyMeter"><i id="countyBar"></i></div>
+   <div class="countyKeys">
+    <button data-k="Digit6" id="plantPulse"><kbd>6</kbd><span id="pulseCaption">贴包</span></button>
+    <button data-k="Digit7" id="firePulse" disabled><kbd>7</kbd>引爆</button>
+    <button data-k="Digit8" id="openDistricts"><kbd>8</kbd>选区</button>
+    <button data-k="Digit9" id="slowTime" aria-pressed="false"><kbd>9</kbd><span id="slowCaption">慢放</span></button>
+    <button data-k="Digit0" id="panorama" aria-pressed="false" hidden><kbd>0</kbd><span id="viewName">全景</span></button>
+    <button data-k="KeyX" id="nextDistrict">换区</button>
+   </div>
+  </div>
+  <div class="goalBar"><i></i></div>
+  <div id="woodWork" hidden>
+    <button data-k="KeyY"><span id="ordersLabel">年货单 Y</span><small id="lampTotal"></small></button>
+    <div id="feed" hidden><strong id="feedLine"></strong><button id="feedSwap" data-k="KeyX" hidden>换料</button></div>
+  </div>
+  <div id="seal" hidden></div>
+ </div>
+ <div class="north"><canvas id="bearing" width="680" height="82"></canvas><b id="waypoint"></b></div>
+ <div class="top">
+  <button class="balance frost" data-k="KeyI"><svg><use href="#logs"/></svg><strong id="wood">0</strong><span></span><svg><use href="#yuan"/></svg><strong id="cash">0</strong></button>
+  <button data-k="KeyM" title="村庄地图 M" aria-label="村庄地图" class="square frost"><svg><use href="#map"/></svg></button>
+  <button data-k="Escape" title="暂停和设置" aria-label="暂停和设置" class="square frost"><svg><use href="#pause"/></svg></button>
+ </div>
+ <button id="navigator" data-k="KeyM" title="查看全域地图 M · 切换小地图 T" aria-label="点击小地图查看全域地图" hidden><canvas id="mini" width="360" height="360"></canvas></button>
+ <div id="frameMeter" hidden><b></b><span></span><canvas width="288" height="38" aria-hidden="true"></canvas></div>
+ <div id="conversation" hidden aria-live="polite"><b>桂枝姐</b><span id="auntLine"></span></div>
+ <div id="toast" role="status"></div>
+ <button id="bellNote" data-k="KeyR" hidden></button>
+ <button id="finding" data-k="KeyU" hidden><b id="findTitle"></b><small id="findHelp"></small></button>
+ <button id="objectNote" data-k="KeyE" hidden><b id="itemName"></b><span id="itemStory"></span><small id="itemHelp"></small></button>
+ <button id="albumKey" data-k="KeyU" hidden></button>
+ <div id="fishing" hidden><strong id="bite"></strong><div id="tension"><i></i></div><small id="reeling"></small></div>
+ <div id="reticle"><i></i><i></i><i></i><i></i><b></b></div>
+ <div id="target" hidden><i></i><span></span></div>
+ <div id="focus"></div>
+ <div id="pass" hidden><strong id="passName"></strong><span id="passNote"></span><i id="passFill"></i></div>
+ <button id="context" data-k="KeyE" hidden><kbd>E</kbd><strong></strong></button>
+ <div class="status">
+   <span id="calendar"></span><b id="sunlight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>晴</b><span id="degrees">−15°C</span>
+   <div id="warmth"><svg><use href="#fire"/></svg><span><i></i></span><b id="heat"></b></div>
+   <small id="wellbeing">体温舒适</small>
+ </div>
+ <div class="belt">
+   <div id="tips"></div>
+   <div id="slots">
+     <button data-k="Digit1" id="slot0"><small>1</small><svg><use href="#s0"/></svg><span>电镐</span></button>
+     <button data-k="Digit2" id="slot1"><small>2</small><svg><use href="#s1"/></svg><span>斧头</span></button>
+     <button data-k="Digit3" id="slot2"><small>3</small><svg><use href="#s2"/></svg><span>吹雪机</span></button>
+     <button data-k="Digit5" id="slot4" hidden><small>5</small><svg><use href="#sledge"/></svg><span>大锤</span></button>
+     <button data-k="KeyV" id="slot3"><small>V</small><svg><use href="#truck"/></svg><span>除雪车</span></button>
+   </div>
+   <div id="driver" hidden>
+    <button data-k="KeyC">巡航 C</button><button data-k="KeyQ">换设备 Q</button><button data-k="KeyG">镜头 G</button><button data-k="KeyV">下车 V</button>
+   </div>
+ </div>
+ <div class="right">
+   <div class="readout"><b id="toolTitle">冲击电镐</b><em id="metric"></em></div>
+   <div class="actions"><button data-k="KeyI"><kbd>I</kbd> 背包</button><button data-k="KeyB" id="build"><kbd>B</kbd> 升级领地</button></div>
+ </div>
+ <div id="pad"><i></i></div>
+ <button id="grab" data-k="KeyG" hidden>拿起</button>
+ <button id="altUse">换边</button><button id="leap">跳</button><button id="trigger">使用</button>
+</div>
+<dialog id="menu" aria-labelledby="heading">
+ <header><div><small id="legend"></small><h1 id="heading"></h1></div><button aria-label="返回" class="square frost" id="back"><svg><use href="#close"/></svg></button></header>
+ <section id="content"></section>
+</dialog>
+<div id="loading" role="status" aria-live="polite">
+ <img alt="" src="assets/old-courtyard.webp">
+ <article>
+  <div id="villageName">辽宁乡村　/　老牛圈村</div>
+  <h1>东北人家<span aria-hidden="true">冬</span></h1>
+  <p id="bootTip"></p>
+ </article>
+ <footer><span id="boot">正在准备村庄…</span><div class="loader"></div></footer>
+</div>
+<script>/* game */</script>
+</body></html>

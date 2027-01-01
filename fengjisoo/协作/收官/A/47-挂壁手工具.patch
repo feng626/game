@@ -1,0 +1,119 @@
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -634,35 +634,94 @@
+             // This cheek faces the opening in the radio. A ring spanner and
+             // red-handled pliers share the cabinet mesh and leave all three
+             // moving trays below them. The worktop overhang covers the hooks.
+-            Mat tool=steel(0xc8c5ac,.47f),grip=lacquer(0x9e3924,.46f);
++            Mat tool=steel(0xc8c5ac,.47f),grip=lacquer(0xa53823,.56f);
+             block(v(.699,-.047,.737),v(.009,.526,.064),walnut,.003);
+             block(v(.704,-.047,.76),v(.004,.518,.008),oak);
+             auto peg=[&](float y){
+-                V p=v(.7f,y,.733f);
+-                rod(p,p+X*.025f,.009f,iron,9);
+-                rod(p+X*.024f,p+X*.028f,.014f,brass(0xcd9446),10,-1,true);
++                at(trans(v(.7f,y,.733f))*ry(.5f*pi),[&]{
++                    spin(O,{{.009f,.001f},{.009f,.024f}},iron,8);
++                    spin(O,{{.009f,.024f},{.014f,.024f},{.012f,.028f},{0,.028f}},brass(0xbf894c),8);
++                });
++            };
++            // Follow the two edges of a forged blank in the YZ plane.
++            // Keep the inner flats darker than the polished cheek.
++            struct Cut{float y0,z0,y1,z1;};
++            auto forge=[&](std::initializer_list<Cut> cuts){
++                V h=X*.007f,a=O,b=O;
++                bool first=true;
++                for(auto [y0,z0,y1,z1]:cuts){
++                    V c=v(0,y0,z0),d=v(0,y1,z1);
++                    if(first)quad(c-h,d-h,d+h,c+h,iron);
++                    else{
++                        quad(a+h,b+h,d+h,c+h,tool);
++                        quad(b-h,a-h,c-h,d-h,tool);
++                        quad(a-h,a+h,c+h,c-h,tool.tint(.84f));
++                        quad(b+h,b-h,d-h,d+h,iron);
++                    }
++                    a=c;b=d;first=false;
++                }
++                quad(a+h,b+h,b-h,a-h,iron);
+             };
+             peg(-.172f);
+-            V eye=v(.714,-.172,.713),fork=eye+v(0,.022,-.364);
+-            ring(eye,X,.039,.01,tool,14,6);
+-            beam(eye-Z*.034f,fork+Z*.05f,.034f,.014f,tool,.004f,X);
+-            beam(eye+v(.007,-.001,-.079),fork+v(.007,-.001,.093),.012f,.002f,iron,0,X);
+-            at(trans(fork)*rx(.78f*pi),[&]{
+-                ring(O,X,.047,.013,tool,12,6,1.44f*pi);
++            V eye=v(.714f,-.172f,.713f),fork=eye+v(0,.022f,-.364f);
++            at(trans(eye)*ry(.5f*pi)*rz(pi/12),[&]{
++                spin(O,{{.03f,-.007f},{.045f,-.007f},{.049f,-.003f},
++                        {.049f,.004f},{.044f,.009f},{.03f,.009f}},tool,12);
++                spin(O,{{.03f,.009f},{.03f,-.007f}},iron,12,false);
+             });
+-            // Grips diverge below the pivot. The pin rests in the open jaws.
++            beam(eye-Z*.036f,fork+Z*.046f,.034f,.014f,tool,.004f,X);
++            beam(eye+v(.007f,-.001f,-.079f),fork+v(.007f,-.001f,.093f),.013f,.002f,iron,0,X);
++            // Cant the open end towards the aisle. Leave a flat bearing face
++            // on either side of the throat, even at the oblique doorway view.
++            at(trans(fork)*rz(-.079f)*rx(-.216f),[&]{
++                forge({{-.046f,-.047f,-.034f,-.049f},{-.063f,-.018f,-.034f,-.022f},
++                       {-.061f,.014f,-.034f,.008f},{-.041f,.043f,-.018f,.023f},
++                       {-.017f,.058f,-.008f,.023f},{.017f,.058f,.008f,.023f},
++                       {.044f,.041f,.019f,.023f},{.061f,.014f,.034f,.008f},
++                       {.062f,-.019f,.034f,-.022f},{.046f,-.049f,.034f,-.051f}});
++            });
++            // The jaws close above the peg. Each steel arm continues through
++            // the pivot into the opposite dipped handle.
+             peg(.066f);
+-            V pivot=v(.714,.066,.614);
+-            for(int k:{-1,1}){
+-                V jaw=pivot+v(0,.021f*k,.14f);
+-                V bend=pivot+v(0,.044f*k,-.077f),tip=pivot+v(0,.073f*k,-.303f);
+-                beam(jaw,pivot,.024f,.014f,tool,.003f,X);
+-                beam(pivot,bend,.031f,.015f,iron,.003f,X);
+-                beam(bend,tip,.039f,.024f,grip,.008f,X);
+-                beam(tip,tip+v(0,-.008f*k,-.03f),.039f,.024f,grip,.007f,X);
+-            }
+-            rod(pivot-X*.011f,pivot+X*.01f,.036f,tool,14,-1,true);
+-            rod(pivot+X*.01f,pivot+X*.014f,.013f,iron,9,-1,true);
++            V pivot=v(.714f,.066f,.614f);
++            for(float turn:{0.f,pi})at(trans(pivot)*rz(turn),[&]{
++                forge({{-.056f,-.094f,-.034f,-.094f},{-.051f,-.071f,-.025f,-.071f},
++                       {-.033f,-.031f,-.002f,-.031f},{.002f,.03f,.032f,.03f},
++                       {.008f,.054f,.035f,.054f},{.014f,.078f,.032f,.078f},
++                       {.009f,.119f,.027f,.119f},{.0065f,.1255f,.024f,.1255f},
++                       {.005f,.141f,.02f,.141f}});
++                // One sweep per grip, including the turned-in heel. Depth
++                // below the rivet, offset from centre, then the two radii.
++                constexpr V4 sleeve[]={{.07f,.038f,.009f,.015f},{.078f,.041f,.012f,.023f},
++                    {.091f,.046f,.012f,.022f},{.109f,.05f,.011f,.017f},{.192f,.067f,.012f,.019f},
++                    {.266f,.081f,.013f,.021f},{.3f,.081f,.012f,.021f},{.32f,.074f,.011f,.018f},
++                    {.331f,.069f,.007f,.01f}};
++                constexpr int last=int(std::size(sleeve))-1,n=7;
++                uint32_t first=uint32_t(vertices.size());
++                for(int i=0;i<=last;i++)for(int j=0;j<n;j++){
++                    float t=tau*j/n,c=cosf(t),s=sinf(t);
++                    auto point=[&](V4 q){return v(c*q.z,s*q.w-q.y,-q.x);};
++                    V4 row=sleeve[i];
++                    V down=point(sleeve[std::min(i+1,last)])-point(sleeve[std::max(i-1,0)]);
++                    V normal=unit(crossp(down,v(-s*row.z,c*row.w)));
++                    Mat worn=grip;
++                    if(i==1)worn.col=0xbb4c2c;
++                    if(i==4&&s<0.f)worn.col=0xc55b34;
++                    if(i==0||i==last)worn.col=0x662b22;
++                    auto k=vertex(point(row),normal,uv(.015f*t,row.x),worn);
++                    if(i&&j)quadI(k-n-1,k-1,k,k-n);
++                    if(i&&j==n-1)quadI(k-n,k,k+1-n,k+1-2*n);
++                }
++                for(int j=1;j<n-1;j++){
++                    uint32_t end=first+last*n;
++                    triI(first,first+j,first+j+1);
++                    triI(end,end+j+1,end+j);
++                }
++            });
++            at(trans(pivot)*ry(.5f*pi),[&]{
++                spin(O,{{0,-.011f},{.034f,-.011f},{.036f,.007f},{.03f,.01f},{.014f,.01f}},tool,12);
++                spin(O,{{.014f,.01f},{.012f,.014f},{0,.014f}},iron,12);
++            });
+             for(int k=0;k<2;k++){
+                 V p=v(-.29,.02,.995+.20*k);Mat c=k==1?tin.tint(.68):iron;
+                 block(p+Z*.063,v(.616,.395,.167),c,.012);

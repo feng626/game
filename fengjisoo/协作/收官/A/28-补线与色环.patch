@@ -1,0 +1,76 @@
+--- a/Game/ReceiverArt.cpp
++++ b/Game/ReceiverArt.cpp
+@@ -112,17 +112,37 @@
+             for(const auto& [a,b]:lacing[n])
+                 line({a-Y*.002f,(a+b)*.5f-Y*.006f,b-Y*.002f},.0022f,fibre,5);
+             if(n==mend){
+-                // A small darn coming undone beside the first pinprick of light.
+-                // The two frayed ends leave with the cloth, never with the case.
+-                Mat yarn(0xa3331e,Straw,.026f,.88f);
++                // Keep the four needle holes inside this convex scrap. The
++                // folded cloth and the loose ends must leave in the same bite.
++                V home=mix(v(0,0,.103f),seed,.4f);
++                V up=unit(v(.25f,0,1)),across=crossp(Y,up);
++                auto needle=[&](V d){
++                    float t=1.f;
++                    for(size_t k=0;k<sheet.size();k++){
++                        V a=sheet[k],out=crossp(Y,sheet[(k+1)%sheet.size()]-a);
++                        float q=dotp(out,d);
++                        if(q>1.e-9f)t=std::min(t,.9f*dotp(a-home,out)/q);
++                    }
++                    return home+d*clamp(t)-Y*.0022f;
++                };
++                V lo=needle(-up*.031f),hi=needle(up*.035f);
++                V l=needle(-across*.025f),r=needle(across*.023f);
++                V left=mix(l,home,.56f)-Y*.0065f,right=mix(r,home,.69f)-Y*.006f;
++                Mat fold(0x64361e,Straw,.046f,.92f),yarn(0xa12a17,Straw,.028f,.88f);
++                tri(l,lo,left,fibre);tri(l,left,hi,fibre);
++                tri(left,lo,right,fold);tri(left,right,hi,fold);
++                tri(right,lo,r,fibre.tint(.74f));tri(right,r,hi,fibre.tint(.74f));
+                 for(int i=-1;i<=1;i++){
+-                    V p=v(.006f+.004f*i,-.002f,.11f+.011f*i);
+-                    line({p-X*.015f-Z*.003f,p-Y*.006f+Z*.002f,p+X*.014f+Z*.005f},.0025f,yarn,6);
+-                }
+-                V tie=v(-.006f,-.004f,.123f);
+-                line({tie,tie+v(-.008f,-.009f,.009f),tie+v(-.014f,-.016f,.004f),
+-                      tie+v(-.012f,-.018f,-.012f)},.0024f,yarn,6);
+-                line({tie,tie+v(.008f,-.011f,.01f),tie+v(.018f,-.013f,.012f)},.0018f,fibre,5);
++                    V end=i<0?lo:hi;
++                    V a=mix(l,end,i?.4f:0.f),b=mix(r,end,i?.47f:0.f);
++                    V tie=mix(a,b,i==1?.32f:.53f)-Y*.009f;
++                    line({a,tie,b},.003f,yarn,5);
++                    if(i==1){
++                        line({tie,tie+v(-.008f,-.006f,.01f),tie+v(-.016f,-.009f,.005f),
++                              tie+v(-.016f,-.01f,-.011f)},.00265f,yarn,5);
++                        line({tie,tie+v(.005f,-.004f,.009f),tie+v(.016f,-.006f,.013f)},.0017f,fibre,4);
++                    }
++                }
+             }
+         });
+     }
+@@ -305,9 +325,22 @@
+             }
+         }
+         for(int j=0;j<4;j++){
+-            V p=v(x-.036*s,-.12-.151*j,.45);
+-            rod(p,p-Y*.118,.019,j%2?resin:wire,12,-1,true);
+-            for(int n=0;n<5;n++)ring(p-Y*(.014f+.02f*n),Y,.019,.0023f,n==2?gold:n==4?trim:wine,10,4);
++            // Axial resistors. Enamel and colour bands share one surface.
++            // Bend the tinned ends back into tabs on the wooden lining.
++            V p=v(x-.048f*s,-.12f-.151f*j,.422f);
++            at(trans(p)*rx(.5f*pi),[&]{
++                Mat body=paint(j%2?0x99724a:0x547365,.55f);
++                constexpr float cut[]={.011f,.023f,.033f,.042f,.052f,.061f,.071f,.091f,.1f,.107f};
++                Mat band[]={body,resin,body,j%2?wire:wine,body,j%2?wine:resin,body,rim,body};
++                for(int k=0;k<9;k++)spin(O,{{.016f,cut[k]},{.016f,cut[k+1]}},band[k],8);
++                spin(O,{{.0026f,0},{.012f,.003f},{.016f,.011f}},nut,8);
++                spin(O,{{.016f,.107f},{.012f,.115f},{.0026f,.118f}},nut,8);
++                for(float sign:{-1.f,1.f}){
++                    V a=Z*(sign<0?0.f:.118f),bend=a+Z*(sign*.009f);
++                    line({a-Z*(sign*.001f),bend+X*(s*.003f),bend+X*(s*.023f)},.0027f,nut,5);
++                    block(bend+X*(s*.021f),v(.009f,.016f,.014f),rim);
++                }
++            });
+         }
+         if(side>0){
+             // A low grommet below the socket keeps the cloth lead clear

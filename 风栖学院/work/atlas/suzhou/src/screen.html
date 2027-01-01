@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#14251f">
+<title>苏州水巷 · 风栖学院</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{overflow:hidden;overscroll-behavior:none}
+body{--wax:#f5e5bd;--wash:#132520a8;--line:#fcf3de45;--edge:clamp(18px,2.4vw,43px);--type:"Songti SC","STSong","Noto Serif SC","SimSun",serif;margin:0;background:#101f1d;color:#fff8ea;font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button,[tabindex]{font:inherit;color:inherit;cursor:pointer;transition:background-color .2s,filter .2s,opacity .2s;touch-action:manipulation}
+button{border:0;background:none;padding:0;white-space:nowrap}
+button:focus-visible{outline:2px solid #fbd894;outline-offset:3px}
+button:active{filter:brightness(.8)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+#game{width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;z-index:8;background:radial-gradient(ellipse at 48% 54%,#263a31,#111e1f);color:#f4e5c6;font:17px/1.65 var(--type);letter-spacing:.18em;padding:30px}
+#loading svg{height:54px;width:96px;stroke-width:1;animation:wait 1.6s ease infinite alternate}
+@keyframes wait{to{opacity:.43;transform:translateY(-3px)}}
+#hud{position:fixed;inset:0;pointer-events:none;transition:opacity .28s}
+#hud button,#hud [role=dialog]{pointer-events:auto}
+body.clean:not(.panel) #hud,body.testing #hud{display:none}
+#skybar{position:absolute;left:calc(var(--edge) + env(safe-area-inset-left));right:calc(var(--edge) + env(safe-area-inset-right));top:calc(var(--edge) + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;transition:opacity .49s}
+.mark{display:flex;align-items:center;gap:13px;filter:drop-shadow(0 1px 5px #080a0599);text-shadow:0 1px 6px #0c1514b3}
+.stamp{display:grid;place-content:center;border:1px solid #ffddbe9c;outline:1px solid #912d1f;background:#a13321;color:#fff2da;border-radius:4px 5px 4px 3px;width:26px;height:42px;transform:rotate(-2deg);box-shadow:inset 0 0 0 2px #aa3626;font:700 15px/1.06 var(--type)}
+h1{font:650 clamp(23px,2.12vw,34px)/1.21 var(--type);letter-spacing:.14em;margin:0}
+#brand small{letter-spacing:.327em;font:500 10px/1.4 system-ui;letter-spacing:.32em;display:block;margin-top:2px}
+.tools,.glass,.punch{background:var(--wash);border:1px solid var(--line);box-shadow:0 6px 23px #04100e26;-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+.tools{display:flex;align-items:center;gap:1px;padding:3px;border-radius:27px}
+.tools button,#close{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+#depart{position:absolute;bottom:calc(env(safe-area-inset-bottom) + clamp(23px,5.1vh,68px));left:50%;display:flex;gap:4px;padding:5px;transform:translateX(-50%);border-radius:40px}
+#depart button,.action{font-size:15px;letter-spacing:.07em;font-weight:560;display:flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 24px;border-radius:28px;line-height:1}
+.primary{background:linear-gradient(120deg,#fff4d4,#ead0a3);color:#302518;text-shadow:none;box-shadow:0 1px 4px #110e0324}
+#depart kbd{display:inline-grid;place-content:center;font:500 11px/1.1 system-ui;padding:3px;border:1px solid currentColor;opacity:.71;border-radius:5px;min-width:20px;line-height:1}
+#depart svg{width:19px}
+body:not([data-mode=ready]) :is(#depart,#brand),body:not([data-mode=tour]) #take,body:not([data-mode=free]) #instruments{display:none}
+body:not([data-mode=ready]) #skybar{justify-content:flex-end}
+#take{position:absolute;bottom:calc(var(--edge) + env(safe-area-inset-bottom));right:calc(var(--edge) + env(safe-area-inset-right));border-radius:32px;padding:10px 18px;display:flex;gap:11px;align-items:center;font-size:13px}
+#take span{color:var(--wax);border-right:1px solid var(--line);padding-right:12px;font:500 15px/1.3 var(--type);letter-spacing:.12em}
+#instruments{position:absolute;bottom:calc(var(--edge) + env(safe-area-inset-bottom));left:calc(var(--edge) + env(safe-area-inset-left));display:flex;align-items:center;gap:15px;color:#fffaf0;font:520 12px/1.2 system-ui;font-variant-numeric:tabular-nums;text-shadow:0 0 5px #071314,0 2px 5px #071314}
+#instruments b{font-size:21px;line-height:1.1;font-weight:530;letter-spacing:.01em}
+#toast{position:absolute;bottom:calc(16% + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(5px);opacity:0;background:#10221ec9;box-shadow:0 1px 5px #06130c1a;color:#fff6df;border-radius:20px;padding:8px 19px;white-space:nowrap;transition:.23s;font-size:13px}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#stick,.punch{display:none;position:absolute}
+body.idle:not(.panel) #skybar,body.idle:not(.panel) #take{opacity:0}
+body.idle:not(.panel) #skybar button,body.idle:not(.panel) #take{pointer-events:none}
+#veil{display:none;position:absolute;inset:0;padding:16px;place-items:center;background:#04191560;pointer-events:auto}
+.panel #veil{display:grid}
+.panel #hud>:not(#veil):not(#toast){visibility:hidden}
+.sheet{width:min(436px,100%);max-height:calc(100dvh - 32px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:22px 24px 24px;background:linear-gradient(135deg,#1b332efa,#101e1ef5);border-radius:21px;color:#f4efe3;box-shadow:0 16px 55px #1219154f;border:1px solid #f6e9c442}
+.head,.row{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.head{margin:-3px -7px 16px 0}
+.head h2{font:650 23px/1.44 var(--type);letter-spacing:.12em;margin:0}
+#close{width:35px;height:35px}
+.sheet h3{margin:0 0 12px;font-size:13px;color:var(--wax);letter-spacing:.07em;font-weight:550}
+.hops,.quality{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hops button,.quality button,.action.thin{background:#c1e4dc0d;border:1px solid #f3fdce2b;border-radius:10px;line-height:1.2;min-height:40px;letter-spacing:.03em}
+.hops button{display:flex;align-items:center;gap:10px;padding:12px}
+.hops i{font:italic 14px var(--type);color:#d7be8d}
+.row span{font-size:13px}
+.quality{grid-template-columns:repeat(3,1fr);gap:3px;background:#081511a6;padding:3px;border-radius:10px}
+.quality button{font-size:13px;padding:8px 13px;min-height:30px;border:0;border-radius:7px;background:none}
+.quality [aria-pressed=true]{color:#fae2b2;background:#fce5b223}
+.rule{margin:18px 0;padding:16px 0;border:1px solid #f8f4d11f;border-width:1px 0;display:grid;grid-template-columns:1fr 1fr;gap:9px 15px;color:#d7e6db;font-size:13px}
+.rule span{display:inline-flex;align-items:center;gap:12px}
+.rule kbd{font:500 12px/1.6 system-ui;color:#fff6db;padding:1px 5px;background:#0002;text-align:center;border-radius:5px;box-shadow:0 0 0 1px #daeccc36;min-width:56px}
+.mobile,.phone{display:none}
+footer{margin-top:20px;display:flex;gap:10px}
+footer button{flex:1}
+.action.thin{border-radius:24px}
+#toast{z-index:3}
+@media (hover:hover){.tools button:hover,#close:hover,.hops button:hover,.action.thin:hover,.quality button:hover,#free:hover{background:#fff3}.primary:hover{filter:brightness(1.08)}}
+@media (pointer:coarse){
+ .mobile{display:grid}.desktop{display:none}#depart kbd{display:none}.phone{display:inline}
+ .punch{display:flex;bottom:calc(env(safe-area-inset-bottom) + var(--edge));right:calc(var(--edge) + env(safe-area-inset-right));gap:7px;padding:6px;border-radius:45px}
+ body:not([data-mode=free]) .punch{display:none}
+ .punch button{height:54px;width:54px;border-radius:50%;font-size:14px;font-weight:550;touch-action:none}
+ .punch button:active{box-shadow:0 0 0 4px #ffebc16b}
+ #instruments{bottom:auto;top:calc(env(safe-area-inset-top) + var(--edge) + 13px)}
+ #instruments b{font-size:16px}
+}
+#stick{border:1px solid #fff9;background:#08120a3b;border-radius:50%;display:block;opacity:0;transform:translate(-50%,-50%)}
+#stick i{position:absolute;left:50%;top:50%;border-radius:50%;background:#fff8d99e;border:1px solid #fffa;width:36%;height:36%}
+@media(max-width:650px),(max-height:490px){
+ body{--edge:13px}.tools button{width:34px;height:34px}svg{width:17px;height:17px}.mark{gap:8px}.stamp{width:21px;height:34px;font-size:12px}#brand small{display:none}h1{font-size:22px}
+ #depart button,.action{padding:0 15px;gap:7px;height:41px;font-size:14px}#depart{bottom:calc(env(safe-area-inset-bottom) + var(--edge))}
+ .sheet{padding:16px}.rule{gap:10px 6px}.rule span{gap:7px;font-size:12px}.hops button{font-size:13px;padding:7px}.quality button{padding:7px 12px}
+ #toast{font-size:12px;bottom:28%}#instruments{gap:9px}
+}
+@media(max-width:440px){
+ #full{display:none}.tools button{width:33px;height:33px}#instruments{top:auto;bottom:calc(env(safe-area-inset-bottom) + 26px)}
+}
+@media(max-width:358px){.stamp{display:none}#instruments{display:none}.sheet{padding:13px}.rule kbd{min-width:45px}}
+</style>
+</head><body data-mode="ready">
+<canvas id="game" aria-label="苏州水巷三维飞行"></canvas>
+<div id="hud">
+ <div id="skybar">
+  <div id="brand" class="mark"><div class="stamp">风<br>栖</div><div><h1>苏州水巷</h1><small>SUZHOU</small></div></div>
+  <div class="tools">
+   <button id="cam" aria-label="切换视角" title="切换视角  C"><svg viewBox="0 0 24 24"><path d="M3 6.5h4.25L9 4h6l1.75 2.5H21q1 0 1 1V19q0 1-1 1H3q-1 0-1-1V7.5q0-1 1-1Z"/><circle cx="12" cy="13" r="4.1"/></svg></button>
+   <button id="sound" aria-label="环境声音" aria-pressed="false" title="环境声音  M"><svg viewBox="0 0 24 24"><path d="M3 9h3l5-4v14l-5-4H3Z"/><path id="wave" d="m16 10 5 5m0-5-5 5"/></svg></button>
+   <button id="full" aria-label="全屏" title="全屏  F"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+   <button id="menu" aria-label="飞行菜单" title="暂停 · 飞行菜单  P"><svg viewBox="0 0 24 24"><path d="M3.5 6h17M3.5 12h17m-17 6h17"/></svg></button>
+  </div>
+ </div>
+ <div id="depart" class="glass">
+  <button class="primary" id="auto"><svg viewBox="0 0 24 24"><path d="M6 4q0-1 1-.5l13 8q.8.5 0 1l-13 8q-1 .5-1-.5Z" fill="currentColor" stroke-width=".6"/></svg>沿河巡游<kbd>↵</kbd></button>
+  <button id="free"><svg viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8Z M11 13 21 3"/></svg>自由飞行<kbd>W</kbd></button>
+ </div>
+ <button id="take" class="glass"><span id="place">水巷石桥</span>接管飞行</button>
+ <div id="instruments"><span><b id="speed">0</b> km/h</span><span><b id="alt">0</b> m</span></div>
+ <div id="stick"><i></i></div><div class="punch"><button id="brake">悬停</button><button id="boost" class="primary">加速</button></div>
+ <div id="toast" role="status"></div>
+ <div id="veil"><section role="dialog" aria-modal="true" aria-labelledby="heading" class="sheet">
+ <div class="head"><h2 id="heading">苏州水巷</h2><button aria-label="关闭菜单" id="close"><svg viewBox="0 0 24 24"><path d="M6 6 18 18 M6 18 18 6"/></svg></button></div>
+ <h3>从这里开始巡游</h3>
+ <div class="hops" id="hops"></div>
+ <div class="rule desktop">
+  <span><kbd>W / S</kbd>加速 / 悬停</span><span><kbd>A / D</kbd>左右转向</span>
+  <span><kbd>↑ / ↓</kbd>爬升 / 下降</span><span><kbd>Shift</kbd>冲刺</span>
+  <span><kbd>右键拖动</kbd>环顾</span><span><kbd>C</kbd>切换视角</span>
+  <span><kbd>Z</kbd>慢飞</span><span><kbd>H</kbd>隐藏界面</span>
+  <span><kbd>R</kbd>返回起点</span><span><kbd>P</kbd>暂停 / 继续</span>
+ </div>
+ <div class="rule mobile"><span>左右滑动转弯</span><span>上下滑动升降</span><span>按住悬停可原地转向</span><span>点相机切换视角</span></div>
+ <div class="row"><span>画面质量</span><div class="quality" id="quality"><button>流畅</button><button>清晰</button><button>精细</button></div></div>
+ <footer><button class="action thin" id="home">返回起点</button><button class="action primary" id="resume">继续飞行</button></footer>
+ </section></div>
+</div>
+<div id="loading"><svg viewBox="0 0 92 55"><path d="M5 36Q47-1 87 36M15 36Q47 6 77 36M3 29Q46-10 89 29M13 19v10m16-20v10M46 6v9M63 9v10m16 0v10M4 37h84M23 41h48M33 46h25"/></svg>正在载入苏州水巷</div>
+<script>/*CODE*/</script></body></html>

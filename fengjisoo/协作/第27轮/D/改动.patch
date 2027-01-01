@@ -1,0 +1,105 @@
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -1032,43 +1032,67 @@
+         c=mix(c,paint,glyph*(1-smoothstep(.36,.47,grit)))*(.736+1.11*grit);
+     }
+     if(postal){
+-        // The paired boards straddle x=0, the smaller delivery hatch is to
+-        // their right. Print in unbroken board space so each shard keeps its
+-        // share of the fruit and the wood grain shows through the ink.
++        // Paired prints on the market gate. All strokes stay in the
++        // unbroken board coordinates as the slats separate and spin.
+         bool paired=abs(in.local.x)<.90f;
+-        float2 q=paired ? float2(abs(in.local.x)-.535f,in.local.z-.472f)
++        bool whole=paired&&in.local.x<0.f;
++        float2 q=paired ? float2(in.local.x+(whole?.535f:-.535f),in.local.z-.468f)
+                         : in.local.xz-float2(1.532f,.402f);
+-        float rr=length(q*float2(.963f,1.f));
+-        float a=atan2(q.y+.00001f,q.x)+.19f;
+-        float aa=clamp(.58f*max(length(d1),length(d2)),.0012f,.017f);
+-        float ripple=.0021f*sin(13.f*a+.21f)+.0013f*sin(22.f*a);
+-        float rind=1.f-smoothstep(.246f-aa,.246f+aa,rr+ripple);
+-        float rindLight=1.f-smoothstep(.231f-aa,.231f+aa,rr+ripple);
+-        float pulp=1.f-smoothstep(.208f-aa,.208f+aa,rr+ripple);
+-        float lines=1.f-smoothstep(.006f-aa,.008f+aa,abs(sin(a*4.f))*rr*.25f);
+-        lines=max(lines,1.f-smoothstep(.022f-aa,.022f+aa,rr));
+-        float3 ivory=float3(.986f,.765f,.382f);
+-        float3 art=mix(float3(.846f,.192f,.021f),ivory,rindLight);
+-        float3 fruit=mix(float3(.904f,.226f,.024f),float3(.986f,.417f,.058f),.5f+.5f*sin(4.f*a));
+-        if(paired){
+-            // A golden inside and a cream rind distinguish the big breakaway
+-            // gate from the darker red delivery hatch.
+-            fruit=mix(fruit,float3(1.f,.657f,.128f),.46f);
+-            ivory=float3(1.f,.913f,.676f);
+-        }
+-        art=mix(art,mix(fruit,ivory,lines),pulp);
+-        float2 n=q-float2(.081f,.279f);
+-        float2 leaf=float2(n.x*.883f+n.y*.469f,n.y*.883f-n.x*.469f);
+-        float2 m=q-float2(-.062f,.274f);
+-        float2 sprig=float2(m.x*.861f-m.y*.509f,m.y*.861f+m.x*.509f);
+-        float foliage=1.f-smoothstep(.053f-aa,.053f+aa,min(length(leaf*float2(.516f,1.f)),length(sprig*float2(.662f,1.24f))));
+-        art=mix(art,mix(float3(.472f,.624f,.146f),ivory,1.f-smoothstep(.001f,.005f+aa,min(abs(leaf.y),abs(sprig.y)))),foliage);
+-        float dash=1.f-smoothstep(.004f-aa,.005f+aa,abs(rr-.294f));
+-        dash*=smoothstep(.56f,.69f,cos(a*28.f))*(1.f-smoothstep(.181f,.225f,q.y));
+-        art=mix(art,ivory,dash);
+-        float stamp=max(max(rind,foliage),dash);
+-        float inkWear=smoothstep(.07f,.223f,c.g+.13f*ao);
+-        c=mix(c,art*(.79f+.48f*c.g),stamp*(.38f+.546f*inkWear));
++        float aa=clamp(.64f*max(length(d1),length(d2)),.0013f,.017f);
++        float2 uv=q*float2(.965f,whole?1.074f:1.f);
++        float a=atan2(uv.y+.00001f,uv.x)+.19f;
++        float rr=length(uv)+.0021f*sin(13.f*a+.21f)+.0016f*sin(21.f*a);
++        float3 ivory=paired?float3(1.f,.907f,.667f):float3(.986f,.774f,.440f);
++        float3 gold=float3(1.f,.634f,.126f),orange=float3(.99f,.349f,.044f);
++        float3 brick=float3(.719f,.129f,.036f);
++        float rind=1.f-smoothstep(.247f-aa,.247f+aa,rr);
++        float3 art=mix(ivory,brick,smoothstep(.234f-aa,.234f+aa,rr));
++        if(whole){
++            // Three bands of ink, with a crescent of reflected yellow.
++            float3 pulp=mix(brick,orange,1.f-smoothstep(.242f-aa,.244f+aa,length(uv-float2(-.041f,.051f))));
++            float crescent=length(uv-float2(-.058f,.079f));
++            pulp=mix(pulp,gold,.88f*(1.f-smoothstep(.159f-aa,.163f+aa,crescent)));
++            float2 glint=(uv-float2(-.132f,.119f));
++            float2 stroke=float2(.811f*glint.x+.585f*glint.y,.811f*glint.y-.585f*glint.x);
++            float shine=1.f-smoothstep(.016f-aa,.017f+aa,length(stroke*float2(.343f,1.f)));
++            shine=max(shine,1.f-smoothstep(.010f-aa,.012f+aa,length(uv-float2(-.071f,.155f))));
++            pulp=mix(pulp,ivory,shine);
++            art=mix(art,pulp,1.f-smoothstep(.225f-aa,.225f+aa,rr));
++        }else{
++            // Flat brush strokes surround the wedges, leaving a narrow pith
++            // line at the rim. Keep the delivery hatch in vermilion.
++            float angle=a+.038f*sin(3.f*a)+.014f*sin(7.f*a);
++            float3 pulp=mix(orange,gold,.46f+.28f*sin(4.f*angle));
++            if(!paired)pulp=mix(brick,orange,.59f+.34f*sin(4.f*angle));
++            float edge=abs(sin(4.f*angle))*.25f*rr;
++            float line=1.f-smoothstep(.0052f-aa,.0064f+aa,edge);
++            line=max(line,1.f-smoothstep(.022f-aa,.022f+aa,rr));
++            float gleam=1.f-smoothstep(.0037f-aa,.0043f+aa,abs(rr-.184f));
++            gleam*=smoothstep(.012f,.037f,edge)*(1.f-smoothstep(.058f,.123f,q.x-q.y));
++            float3 flesh=mix(pulp,ivory,max(line,gleam*.86f));
++            art=mix(art,flesh,1.f-smoothstep(.207f-aa,.207f+aa,rr));
++        }
++        // The inked outlines taper at both ends of a folded leaf.
++        float stamp=rind;
++        float2 root=q-float2(whole?-.019f:.012f,whole?.208f:.221f);
++        root.x*=whole?-1.f:1.f;
++        for(int side=-1;side<=1;side+=2){
++            float2 tip=side>0?float2(.188f,.109f):float2(-.145f,.085f);
++            float u=dot(root,tip)/dot(tip,tip);
++            float bow=4.f*u*(1.f-u);
++            float v=dot(root,normalize(float2(-tip.y,tip.x)))*float(side)-.009f*bow;
++            float edge=abs(v)-bow*(side>0?.052f:.039f);
++            float leaf=1.f-smoothstep(-aa,aa,edge);
++            float3 pigment=mix(float3(.235f,.389f,.124f),float3(.598f,.712f,.217f),smoothstep(-aa,aa,v));
++            float vein=1.f-smoothstep(.0013f-aa,.0027f+aa,abs(v));
++            pigment=mix(pigment,ivory,max(.84f*vein,.68f*smoothstep(-.006f-aa,-.005f+aa,edge)));
++            art=mix(art,pigment,leaf);stamp=max(stamp,leaf);
++        }
++        float dash=1.f-smoothstep(.0036f-aa,.0045f+aa,abs(length(q)-.291f));
++        dash*=smoothstep(.21f,.52f,cos(a*24.f))*(1.f-smoothstep(.155f,.218f,q.y));
++        art=mix(art,ivory,dash);stamp=max(stamp,dash);
++        float inkWear=smoothstep(.07f,.253f,c.g+.13f*ao);
++        c=mix(c,art*(.81f+.424f*c.g),stamp*(.423f+.546f*inkWear));
+     }
+     if(kind==31u){
+         // A 2/1 twill. Both sides and the loose scraps keep the same cloth

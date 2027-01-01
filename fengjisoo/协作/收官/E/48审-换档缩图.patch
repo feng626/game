@@ -1,0 +1,29 @@
+--- a/MacPlayer/Main.mm
++++ b/MacPlayer/Main.mm
+@@ -34,4 +34,13 @@
+     static int toyKit(const Game& g){
+         return (g.movie.all()?1:g.lionReady()?2:0)|(g.prize>=0?4:0);
++    }
++    void clearStaleToy(HUDView *ui)const{
++        // A journal can draw before printBook's first asynchronous result.
++        // Drop only a mismatched toy. The normal 1 px slot requests a refill.
++        const int i=int(Body::Toy);
++        if(displayedKit==toyKit(*game)||i>=int(ui.portraits.count)||ui.portraits[i].size.width<=1)return;
++        NSMutableArray *pages=[ui.portraits mutableCopy];
++        pages[i]=[[NSImage alloc] initWithSize:NSMakeSize(1,1)];
++        ui.portraits=pages;
+     }
+     static void fitToy(Game& viewer,const Game& from){
+@@ -216,4 +225,5 @@
+         play->slot.open();
+         if(play->slot.restore(*play->game)){
++            play->clearStaleToy(hud);
+             hud.restored=YES;hud.saveStatus=1;hud.paused=YES;
+             play->celebrated=play->game->completed();self.preferredFramesPerSecond=10;
+@@ -541,4 +551,6 @@
+     if(page==book::Arrival||page==book::Records)hud.stampPage=page==book::Arrival?1:play->game->amongTrees()||play->game->inYard()||play->game->chasingFish()?2:play->game->win>=0?1:0;
+     hud.page=page;
++    if(page==book::Album||page==book::Challenges||page==book::Result||
++       (page==book::Pause&&play->game->body==Body::Toy))play->clearStaleToy(hud);
+     if(page==book::Album)hud.chosen=int(play->game->body);
+     hud.hover=-1;hud.confirm=NO;hud.needsDisplay=YES;

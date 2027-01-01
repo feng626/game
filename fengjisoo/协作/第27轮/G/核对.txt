@@ -1,0 +1,88 @@
+Local cache check Waterfront 13 pinned inputs, newer object (not linked)
+Local cache check Breakage 16 pinned inputs, newer object (not linked)
+Local cache check Toothprints 15 pinned inputs, newer object (not linked)
+{'lot': '51', 'kind': '11', 'maxhp': '3', 'slots': '4', 'mask': '0000000f', 'baseX': '2.7400', 'baseY': '19.3400', 'baseZ': '-2.6698', 'angle': '0.0000', 'fragments': '4', 'centres': '-0.14/+0.00/+0.87 +0.07/-0.02/+2.32 -0.23/-0.02/+2.31 +0.15/-0.01/+1.29 '}
+baseline be414e384a6cd161bacf762bdc00ff00c5ea4160872466d27a005e9542ce639e
+candidate deab8d04d54f12c148ce0f40f48de39e534614382bccca210d6aad3cb6552af8
+patch 582700f39c1d111490066c27397bce068386ec24eef39342ee5f2003069503d7
+reference sign site 51 mesh 97, 2044 verts 2016 triangles, random 120038
+  intact bounds (-0.3820000,-0.1082172,+0.0000000)(+0.3820000,+0.1082172,+2.9956255)
+  cut storage +1256 vertices +9732 indices (89168 bytes)
+  cut 0 normal (+1.0000000,-0.0990504,+0.1332349) location 0.15254813
+  cut 2 normal (+0.1129378,+0.1663214,+1.0000000) location 1.69523597
+  bin 0, 308 faces, radius 0.409342676 (-0.3820014,-0.1082172,+0.0000000)(+0.1110001,+0.1082172,+1.7465711)
+  bin 1, 569 faces, radius 0.268889427 (-0.3820000,-0.0670013,+1.7033726)(-0.0742519,+0.0305023,+2.9114254)
+  bin 2, 278 faces, radius 0.237386838 (-0.0821278,-0.0670033,+0.8597450)(+0.3820000,+0.0380001,+1.7149065)
+  bin 3, 2089 faces, radius 0.347390234 (-0.2365956,-0.0855007,+1.6534255)(+0.3820014,+0.0380020,+2.9956255)
+  sorted local cells: 0 3 1 2
+  centres: -0.14/+0.00/+0.87 +0.07/-0.02/+2.32 -0.23/-0.02/+2.31 +0.15/-0.01/+1.29
+candidate sign site 51 mesh 97, 2642 verts 2306 triangles, random 120038
+  intact bounds (-0.3820000,-0.1082172,+0.0000000)(+0.3820000,+0.1082172,+2.9956255)
+  cut storage +1430 vertices +11112 indices (101648 bytes)
+  backed print centroids in cell 0: 15/15
+  bin 0, 407 faces, radius 0.409342676 (-0.3820014,-0.1082172,+0.0000000)(+0.1110001,+0.1082172,+1.7465711)
+  backed print centroids in cell 1: 17/17
+  bin 1, 612 faces, radius 0.268889427 (-0.3820000,-0.0670013,+1.7033726)(-0.0742519,+0.0305023,+2.9114254)
+  backed print centroids in cell 2: 19/19
+  bin 2, 459 faces, radius 0.237386838 (-0.0821278,-0.0670033,+0.8597450)(+0.3820000,+0.0380001,+1.7149065)
+  backed print centroids in cell 3: 49/49
+  bin 3, 2226 faces, radius 0.347390234 (-0.2365956,-0.0855007,+1.6534255)(+0.3820014,+0.0380020,+2.9956255)
+  sorted local cells: 0 3 1 2
+  centres: -0.14/+0.00/+0.87 +0.07/-0.02/+2.32 -0.23/-0.02/+2.31 +0.15/-0.01/+1.29
+  front first hit: 585/585 same one-slot mask incl. new surface. Max contact change 0.031892 m
+  back first hit: 585/585 same one-slot mask incl. new surface. Max contact change 0.062069 m
+slot 0 old/new cell 0/0, bin 0 max change 0 m
+slot 1 old/new cell 3/3, bin 1 max change 0 m
+slot 2 old/new cell 1/1, bin 2 max change 0 m
+slot 3 old/new cell 2/2, bin 3 max change 0 m
+Relative to sign base, metres
+post 24 -0.038000..0.038000 -0.038000..0.038000 0.000000..2.830000
+disc 1758 -0.370502..0.372000 -0.085501..0.030500 2.252375..2.995626
+board 44 -0.382000..0.382000 -0.055500..0.001499 1.548500..2.139500
+panel 44 -0.366500..0.366500 -0.062500..-0.051498 1.567500..2.120500
+name 2 -0.343000..0.343000 -0.063999..-0.063999 1.868000..2.092000
+bars 60 -0.283500..0.263500 -0.067001..-0.063000 1.627000..1.811000
+plate 12 -0.342000..-0.086000 -0.065199..-0.061800 1.608000..1.828000
+07 20 -0.322720..-0.105280 -0.067001..-0.067001 1.639000..1.797000
+map 134 -0.032000..0.328000 -0.067001..-0.061001 1.626958..1.801434
+eyelet 80 0.108000..0.188000 -0.067001..-0.061001 1.626958..1.703042
+parallel overlaps below 0.35 mm [] 0
+strap 2122 -0.2430..0.2430 -0.0015..0.0065 1.5780..1.6240 -0.0675..0.0675 -0.0420..0.0070 1.5010..1.6130 -0.0720..0.0720 -0.0430..0.0080 1.5160..1.5360
+strap 2214 -0.2430..0.2430 -0.0015..0.0065 2.0640..2.1100 -0.0675..0.0675 -0.0420..0.0070 2.0750..2.1870 -0.0720..0.0720 -0.0430..0.0080 2.1520..2.1720
+mounts: board-strap, nuts-strap, strap-socket, post-socket, socket-band contacts PASS
+market frame 1633 pitch -0.2370 tan 0.5349 observed edge RMS 1.20 px
+  board   x 867.7..996.2 y 116.9..210.4   128.5 x 93.4
+  name    x 882.9..991.8 y 124.4..160.6   109.0 x 36.3
+  bars    x 887.3..973.3 y 169.6..198.4   86.0 x 28.8
+  disc    x 885.6..1005.4 y -28.9.. 99.6   119.8 x 128.5
+  plate   x 878.2..921.0 y 166.9..201.4   42.9 x 34.5
+  07      x 882.5..917.7 y 171.8..196.6   35.2 x 24.7
+  map     x 926.8..980.5 y 171.1..198.4   53.7 x 27.2
+  eyelet  x 946.2..958.7 y 186.6..198.4   12.5 x 11.8
+slat frame 1459 pitch -0.2395 tan 0.5244 observed edge RMS 0.61 px
+  board   x 489.7..548.6 y 161.6..207.8   58.9 x 46.2
+  disc    x 489.1..546.7 y  92.6..152.9   57.6 x 60.3
+  bars    x 498.2..539.9 y 187.3..201.8   41.7 x 14.5
+  plate   x 493.7..513.7 y 186.1..203.3   20.0 x 17.2
+  07      x 495.3..511.9 y 188.5..200.9   16.6 x 12.3
+  map     x 517.6..544.6 y 188.1..201.5   27.1 x 13.4
+  eyelet  x 528.2..534.2 y 195.7..201.5    6.1 x  5.9
+orange frame 1043 pitch -0.2610 tan 0.5779 observed edge RMS 0.68 px
+  board   x 659.6..689.9 y 212.3..235.3   30.2 x 23.0
+  disc    x 661.4..690.3 y 178.4..207.9   28.8 x 29.5
+  plate   x 661.6..671.7 y 224.6..233.1   10.1 x  8.5
+  07      x 662.4..670.9 y 225.8..231.9    8.5 x  6.1
+  map     x 673.5..687.2 y 225.6..232.4   13.7 x  6.7
+  eyelet  x 678.7..681.8 y 229.4..232.4    3.1 x  3.0
+hill frame 837 pitch -0.2458 tan 0.5854 observed edge RMS 0.45 px
+  board   x 638.6..662.6 y 227.3..245.6   23.9 x 18.3
+  disc    x 639.7..662.7 y 200.4..223.8   23.0 x 23.4
+  plate   x 640.1..648.1 y 237.0..243.8    8.0 x  6.8
+  07      x 640.7..647.5 y 238.0..242.9    6.7 x  4.9
+  map     x 649.6..660.6 y 237.9..243.2   10.9 x  5.4
+  eyelet  x 653.8..656.3 y 240.9..243.2    2.5 x  2.4
+approach frame 4601 pitch -0.2571 tan 0.5280 observed edge RMS 0.42 px
+  board   x 512.6..532.7 y 176.3..192.1   20.1 x 15.8
+  disc    x 512.4..531.9 y 153.2..173.4   19.5 x 20.2
+  strap   x 516.1..528.8 y 177.2..178.4   12.6 x  1.3
+PASS: zero-fuzz patch and reverse, C++ syntax, bounds, mounted hardware, cell order, camera estimates

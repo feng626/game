@@ -1,0 +1,23 @@
+--- a/Game/WheelBrake.cpp
++++ b/Game/WheelBrake.cpp
+@@ -27,9 +27,19 @@
+                len2(pt(atRest[i].transform)-pt(piece.draw.transform))>.00001f)continue;
+             piece.draw=atImpact[i];
+             M frame=piece.draw.transform;
+-            const auto& bounds=scene->meshes[mesh].bounds;
++            const auto& model=scene->meshes[mesh];
++            const auto& bounds=model.bounds;
+             piece.pivot=pt(frame,bounds.center());
+             piece.bounds={};
++            if(mesh==wheel&&model.count){
++                // Rotating the empty corners of the rim's square bounds
++                // adds up to 41% to its reach. Fit the stopped wheel once.
++                for(uint32_t k=model.start;k<model.start+model.count;++k){
++                    const auto& p=scene->vertices[scene->indices[k]].p;
++                    piece.bounds.add(pt(frame,v(p.x,p.y,p.z)));
++                }
++                break;
++            }
+             for(int k=0;k<8;k++){
+                 V corner=v(k&1?bounds.h.x:bounds.l.x,k&2?bounds.h.y:bounds.l.y,k&4?bounds.h.z:bounds.l.z);
+                 piece.bounds.add(pt(frame,corner));

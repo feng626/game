@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 602 208">
+ <defs>
+  <linearGradient id="milk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fffef1"/><stop offset=".57" stop-color="#fff9d6"/><stop offset="1" stop-color="#ffdf8d"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4b6"/><stop offset=".58" stop-color="#ffdb57"/><stop offset="1" stop-color="#ffb334"/></linearGradient>
+  <g id="type" fill-rule="evenodd">
+   <path d="M-8 60L115 51 112 82 3 91Z"/>
+   <path d="M126 20L248 16 244 141 211 142 211 133 155 135 155 145 124 145ZM157 48L156 109 212 107 214 46Z"/>
+   <path d="M268 22L304 21 304 5 332 4 331 20 357 19 357 34 373 11 397 24Q387 39 372 52L397 51 397 76 344 77Q335 84 320 93L320 99Q346 92 370 79L387 99Q362 112 320 119V123Q320 129 327 129H358Q369 129 369 110L397 116Q396 152 370 152H314Q291 152 291 130V108L268 117 255 94Q275 89 301 78L258 80 258 55 303 54 303 45 268 46ZM331 45L331 54 339 54 351 44Z"/>
+   <path d="M404 28Q421 18 431 1L450 12Q438 36 414 48Z
+    M402 76Q423 57 431 37L451 48 448 57 473 56V45L454 46V24L473 23V6L499 5V22L517 21V43L499 44V55L521 54V76L446 78V63L440 72V152H414V95L407 101Z
+    M450 86H473V80L499 79V86H516V107H499V117L517 114V124L537 125V73L524 74V50L571 48V72L562 73V132Q562 154 541 154H520L515 138 448 150 445 124 473 120V107L450 108Z
+    M524 10L567 8V33L524 35Z"/>
+  </g>
+  <path id="bolt" d="M75 18L105 16 78 47 54 48 67 33 52 34Z"/>
+ </defs>
+ <g transform="translate(36 27) rotate(-2.7 275 80) skewX(-7)" stroke-linecap="round" stroke-linejoin="round">
+   <use xlink:href="#type" transform="translate(-3 14)" stroke="#092932" stroke-width="15" fill="#092932"/>
+   <use xlink:href="#type" transform="translate(0 5)" stroke="#102e35" stroke-width="15" fill="#102e35"/>
+   <use xlink:href="#type" transform="translate(0 9)" stroke="#b33520" stroke-width="6" fill="#b33520"/>
+   <use xlink:href="#type" transform="translate(0 4)" stroke="#f27632" stroke-width="5" fill="#f27632"/>
+   <use xlink:href="#type" fill="url(#milk)" stroke="#fff6c5" stroke-width="2"/>
+   <path fill="url(#gold)" stroke="#ffdf80" stroke-width="2" d="M-8 60L115 51 112 82 3 91Z"/>
+   <use xlink:href="#bolt" fill="url(#gold)" stroke="#142d34" stroke-width="3"/>
+   <path fill="#fff7d5" d="M158 46H181V57Q181 64 176 64H166Q160 64 160 59ZM183 45H205V57Q205 64 199 64H188Q183 64 183 58ZM186 110V101Q186 95 192 95H202Q208 95 208 101V110Z"/>
+   <path d="M6 42L36 49 14 28ZM41 12L50 37 34 29ZM18 114L49 99 32 120Z" fill="#ffb948"/>
+   <path d="M384 -9L389 2L401 5 389 9 385 21 379 9 368 6 379 2Z" fill="#fff1a2"/>
+ </g>
+</svg>

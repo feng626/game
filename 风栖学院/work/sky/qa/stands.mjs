@@ -1,0 +1,17 @@
+export default async({page,shot,view,step,vis})=>{
+ const {errs,clear,triangles}=await page.evaluate(()=>flying.check())
+ console.log({errs,clear,triangles})
+ await page.evaluate(()=>flying.startGame('demo'))
+ await step(23.25)
+ await page.mouse.move(0,0)
+ await shot('gate',630)
+ await step(.93);await shot('field')
+ await step(1.63);await shot('race')
+ await step(4.51);await shot('high')
+ await vis(true)
+ await view('gallery',-336,23,-38,-372,27,-110,64)
+ await view('cloth',-352,32,-22,-399,43,-55,54)
+ await view('low',-311,16.6,-165,-315,26,-40,67)
+ await page.evaluate(()=>flying.weather(1))
+ await view('gold',-340,61,23,-287,24,-129,65)
+}

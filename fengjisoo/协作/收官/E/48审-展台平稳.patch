@@ -1,0 +1,8 @@
+--- a/MacPlayer/Showcase.inc
++++ b/MacPlayer/Showcase.inc
+@@ -85,4 +85,5 @@
+     auto& viewer=play->show->model;
+     PlaySession::fitToy(viewer,*play->game);
++    viewer.relaxed=hud.relaxed;
+     viewer.chute=play->game->chute;
+     if(viewer.chute.bounce>=0){

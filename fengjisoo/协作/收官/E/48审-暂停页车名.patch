@@ -1,0 +1,10 @@
+--- a/MacPlayer/Journal.inc
++++ b/MacPlayer/Journal.inc
+@@ -334,5 +334,6 @@
+     drawPortrait(ui,int(g.body),{47,100,355,199.69});
+     stampMark(359,277,32,ui.visiting?@"试玩":ui.restored?@"再会":g.completed()?@"通关":g.win>=0?@"过江":@"途中");
+-    text(str(power(g.body).name),61,332,font(23,NSFontWeightBold),ink(green));
++    NSString* currentName=g.lionCoach()?@"橘狮号":g.projectorBus()?@"放映小巴":str(power(g.body).name);
++    text(currentName,61,332,font(23,NSFontWeightBold),ink(green));
+     text(measure(g.size),390,333,digits(17.5),ink(red),1);
+     text([NSString stringWithFormat:@"%@    /    吞下 %d 件    /    %@",str(g.district()),g.swallowed,duration(g.activeTime)],61,372,font(14),ink(mid));

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#102e33">
+<meta name="description" content="从收音机里的闪电文具盒出发，咬开一条通往江桥老街的路。">
+<title>一口老街 · 江桥街 07 路</title>
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<link rel="preload" href="./art/cover.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="./style.css">
+<link rel="modulepreload" href="./town.mjs">
+</head>
+<body data-view="home">
+<div id="app">
+  <canvas id="scene" aria-label="江桥老街三维游戏场景"></canvas>
+  <div id="cover" aria-hidden="true"></div>
+  <main id="home" aria-label="游戏主菜单">
+    <div id="front">
+      <div class="line-name"><span class="star">✦</span><span class="rule"></span><b>江桥街</b><em>07</em><b>路</b><span class="rule"></span><span class="star">✦</span></div>
+      <h1><img draggable="false" src="./wordmark.svg" alt="一口老街"></h1>
+      <div class="motto">从收音机到沉船花园</div>
+      <div class="launch">
+        <button class="primary" id="start" data-do="start" disabled><i data-icon="play"></i><span id="startLabel">准备发车</span><kbd>↵</kbd></button>
+        <div class="subactions">
+          <button data-do="trials" data-engine><i data-icon="flag"></i>挑战赛</button>
+          <button data-do="pass" data-engine><i data-icon="ticket"></i>十站通票</button>
+        </div>
+        <div id="saved" hidden></div>
+      </div>
+      <div id="loading" role="status">
+        <div><span id="loadText">点亮老街</span><span id="percentage">0%</span></div>
+        <div class="bar"><u id="loadBar"></u></div>
+      </div>
+    </div>
+    <div class="home-foot">
+      <button class="bare" data-do="help"><i data-icon="help"></i>怎么玩</button>
+      <span class="divider"></span>
+      <button class="bare" data-do="album" data-engine><i data-icon="album"></i>形态图鉴</button>
+      <span class="spacer"></span>
+      <button class="bare small" data-do="credits">制作名单</button>
+    </div>
+  </main>
+  <div id="hud" hidden>
+    <section class="mission"><div class="sign"><i data-icon="pin"></i><span id="stage"></span><span id="time"></span></div><div id="objective"></div></section>
+    <section id="scores">
+      <div class="biteStat"><i data-icon="box"></i><strong id="meals">0</strong><small>件</small></div>
+      <div id="combo" hidden><b id="chain"></b><div class="bar"><u id="chainLine"></u></div></div>
+    </section>
+    <div id="objectivePoint" hidden><div class="pointArrow"></div><div id="pointLabel"></div></div>
+    <div id="notice" hidden></div>
+    <div id="change" hidden><img alt="" id="skin"><div><small>新形态</small><strong id="shape"></strong></div></div>
+    <div id="identity">
+      <div><b id="bodyTitle"></b><strong id="measure"></strong></div>
+      <div class="bar"><u id="charge"></u></div>
+      <div id="abilityText"></div>
+    </div>
+    <div id="coach"></div>
+    <div class="tips"><span><kbd>空格</kbd> 跳跃</span><span><kbd>K</kbd> 夹住</span><span><kbd>B</kbd> 特技</span><span><kbd>F</kbd> 对准</span></div>
+    <div id="biteFX"></div>
+  </div>
+  <div id="touch" hidden>
+    <div id="stick"><div id="knob"></div></div>
+    <button id="biteKey" data-pad="1">咬</button>
+    <button id="jumpKey" data-pad="2">跳</button>
+    <button id="holdKey" data-pad="8">夹</button>
+    <button id="powerKey" data-pad="32" aria-label="特技"><i data-icon="bolt"></i></button>
+    <button id="aimKey" data-pad="16" aria-label="对准目标"><i data-icon="cross"></i></button>
+    <button id="swapKey" data-do="shape" aria-label="切换形态">换</button>
+  </div>
+  <nav class="tools" aria-label="快捷操作">
+    <button class="round" id="audio" title="声音 M" aria-label="声音" data-do="audio" data-icon="audio"></button>
+    <button class="round" id="settings" title="设置" aria-label="设置" data-do="settings" data-icon="settings"></button>
+    <button class="round" id="fs" title="全屏" aria-label="全屏" data-do="fs" data-icon="expand"></button>
+    <button class="round" id="pause" title="暂停 Esc" aria-label="暂停" data-do="pause" data-icon="pause" hidden></button>
+  </nav>
+  <div id="panel" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" tabindex="-1"></section></div>
+  <div id="toast" role="status" hidden></div>
+  <output id="stats" hidden></output>
+  <button id="photoBack" class="soft" data-do="resume" hidden>退出取景</button>
+  <div id="failure" hidden><section><h2>这次没能发车</h2><p id="why"></p><div id="again"><button data-do="refresh" class="primary">重新载入</button></div></section></div>
+  <noscript>请启用浏览器的 JavaScript，以运行一口老街。</noscript>
+</div>
+<script type="module" src="./app.mjs"></script>
+</body></html>

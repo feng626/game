@@ -1,0 +1,39 @@
+--- a/Game/Merchandise.cpp
++++ b/Game/Merchandise.cpp
+@@ -170,14 +170,33 @@
+     add(K::Parasol,[&](bool detail){
+         cyl(Z*.059,.235,.121,stone(),9);
+         rod(O,Z*2.39,.041,walnut,8);
+-        int n=detail?16:12;
++        // Keep the same stripe seams on both sides of the detail switch.
++        constexpr int n=16;
++        if(detail)spin(O,{{.04f,1.786f},{.081f,1.815f},{.081f,1.852f},{.04f,1.878f}},honey,8);
+         for(int i=0;i<n;i++){
+             V a=heading(i*tau/n)*1.524f+Z*1.961f,b=heading((i+1)*tau/n)*1.524f+Z*1.961f;
+             V apex=Z*2.413f;
+             Mat hue=i%2?cream:Mat(0xce4722,Straw);
+             tri(apex,b,a,hue);
+-            quad(a,b,b-Z*.183,a-Z*.183,hue);
+-            if(detail)rod(apex-Z*.021,a-Z*.011,.012,walnut,6);
++            // A continuous sewn edge. Fan the valance down from its corners
++            // to avoid a T-junction along the loaded edge of the panel.
++            V l=a-Z*.077f,r=b-Z*.077f,m=(a+b)*.5f-Z*.183f;
++            if(!detail){
++                tri(a,b,m,hue);tri(a,m,l,hue);tri(b,r,m,hue);
++                continue;
++            }
++            const V hem[]={l,mix(a,b,.21f)-Z*.154f,m,mix(a,b,.79f)-Z*.154f,r};
++            const V welt=Z*.026f;
++            Mat binding=i%2?Mat(0xb7522d,Straw):cream;
++            tri(a,b,m+welt,hue);
++            for(int k=0;k<4;k++){
++                V u=hem[k],w=hem[k+1];
++                tri(k<2?a:b,w+welt,u+welt,hue);
++                quad(u+welt,w+welt,w,u,binding);
++            }
++            V hub=apex-Z*.021f,end=a-Z*.011f;
++            rod(hub,end,.012,walnut,6);
++            if(!(i&1))rod(Z*1.832f,mix(hub,end,.54f),.013f,walnut,4);
+         }
+         ball(Z*2.431,.069,tin,10,6);
+     });

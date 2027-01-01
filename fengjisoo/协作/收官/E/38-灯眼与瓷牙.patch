@@ -1,0 +1,130 @@
+--- a/Game/Heroes.cpp
++++ b/Game/Heroes.cpp
+@@ -21,7 +21,7 @@
+         const Mat bone(0xffedcd,Glaze,.117f,.44f,.035f);
+         const V lift=upper?-Z:Z;
+         const float base=upper?.03255f:.03105f;
+-        auto blade=[&](V p,V out,float height){
++        auto blade=[&](V p,V out,float height,float breadth){
+             V acrossRow=crossp(out,lift);
+             const V2 rim[]={{-.76f,-1},{.76f,-1},{1,0},{.76f,1},{-.76f,1},{-1,0}};
+             uint32_t first=uint32_t(vertices.size());
+@@ -32,9 +32,11 @@
+                     vertex(q,n,flat(q,out),bone,ao);
+                 }
+             };
+-            course(0,.0053f,.0023f,.08f,.63f);
+-            course(.74f,.0046f,.0019f,.23f,1);
+-            course(1,.0031f,.00071f,1.74f,1);
++            // Broad cutting flats catch the light. Leave shadow between the
++            // rolled shoulders, even looking along a nearly shut lid.
++            course(0,.0052f*breadth,.0023f,.04f,.47f);
++            course(.71f,.00476f*breadth,.0019f,.13f,.95f);
++            course(1,.00402f*breadth,.00091f,1.65f,1);
+             for(uint32_t i=0;i<12;i++){
+                 uint32_t j=i%6==5?i-5:i+1;
+                 quadI(first+i,first+j,first+j+6,first+i+6);
+@@ -45,11 +47,12 @@
+         for(int j=0;j<count;j++){
+             float x=(j-.5f*(count-1))*.014f;
+             float y=(upper?.1074f:.114f)-fabsf(x)*.060f;
+-            blade(v(x,y,base),Y,(upper?.00955f:.0093f)-fabsf(x)*.018f);
++            float cheek=fabsf(x)/.035f;
++            blade(v(x,y,base),Y,(upper?.00955f:.0093f)-.00119f*cheek,1.11f-.19f*cheek);
+         }
+         for(int side:{-1,1})for(int i=0;i<3;i++){
+             float y=(upper?.055f:.063f)+i*.016f;
+-            blade(v(side*(upper?.0442f:.0385f),y,base),X*side,.0079f+i*.00042f);
++            blade(v(side*(upper?.0442f:.0385f),y,base),X*side,.0079f+i*.00042f,1.f+.052f*i);
+         }
+     };
+     auto outline=[](V p,V2 size,float radius,int steps,auto emit){
+@@ -247,9 +250,23 @@
+                     spin(O,{{.0053,.0053},{.0037,.00685},{0,.0075}},Mat(0xe32a14,Lamp,.15,.21,.08),20);
+                 });
+                 else at(trans(v(.0518*s,.174,.078))*rx(-pi*.5),[&]{
+-                    cyl(O,.012,.0046,chrome,20,.001);
+-                    cyl(v(0,0,.0026),.0098,.003,seal,18);
+-                    ball(v(0,0,.004),v(.0087,.0087,.0035),Mat(0xffefd4,Lamp));
++                    // Two little projector lenses. A slightly inboard
++                    // centre focuses the pair on the bite between them.
++                    spin(O,{{.012,-.006},{.012,.0004},{.011,.0018},{.00985,.0018}},chrome,20);
++                    spin(O,{{.00985,.0018},{.00925,.0029},{.0087,.0031}},seal,20);
++                    V eye=v(-s*.00135f,-.0003f);
++                    const Mat shade(0xffdc99,Glaze,.14f,.40f,.12f);
++                    for(int j=0;j<=20;j++){
++                        V d=across(-j*tau/20);
++                        V a=d*.0087f+Z*.0031f,b=eye+d*.00565f+Z*.00438f;
++                        uint32_t k=vertex(a,unit(Z+d*.63f),a.xy,shade,.79f);
++                        vertex(b,unit(Z+d*.14f),b.xy,shade);
++                        if(j)quadI(k-2,k,k+1,k-1);
++                    }
++                    spin(eye,{{.00565,.00438},{.00515,.00586},{.00425,.0067},{0,.00718}},
++                         Mat(0x183735,Glaze,.12f,.24f,.13f),20);
++                    spin(eye+v(-.00145f,-.00127f),{{.00185,.00625},{.00185,.00721},{0,.0075}},
++                         Mat(0xffedc6,Lamp),12);
+                 });
+             }
+         }
+--- a/Game/Ratchet.cpp
++++ b/Game/Ratchet.cpp
+@@ -81,21 +81,53 @@
+             if(top)shell(v(0,.003,.0592),v(.139,.331,.0046),.021,.0016,blackout,7);
+             auto cap=[&](V q,float angle,float width,float height){
+                 at(trans(q)*rz(angle)*rx(top?pi:0),[&]{
+-                    shell(O,v(width+.001,.014,.0046),.004,.0016,flesh,3);
+-                    shell(Z*.002,v(width,.0136,.0024),.0037,.0011,brasswork,3);
+-                    shell(Z*(height*.511f),v(width*.936,.012,height),.0039,.00271,porcelain,4);
++                    // One continuous pressed cap. The dark foot sits in
++                    // the tray and the porcelain turns over a broad flat.
++                    // No hidden shells between the three materials.
++                    const V2 rim[]={{-.72f,-1},{.72f,-1},{1,-.61f},{1,.61f},
++                                    {.72f,1},{-.72f,1},{-1,.61f},{-1,-.61f}};
++                    auto course=[&](float span,float depth,float z,float slope,Mat finish,float ao){
++                        uint32_t first=uint32_t(vertices.size());
++                        for(V2 p:rim){
++                            V edge=v(p.x*span,p.y*depth,z);
++                            V n=unit(v(p.x*(fabsf(p.x)<1?.39f:1.f),
++                                       p.y*(fabsf(p.y)<1?.48f:1.f),slope));
++                            vertex(edge,n,flat(edge,n),finish,ao);
++                        }
++                        return first;
++                    };
++                    auto band=[&](uint32_t a,uint32_t b){
++                        for(uint32_t i=0;i<8;i++){
++                            uint32_t j=(i+1)%8;
++                            quadI(a+i,a+j,b+j,b+i);
++                        }
++                    };
++                    auto root=course(width*.48f,.0063f,-.002f,0,flesh,.54f);
++                    auto shoulder=course(width*.48f,.0063f,.0016f,.2f,flesh,.85f);
++                    band(root,shoulder);
++                    auto seat=course(width*.48f,.0063f,.0016f,.38f,housing,.84f);
++                    auto rimTop=course(width*.437f,.0057f,.00245f,.77f,housing,1);
++                    band(seat,rimTop);
++                    auto foot=course(width*.437f,.0057f,.00245f,.02f,porcelain,.57f);
++                    auto middle=course(width*.404f,.0053f,.72f*height,.18f,porcelain,.97f);
++                    auto tip=course(width*.326f,.00358f,height,1.81f,porcelain,1);
++                    band(foot,middle);
++                    band(middle,tip);
++                    for(uint32_t i=1;i<7;i++)triI(tip,tip+i,tip+i+1);
+                 });
+             };
+             for(int k=0;k<n;k++){
+                 float offset=k-.5f*(n-1);
+                 float x=offset*(top?.0166f:.019f);
+                 V q=v(x,(top?.1501f:.1667f)-x*x*2.82f,.0591f);
+-                float h=(top?.013f:.012f)+.0019f*sinf(k*1.714f)+.0031f*(k==0||k==n-1);
+-                cap(q,-x*1.709f,top?.0161f:.0184f,h);
++                float cheek=fabsf(offset)*2.f/(n-1);
++                float h=(top?.012f:.0129f)-.00175f*cheek;
++                cap(q,-x*1.709f,(top?.0161f:.0184f)*(1-.113f*cheek),h);
+             }
+             for(int d:{-1,1})for(int k=0;k<5;k++){
+                 V p=v((top?.049f:.064f)*d,.027f+k*.024,.059);
+-                cap(p,pi*.5f,.0202f,.0084f+.001f*k);
++                // Clearance grows towards the nose with the cab's 46 mrad rest angle.
++                cap(p,pi*.5f,.0202f,.0061f+.00107f*k);
+             }
+         });
+     }

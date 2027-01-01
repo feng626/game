@@ -1,0 +1,36 @@
+· test
+Pass: four routes, two round trips, four held key variations, gate check.
+· fractures
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 107 direction tests with distinct removals.
+· courtyard
+Pass: 4/4 courtyard expeditions
+· expedition
+Finished 4/4 long expeditions.
+· tour
+Finished 4/4 real input paths
+· archive
+Pass: 108/108 forms verified at 163.04s, 2511 meals, 207 buildings, 3 keys, 2 baskets, 36 achievements
+· stress
+Stress passed. 414315 random steps starting from 31 stages, 248 reloads, peak 5558 objects per shot, 52 tracks, 3712000 stereo frames, peak 0.848.
+· checkpoint
+Pass: 22 atomic writes, restart backup, recovery from truncated file and read-back in a separate slot.
+· listen
+Mix: checked 18226400 samples in memory, peak 0.5203, RMS 0.0315
+· season
+Completed 14/14 new-game paths.
+· sightline
+Sightline PASS. 13502 viewpoints, 97 near cutaways, 6 radio crossings, 0 blocked.
+· trail
+River trip PASS. 744 meals 15 buildings 58 forms. 225.07s. 960 saves. Basket 7
+· finish
+Finish checks passed
+· century
+Century PASS: 553 exact reloads, 120 invalid states rejected without side effects
+· eaves
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+· challenges
+Pass: 12 courses x2, clock, record and isolated save.
+· small
+Pass: 108/108 forms verified at 248.43s, 1507 meals, 99 buildings, 3 keys, 2 baskets, 36 achievements
+· mixyard
+Mix: checked 21397600 samples in memory, peak 0.5049, RMS 0.0299

@@ -1,0 +1,85 @@
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -740,20 +740,24 @@
+     return cinemaGate(p,f).z;
+ }
+ 
+-// Two layers of tapered shoots. The long seam is a crease between
+-// leaf halves. Keep the tip colours attached to each piece in model space.
++// A clipped tea hedge carries both recessed mature leaves and folded tips.
++// Offset each sprig within its own cell. Return to the common underleaf
++// tone at the boundary, even when the two cells have different angles.
+ inline float teaSprig(float2 st,float blur){
+     float seed=noise(floor(st)+float2(3.f,17.f));
+     float2 q=fract(st)-.5f;
+-    q*=float2(1.f,1.31f);
++    float lip=saturate(8.f*(.5f-max(abs(q.x),abs(q.y))));
++    float bud=fract(seed*4.65f);
++    q+=.516f*(abs(float2(bud,seed)-.5f)-.25f);
++    q.y*=1.11f;
+     float turn=(seed-.5f)*2.718f;
+     float2 axis=float2(cos(turn),sin(turn));
+     float2 leaf=float2(dot(q,axis),dot(q,float2(-axis.y,axis.x)));
+     leaf.y+=.27f*leaf.x*leaf.x-.023f;
+-    float fill=1.f-smoothstep(.196f-blur,.196f+blur,abs(leaf.y)+leaf.x*leaf.x*(1.55f-.61f*seed));
+-    float halfLight=smoothstep(-blur,blur,leaf.y);
+-    float green=.81f+.33f*fract(seed*4.65f)+.24f*halfLight+.17f*leaf.x;
+-    return mix(.81f,green,fill);
++    float fill=1.f-smoothstep(.243f-blur,.243f+blur,abs(leaf.y)+leaf.x*leaf.x*(1.4f-.47f*seed));
++    float fold=smoothstep(-.109f-blur,.109f+blur,leaf.y);
++    float green=.56f+.322f*bud+.33f*fold+.19f*leaf.x;
++    return mix(.847f,green,fill*lip);
+ }
+ // V = normalize(f.eyeTan.xyz-p), L = f.sunlight.xyz, n = geometric normal.
+ // Pass the existing paintTown values. direct already includes sunShadow.
+@@ -1121,19 +1125,33 @@
+         }
+     }
+     if(kind==17u&&in.local.w>.001f){
+-        float texel=8.25f*max(length(dp1),length(dp2));
++        float texel=8.25f*sqrt(max(dot(dp1,dp1),dot(dp2,dp2)));
+         float cover=in.local.w*(1.f-smoothstep(.053f,.25f,texel));
+         if(cover>.001f){
+             // The bevel has one collapsed UV direction. Project two
+             // diagonal fields across all faces to avoid stretched stripes.
+             float3 local=8.12f*in.local.xyz;
+-            float2 st=float2(local.x-local.y,.63f*(local.x+local.y)-local.z);
+-            float2 alt=float2(local.x+.84f*local.y,.79f*(local.y-local.x)+1.11f*local.z);
+-            float blur=.021f+min(.159f,texel*.73f);
++            float2 st=float2(local.x-local.y+.223f*local.z,.63f*(local.x+local.y)-local.z);
++            float2 alt=float2(local.x+.84f*local.y-.267f*local.z,.79f*(local.y-local.x)+1.11f*local.z);
++            // A clipping can shrink close to the camera. Use both UV
++            // axes to fade its fine leaves without losing the hedge tint.
++            // UV area divided by the gradient norm stays stable on turns
++            // and ignores a single stretched direction on the bevel.
++            float area=abs(d1.x*d2.y-d1.y*d2.x);
++            float narrow=1.78f*area*rsqrt(max(1.e-10f,dot(d1,d1)+dot(d2,d2)));
++            float blur=.031f+min(.161f,max(texel,narrow));
+             float a=teaSprig(st,blur);
+             float b=teaSprig(alt*1.22f+.517f,blur*1.15f);
+-            float leaves=.65f*a+.35f*b;
+-            c*=mix(float3(1.f),float3(leaves*1.081f-.059f,leaves,1.139f-leaves*.14f),cover);
++            float leaves=(.56f*a+.44f*b-.857f)*(1.f-smoothstep(.053f,.25f,narrow));
++            // The small tufts already have a height tint. Let the clipped
++            // wall catch more light at the crown, with wax on young folds.
++            // Edge bytes are 237 on the wall and 183 on the tufts.
++            float shoot=(237.f-255.f*in.local.w)*(1.f/54.f);
++            float tier=(in.local.z-.469f)*(1.f-1.53f*shoot);
++            float3 stain=float3(.862f,.932f,1.f)+float3(.204f,.189f,-.067f)*tier
++                        -float3(.066f,-.013f,.05f)*shoot+float3(1.21f,1.075f,.62f)*leaves;
++            c*=mix(float3(1.f),stain,cover);
++            rough=mix(rough,.892f-.026f*shoot-.25f*leaves,cover);
+         }
+     }
+     float3 albedo=pow(clamp(c,.012,1.22),float3(2.2));
+@@ -1434,7 +1452,10 @@
+         float mid=1.-smoothstep(.001,.035,abs(in.uv.x-.5));
+         float vein=1.-smoothstep(.019,.062,abs(fract((in.uv.y-.39*abs(in.uv.x-.5))*6.)-.5));
+         hdr*=in.local.w>.001f?.86f:.65f+.42f*saturate(in.uv.y)+.22f*mid+.059f*vein;
++        // Loose leaves have zero cover. Several layers of tea tips pass
++        // less backlight than a single leaf, even on a broken piece.
+         float transmission=saturate(dot(-L,N))*.78+.12;
++        transmission*=1.f-.64f*in.local.w*in.local.w;
+         hdr+=albedo*shadow*key*float3(1.14,1,.42)*transmission;
+     }
+     if(kind==18)hdr+=albedo*2.42;

@@ -1,0 +1,26 @@
+--- a/Game/Market.cpp
++++ b/Game/Market.cpp
+@@ -66,9 +66,20 @@
+             V half=xy(s.half)+v(.027f,.0275f)*s.scale;
+             V gap=local-simd_clamp(local,-half,half);
+             float d2=len2(gap);
+-            if(d2>=r*r||d2<1.e-12f)continue;
+-            float d=sqrtf(d2);
+-            V normal=(right*gap.x+along*gap.y)/d;
++            if(d2>=r*r)continue;
++            float d;
++            V normal;
++            if(d2<1.e-12f){
++                // A squeeze can put the centre on or behind the face.
++                // Use signed depth to the nearest exposed side.
++                V depth=half-simd_abs(local);
++                int axis=depth.x<depth.y?0:1;
++                d=-depth[axis];
++                normal=(axis?along:right)*copysignf(1.f,local[axis]);
++            }else{
++                d=sqrtf(d2);
++                normal=(right*gap.x+along*gap.y)/d;
++            }
+             f.p+=normal*(r-d+.0002f);
+             float in=dotp(normal,f.velocity);
+             if(in<0)f.velocity-=normal*(in*(melon?1.37f:1.49f));

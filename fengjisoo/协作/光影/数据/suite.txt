@@ -1,0 +1,50 @@
+Walking PASS
+simulated=82816 ticks sampled=1004 maxDraws=240 maxCuts=7 failures=0
+StoolLens PASS
+36 stool views, 0 failed
+Specimens PASS
+Art 250/250 models in 3 variants, min 309 px, worst cold page 10 16.64 ms, failures=0
+Earshot PASS
+15 offline mixes, 512 frames at 48 kHz, budget 10667 us, errors=0
+Order PASS
+Menu delivered=360/360 via steering and bite in 37800 ticks
+Handles PASS
+handling frames=1080 render lists=57 errors=0
+Keepsake PASS
+simulated=1241 ticks sampled=77 maxDraws=165 maxCuts=5 failures=0
+Mechanics PASS
+simulated=35075 ticks sampled=467 maxDraws=176 maxCuts=2 failures=0
+Rinds PASS
+simulated=0 ticks sampled=0 maxDraws=0 maxCuts=0 failures=0
+Sustain PASS
+simulated=864000 ticks sampled=3706 maxDraws=5813 maxCuts=29 failures=0
+Clutch PASS
+simulated=1915 ticks sampled=127 maxDraws=5145 maxCuts=2 failures=0
+Street PASS
+simulated=24537 ticks sampled=154 maxDraws=5773 maxCuts=27 failures=0
+Controls PASS
+simulated=0 ticks sampled=0 maxDraws=0 maxCuts=0 failures=0
+SurfaceRead PASS
+11R.jpg   avg 0.721 0.770 0.014 0.672   luma 0.576 0.635 0.678 0.710 0.741 0.757   green 0.639 0.776 0.867
+Standalone PASS
+style 11: 14568 near, 1408 far, 23142 lining triangles, 28 fixtures
+StreetBays PASS
+259 lots and 8 market fronts, all saved cell numbers match
+Feel PASS
+Three split stocks, coincident seams, airborne juice, landing, expiry and calm mode
+BiteRunCheck PASS
+BiteRun: primary contact, end window, materials, air, collapse, safety and resume
+Breakfall PASS
+All bodies retired, 1.78 us/step including assertions and empty tail
+CrashChecks PASS
+PASS CrashChecks
+CameraTravel PASS
+CameraTravel passed
+NeighbourCheck PASS
+Neighbour sample peaks 33 instances / 7596 triangles, state 752 B
+PowerProbe PASS
+AudioProbe PASS
+AudioProbe OK
+Checks PASS
+PASS indices, 4096 section masks, visibility, paired shadow updates and frame pacing
+failed=0

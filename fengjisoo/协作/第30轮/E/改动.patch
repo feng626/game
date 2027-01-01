@@ -1,0 +1,145 @@
+--- a/Game/GroveArt.cpp
++++ b/Game/GroveArt.cpp
+@@ -340,4 +340,126 @@
+     r.length=dim.y;r.height=dim.z/dim.y;
+     r.base=model([&]{foundation(true);});
++    if(b==Body::TeaRow){
++        // Keep the hedge for the street and its 3x2x2 cuts. The rider gets
++        // a tea picker's creel in the same three animated slots, in metres.
++        Mat cane=wood(0xc1813c,.47f),rush=wood(0xecaf5d,.41f),shade=tire(0x42272c);
++        const Mat china(0xffebc6,Glaze,1,.56f);
++        // Stitch each outer profile once, with a single cap on either end.
++        // A raised band should not bury a full wooden slab inside the toy.
++        struct Course{float x,y,z;Mat side;};
++        auto casing=[&](std::initializer_list<Course> rows,float cut,Mat top){
++            auto corner=[&](const Course& q,int i){
++                V p=v(q.x,q.y,q.z);
++                p[((i+1)/2)%2?0:1]-=cut;
++                if(i>=2&&i<6)p.x=-p.x;
++                if(i>=4)p.y=-p.y;
++                return p;
++            };
++            auto cap=[&](const Course& q,Mat mat,V normal){
++                for(int i=0;i<8;i++){
++                    V p=corner(q,i);
++                    auto a=vertex(p,normal,flat(p,normal),mat);
++                    if(i>1){if(normal.z<0)triI(a-i,a,a-1);else triI(a-i,a-1,a);}
++                }
++            };
++            cap(*rows.begin(),rows.begin()->side,-Z);
++            for(auto row=rows.begin()+1;row!=rows.end();++row){
++                auto& prev=*(row-1);
++                for(int i=0;i<8;i++){
++                    int next=(i+1)%8;
++                    quad(corner(prev,i),corner(prev,next),corner(*row,next),corner(*row,i),row->side);
++                }
++            }
++            cap(*(rows.end()-1),top,Z);
++        };
++        auto biteEdge=[&](bool top){
++            float z=top?.439f:.355f;
++            block(v(0,.506f,top?.493f:.313f),v(.81f,.229f,.089f),
++                  top?Mat(0x407b39,Glaze,1,.57f):lacquer(0xb33f25,.54f),.049f);
++            for(int j=-2;j<=2;j++){
++                // File the corners off each porcelain sugar cube.
++                M tooth=trans(v(j*.139f,.624f-.008f*j*j,z))*rz(-j*.104f)*rx(top?pi:0.f);
++                at(tooth,[&]{
++                    float tip=.041f-.001f*j*j;
++                    constexpr V2 rim[]={{1,.60f},{.73f,1},{-.73f,1},{-1,.60f},
++                                        {-1,-.60f},{-.73f,-1},{.73f,-1},{1,-.60f}};
++                    for(int i=0;i<8;i++){
++                        V n=v(rim[i].x,rim[i].y),p=n*v(.062f,.044f,0);
++                        auto a=vertex(p-Z*.042f,n-Z*.13f,uv(0,0),china,.7f);
++                        vertex(p+Z*(tip-.012f),n+Z*.27f,uv(0,0),china);
++                        vertex(p*.82f+Z*tip,n*.29f+Z,uv(0,0),china);
++                        auto k=i==7?a-21:a+3;
++                        quadI(a,k,k+1,a+1);quadI(a+1,k+1,k+2,a+2);
++                        if(i>0&&i<7){triI(a-3*i+2,a+2,k+2);triI(a-3*i,k,a);}
++                    }
++                });
++            }
++        };
++        r.extra=model([&]{
++            // A single five-petal tea flower facing the chase camera.
++            V bloom=v(0,-.169f,.127f);
++            rod(O,bloom,.034f,Mat(0x42662d,Chalk),7,.021f);
++            for(int s:{-1,1}){
++                blade(bloom*.66f,v(s*.427f,-.052f,.131f),.126f,s*.75f,Mat(0x9bc044,Chalk));
++                blade(bloom*.74f,v(s*.312f,-.080f,-.087f),.112f,s*.94f,Mat(0x579432,Chalk));
++            }
++            at(trans(bloom)*rx(-.51f),[&]{
++                for(int j=0;j<5;j++)at(ry(j*tau/5.f),[&]{
++                    ball(Z*.09f,v(.076f,.037f,.097f),Mat(0xffedc7,Chalk,1,.69f),8,4);
++                });
++                ball(-Y*.04f,v(.068f,.043f,.068f),Mat(0xf49b19,Glaze,1,.5f),9,4);
++            });
++        });
++        r.lid=model([&]{
++            Mat bush=Mat(0x306239,Leaf,.197f,.82f).edge(.82f);
++            at(-Y*.018f,[&]{
++                casing({{.598f,.388f,.419f,shade},{.649f,.433f,.453f,shade},
++                        {.718f,.489f,.553f,bush},{.718f,.489f,.795f,bush},
++                        {.601f,.373f,.913f,bush}},.092f,bush);
++            });
++            for(int s:{-1,1}){
++                ball(v(s*.476f,-.318f,.799f),v(.278f,.233f,.163f),Mat(0x498134,Leaf,.18f,.78f).edge(.6f),8,4);
++                ball(v(s*.628f,.148f,.679f),v(.17f,.287f,.205f),bush,8,4);
++                ball(v(s*.294f,.187f,.889f),v(.322f,.244f,.114f),Mat(0x67983b,Leaf,.2f,.76f).edge(.7f),8,4);
++                blade(v(s*.34f,-.401f,.697f),v(s*.224f,-.161f,-.106f),.132f,s*.73f,Mat(0x518435,Chalk));
++                blade(v(s*.229f,.043f,.897f),v(s*.342f,.105f,.154f),.118f,s*.21f,Mat(0x9bb745,Chalk));
++                V eye=v(s*.215f,.531f,.609f);
++                ball(eye,v(.123f,.094f,.117f),white,11,6);
++                ball(eye+Y*.068f,v(.075f,.047f,.084f),coal,10,5);
++                ball(eye+v(.017f,.107f,.034f),.023f,white,6,3);
++            }
++            biteEdge(true);
++        });
++        r.chin=model([&]{
++            Mat bank=wood(0x95592d,.34f);
++            casing({{.588f,.388f,.0096f,bank},{.654f,.462f,.052f,bank},{.654f,.462f,.079f,bank},
++                    {.649f,.4495f,.095f,cane},{.649f,.4495f,.145f,cane},{.665f,.474f,.157f,cane},
++                    {.665f,.474f,.183f,cane},{.649f,.4495f,.196f,cane},{.649f,.4495f,.232f,cane},
++                    {.695f,.498f,.26f,rush},{.695f,.498f,.30f,rush},{.66f,.466f,.327f,rush},
++                    {.65f,.453f,.362f,shade}},.062f,shade);
++            // A bamboo strip goes over the centre binding, the next one under.
++            for(int k=0;k<4;k++)at(rz(k*pi*.5f),[&]{
++                int half=k%2?2:3;
++                float pitch=k%2?.148f:.162f,face=k%2?.650f:.451f;
++                for(int j=-half;j<=half;j++){
++                    Mat strip=j%2?wood(0xd79748,.43f):rush;
++                    for(int i=0;i<3;i++){
++                        float y=i==1?-face-(j%2?.012f:.036f):.01f-face;
++                        V mid=v(j*pitch,y,.073f+i*.096f),d=X*(pitch*.395f);
++                        V n=-Y+Z*((i-1)*(j%2?-.081f:.24f));
++                        auto a=vertex(mid-d,n,uv(mid.z,j*pitch),strip,i==1?1.f:.74f);
++                        vertex(mid+d,n,uv(mid.z,(j+.79f)*pitch),strip,i==1?1.f:.74f);
++                        if(i)quadI(a-2,a-1,a+1,a);
++                    }
++                }
++            });
++            rod(v(-.611f,-.381f,.388f),v(.611f,-.381f,.388f),.092f,shade,10,-1,true);
++            biteEdge(false);
++            ball(v(0,.358f,.368f),v(.24f,.166f,.025f),Mat(0xd45243,Glaze,1,.51f),10,4);
++        });
++        r.farID=model([&]{at(scale(dim),[&]{foundation(false);});});
++        objectID[int(exhibit(b))]=distantID[int(exhibit(b))]=r.farID;
++        return;
++    }
+     r.extra=model([&]{extra(true);});
+     auto rim=Mat(f.paint,Glaze,.17,.35);
+@@ -384,4 +506,15 @@
+ void Models::drawProduce(Draws& list,Body b,M root,float bite,float turn,float spin,float t,bool alive)const{
+     auto& r=rig[int(b)];
++    if(alive&&b==Body::TeaRow){
++        // Keep the basket on the ground. Only the canopy hinges back.
++        V pin=v(0,-.381f,.388f);
++        M crown=root*trans(pin)*rx(.006f+.216f*bite)*trans(-pin);
++        float sway=.31f*turn+.096f*sinf(.143f*spin)+.034f*sinf(3.71f*t);
++        M flower=crown*trans(v(0,-.359f,.819f))*ry(sway)*rx(-.037f*bite);
++        list.add(r.chin,root);
++        list.add(r.lid,crown);
++        list.add(r.extra,flower);
++        return;
++    }
+     V d=propSize(b);
+     M m=root*scale(d);

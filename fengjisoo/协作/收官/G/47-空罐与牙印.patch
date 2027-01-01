@@ -1,0 +1,37 @@
+--- a/Game/CityDraw.cpp
++++ b/Game/CityDraw.cpp
+@@ -97,8 +97,14 @@
+                 case K::Parasol:breeze=streetWind.response(q,time,1.57f,18.3f);break;
+                 case K::Cart:breeze=streetWind.response(q,time,1.12f,15.2f);break;
+                 case K::Marker:breeze=streetWind.response(q,time,.84f,26.1f);break;
++                case K::Can:breeze=streetWind.response(q,time,.48f,28.7f);break;
+                 default:break;
+             }
++            // Toothprints and hand-pinned targets are anchored in lot
++            // coordinates. Don't move a prop out from under either cue.
++            if(breeze.w>0&&(focusID==j||manualGoal==j||
++               std::any_of(marks.begin(),marks.end(),[&](const Toothprint& m){return m.lot==j;})))
++                breeze={};
+             if(breeze.w>0){
+                 // Use the moving shadow pass only during the brief response.
+                 // Refresh cached scenery on entry and exit, not each frame.
+@@ -168,6 +174,19 @@
+                 V bend=vec(rz(a.yaw),pressure)*(.096f/std::max(1.f,len(pressure)));
+                 root=root*basis(X,Y,Z+bend,.001f*bend);
+             }
++            if(lot.kind==K::Can&&breeze.w>0){
++                // Rock about the lowest support point of the 22-sided rolled
++                // base, changing to the other rim only on the return stroke.
++                V push=xy(breeze.xyz);
++                float force=std::min(1.f,len(push));
++                if(force>.001f){
++                    float azimuth=atan2f(push.y,push.x)+a.yaw;
++                    constexpr float sector=tau/22.f;
++                    float toe=roundf(azimuth/sector)*sector;
++                    V foot=v(.080f*cosf(toe),.080f*sinf(toe),.002f);
++                    root=root*trans(foot)*rz(azimuth)*ry(.151f*force)*rz(-azimuth)*trans(-foot);
++                }
++            }
+             int id=detail?lot.nearID:lot.farID;
+             if(id>=0)list.add(id,root);
+             if(tree)for(int t=0;t<6;t++)if(lot.nearID==s.orchard[t][0]){

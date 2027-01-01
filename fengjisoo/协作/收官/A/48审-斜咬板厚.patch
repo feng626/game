@@ -1,0 +1,27 @@
+--- a/Game/BitePath.hpp
++++ b/Game/BitePath.hpp
+@@ -34,6 +34,24 @@
+             if(at.z<ledge&&!g.beyondSill(at.x)&&!(g.railReady&&fabsf(at.x)<.325f))return false;
+         }else if(at.x>doorHalf&&at.x<=shopHalf){
+             if(!g.fitsInset(at.x,at.z,.013f,.027f))return false;
++            // A diagonal bite can clear the centre plane but clip an intact
++            // neighbour before exiting the 62 mm board. Keep the same margins.
++            constexpr float face=.031f;
++            float span=face/fabsf(to.y-from.y);
++            V a=mix(from,to,clamp(t-span)),b=mix(from,to,clamp(t+span));
++            V lo=simd_min(a,b),hi=simd_max(a,b);
++            if(lo.x-.013f<wicket::low||hi.x+.013f>wicket::high||
++               hi.z+.027f>wicket::height*wicket::rows)return false;
++            for(int i=0;i<wicket::columns;i++){
++                float x=wicket::low+i*wicket::width;
++                if(hi.x<=x-.013f||lo.x>=x+wicket::width+.013f)continue;
++                for(int j=0;j<wicket::rows;j++){
++                    float z=j*wicket::height;
++                    if(hi.z<=z-.038f||lo.z>=z+wicket::height+.018f)continue;
++                    if(!g.inset.missing(wicket::slot(i,j))&&
++                       crosses(a,b,v(x-.013f,-face,z-.038f),v(x+wicket::width+.013f,face,z+wicket::height+.018f)))return false;
++                }
++            }
+         }else if(at.x< -doorHalf&&at.x>=-shopHalf){
+             if(g.chute.rip<0||fabsf(at.x-marquee::x)>marquee::half||
+                at.z<marquee::sill||at.z>marquee::lintel)return false;

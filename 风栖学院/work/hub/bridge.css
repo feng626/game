@@ -1,0 +1,24 @@
+.choose-map{font-size:14px;letter-spacing:.06em;gap:9px;color:var(--gold,var(--wax));display:inline-flex;justify-content:center;align-items:center}
+.choose-map svg{width:18px;height:18px}
+#options .map-top{height:42px;padding:0 17px;border-radius:26px;background:#081b29bf;border:1px solid #ecd3a474;backdrop-filter:blur(8px)}
+body:not([data-state=ready]) #options .map-top,body:not([data-mode=ready]) .tools .map-top{display:none}
+.tools button.map-top{display:inline-flex;width:auto;padding:0 15px;border-radius:25px;position:relative}
+.tools .map-top:after{content:'';position:absolute;right:0;width:1px;height:40%;background:var(--line)}
+.map-menu{margin:17px auto 0;display:flex;min-height:34px;padding:0 12px}
+#panel .map-menu{display:inline-flex;margin:14px 0 0 16px}
+#settingsPause{vertical-align:middle;min-height:34px;margin:14px 0 0}
+#panel .map-menu{vertical-align:middle}
+#settings .map-menu{margin-top:12px}
+.sheet .map-menu{width:100%;margin:12px auto -5px}
+@media(hover:hover){#options .map-top:hover,.choose-map:hover{background:#f7d99c22;color:#fff0c7;border-radius:25px}}
+@media(max-width:820px),(max-height:560px){
+  #options .map-top{height:36px;padding:0 13px;font-size:13px;gap:7px}
+  .tools button.map-top{padding:0 10px;font-size:13px;gap:6px}
+  .sheet .map-menu{margin-top:7px}
+}
+@media(max-width:500px){
+  .tools .map-top span{display:none}.tools button.map-top{padding:0 9px}.map-top svg{width:17px}
+}
+@media(max-height:490px){
+  #settings .map-menu,#panel .map-menu,#settingsPause{margin-top:6px;min-height:30px}
+}

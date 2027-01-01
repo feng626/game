@@ -1,0 +1,16 @@
+export default async({page,view,vis,shot,step})=>{
+ await shot('opening')
+ await vis(true)
+ await view('wide',155,110,147,-11,66,-1,56)
+ await view('start',-9,59,137,9,34,29,66)
+ await view('approach',5,34,75,0,34,22,65)
+ await view('inside',-2,30,22,0,32,-36,68)
+ await view('fly',0,27,35,-8,29,6,70)
+ await view('side',33,43,31,0,29,8,68)
+ await view('exit',0,29,-23,0,29,-55,59)
+ await view('walls',48,67,85,63,51,-38,68)
+ await page.evaluate(()=>flying.weather(2))
+ await view('night',90,76,216,-21,52,-8,56)
+ await page.evaluate(()=>flying.weather(1))
+ await view('dusk',-70,92,-188,18,40,9,57)
+}

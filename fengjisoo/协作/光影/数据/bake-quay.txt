@@ -1,0 +1,11 @@
+158754 vertices in 20.19 s
+476147 vertices in 52.61 s
+776993 vertices in 81.95 s
+1088196 vertices in 106.11 s
+1399920 vertices in 124.15 s
+1701744 vertices in 144.31 s
+2005686 vertices in 161.82 s
+2305858 vertices in 179.55 s
+2606286 vertices in 194.08 s
+2906366 vertices in 205.20 s
+2473 assemblies, 295215360 rays, 3075160 receivers, 2150682 shaded

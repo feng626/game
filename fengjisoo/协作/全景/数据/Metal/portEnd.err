@@ -1,0 +1,2 @@
+index bytes 79636440 -> 57654676, narrow 1559/3172, sections 8813
+frames 129, after first three n=126 GPU p50 16.633 p95 19.313 max 19.756 ms, mirror 129, uploads 0, peak cached cuts 0, sampled device peak 716931072

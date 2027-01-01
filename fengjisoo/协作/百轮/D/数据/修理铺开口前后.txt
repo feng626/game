@@ -1,0 +1,4 @@
+pre-direct Offscreen check PASS. direct, 1600x900, MSAA x4, 11.27 sim seconds, street 5.750, 159 samples. GPU p50 16.43 ms, p95 19.91 ms.
+gpu-direct Offscreen check PASS. direct, 1600x900, MSAA x4, 11.27 sim seconds, street 5.750, 159 samples. GPU p50 16.04 ms, p95 19.46 ms.
+pre-loft Offscreen check PASS. loft, 1600x900, MSAA x4, 16.40 sim seconds, street 15.158, 236 samples. GPU p50 17.07 ms, p95 20.44 ms.
+gpu-loft Offscreen check PASS. loft, 1600x900, MSAA x4, 16.40 sim seconds, street 15.158, 236 samples. GPU p50 16.82 ms, p95 20.06 ms.

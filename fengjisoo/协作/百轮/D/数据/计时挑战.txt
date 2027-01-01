@@ -1,0 +1,24 @@
+Course 0 run 0 at 61.69s. Stage 12. Count 45 combo 20. Record 7403 medal 3. 玩具到齐了
+Course 0 run 1 at 61.69s. Stage 12. Count 45 combo 20. Record 7403 medal 3. 玩具到齐了
+Course 1 run 0 at 60.00s. Stage 361. Count 361 combo 361. Record 361 medal 3. 横扫船队，长到 23.45 米
+Course 1 run 1 at 60.00s. Stage 415. Count 415 combo 284. Record 415 medal 3. 横扫船队，长到 23.45 米
+Course 2 run 0 at 41.01s. Stage 3. Count 52 combo 35. Record 4921 medal 3. 沿蓝浮标驶出江峡
+Course 2 run 1 at 46.98s. Stage 3. Count 49 combo 29. Record 4921 medal 3. 沿蓝浮标驶出江峡
+Course 3 run 0 at 14.29s. Stage 5. Count 101 combo 101. Record 1715 medal 3. 收集剩余形态
+Course 3 run 1 at 25.54s. Stage 5. Count 87 combo 87. Record 1715 medal 3. 收集剩余形态
+Course 4 run 0 at 18.71s. Stage 5. Count 113 combo 113. Record 2245 medal 3. 追上江桥 07 路
+Course 4 run 1 at 16.46s. Stage 5. Count 101 combo 101. Record 1975 medal 3. 追上江桥 07 路
+Course 5 run 0 at 23.28s. Stage 7. Count 545 combo 545. Record 2793 medal 3. 沿蓝浮标驶出江峡
+Course 5 run 1 at 17.53s. Stage 7. Count 33 combo 21. Record 2103 medal 3. 吞下远航号
+Course 6 run 0 at 9.30s. Stage 6. Count 10 combo 10. Record 1116 medal 3. 追上滚下坡的橘子
+Course 6 run 1 at 11.11s. Stage 6. Count 10 combo 6. Record 1116 medal 3. 追上滚下坡的橘子
+Course 7 run 0 at 7.03s. Stage 3. Count 678 combo 678. Record 843 medal 3. 红帆到家了
+Course 7 run 1 at 9.19s. Stage 3. Count 709 combo 709. Record 843 medal 3. 红帆到家了
+Course 8 run 0 at 7.43s. Stage 5. Count 11 combo 11. Record 892 medal 3. 追齐五个发光金橘
+Course 8 run 1 at 6.18s. Stage 5. Count 11 combo 11. Record 742 medal 3. 追齐五个发光金橘
+Course 9 run 0 at 8.67s. Stage 3. Count 38 combo 38. Record 1040 medal 3. 追上了！
+Course 9 run 1 at 6.29s. Stage 3. Count 21 combo 21. Record 755 medal 3. 追上了！
+Course 10 run 0 at 10.38s. Stage 5. Count 2 combo 2. Record 1246 medal 3. 穿过卷门上街
+Course 10 run 1 at 18.28s. Stage 5. Count 3 combo 2. Record 1246 medal 3. 穿过卷门上街
+Course 11 run 0 at 12.84s. Stage 3. Count 93 combo 93. Record 1541 medal 3. 三种街屋都尝过了
+Course 11 run 1 at 12.79s. Stage 3. Count 99 combo 99. Record 1535 medal 3. 三种街屋都尝过了

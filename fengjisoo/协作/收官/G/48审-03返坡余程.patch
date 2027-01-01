@@ -1,0 +1,12 @@
+--- a/Game/LionToss.cpp
++++ b/Game/LionToss.cpp
+@@ -8,6 +8,9 @@
+ bool inLane(const Game& g,V origin,V delta){
+     V tail=origin+delta*1.36f;
+     if(tail.y<.94f||tail.y>15.86f||fabsf(tail.x)>2.98f)return false;
++    // The uphill end has no backstop in the citrus integrator. Reserve the
++    // missed catch and first skip towards the shop as in hill::offer.
++    if(delta.y<0.f&&origin.y+delta.y*2.06f<.94f)return false;
+     for(const auto& b:g.baskets)if(b.hp>0){
+         V gap=xy(b.base()-origin);
+         float u=clamp(dotp(gap,delta)/std::max(.001f,len2(delta)),0.f,1.36f);

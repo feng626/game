@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一口老街 · 会话指令板</title>
+<style>
+:root{--ink:#18332e;--soft:#50645c;--paper:#f5f1e7;--card:#fffdf7;--line:#d4d6c9;--accent:#ad4027;--jade:#135747}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+main{width:min(1100px,93%);margin:0 auto 25px}h1,h2,h3,p{margin:0}
+a{color:var(--jade);text-underline-offset:4px}a:hover{color:var(--accent)}
+.head,footer,.top,.row,section,.identity{display:flex;align-items:center;gap:12px}
+.head,footer,.row{justify-content:space-between}.head{padding:20px 0 14px;border-bottom:2px solid var(--ink)}
+.identity{gap:9px}.identity strong,h1,h3{font-family:"Songti SC","STSong",serif;font-weight:900}
+.identity strong{font-size:21px;letter-spacing:2px}.identity span{border-left:1px solid #a9afa2;padding-left:11px;color:var(--soft);font-size:14px}
+.stamp{display:grid;place-items:center;width:30px;height:30px;background:var(--accent);border-radius:9px 7px 11px 7px;color:#fff9e8;transform:rotate(-4deg)}
+.head a,footer{font-size:13px}
+.hero{margin:17px 0 0;display:grid;grid-template-columns:1.55fr 1fr;overflow:hidden;border-radius:14px;background:#143e34;color:#fff9e9}
+.hero header{padding:24px 28px;align-self:center}.hero p{color:#d7e7de;font-size:15px;margin-top:8px}.hero small{font:600 12px/1.3 -apple-system,sans-serif;letter-spacing:2px;color:#f6ce8a}
+h1{font-size:clamp(25px,3.1vw,37px);line-height:1.3;margin-top:4px;letter-spacing:.025em}
+figure{margin:0;position:relative;isolation:isolate;min-height:142px}figure img{width:100%;height:100%;object-fit:cover;object-position:center 54%;position:absolute;inset:0;z-index:-2}
+figure:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#143e34 0%,transparent 26%);z-index:-1}figcaption{position:absolute;bottom:9px;right:12px;font-size:11px;color:white;padding:2px 8px;background:#132d258c;border-radius:6px}
+section{padding:14px 0;gap:14px;align-items:stretch}
+label{font-size:13px;font-weight:650;display:flex;flex-direction:column;gap:5px}
+input,textarea,button{font:inherit}textarea,input{color:var(--ink);background:var(--card);border:1px solid #bfc6ba;border-radius:9px;max-width:100%}
+input{padding:7px;text-align:center;font-size:19px;width:92px;flex:1;min-height:52px}
+textarea{resize:vertical;display:block;width:100%;padding:8px 12px;font-weight:400;line-height:1.55;font-size:14px}
+label.grow{flex:1}.row{gap:12px;flex-wrap:wrap;margin:11px 0}.row p{font-size:13px;color:var(--soft)}
+h2{font-size:18px;letter-spacing:.015em}h2 span{font-size:13px;color:var(--accent);font-variant-numeric:tabular-nums;padding-right:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 19px 11px}
+.parallel{display:flex;flex-direction:column;min-width:0;align-self:stretch}.parallel .block{flex:1}
+.top{gap:9px;color:var(--soft);font-size:13px;font-weight:520}
+.top b{background:#e6efe5;color:#164d3d;text-align:center;border-radius:8px;font:700 16px/30px ui-monospace,monospace;width:30px}
+h3{font-size:24px;margin:10px 0 4px;letter-spacing:.04em;line-height:1.3}
+article p{color:var(--soft);font-size:14px;line-height:1.65}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;padding:10px 18px;font-size:14px;line-height:1.5;font-weight:650;letter-spacing:.02em;border-radius:9px;background:var(--jade);color:white;cursor:pointer;margin-top:15px;transition:background .13s}
+button:hover{background:#0b4336}button:active{transform:translateY(1px)}button:disabled{cursor:not-allowed;background:#787c74}
+button.done{background:#37683c}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,textarea:focus{outline:3px solid #d78239;outline-offset:3px}
+details{margin-top:7px;min-width:0}summary{text-align:center;color:var(--soft);font-size:13px;cursor:pointer;padding:2px 0}details textarea{font-size:13px;line-height:1.68;margin:8px 0;word-break:break-word;background:#f9f8f1}
+.final{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:2px 22px;padding:16px 19px;background:#fffbf2;border-color:#ddc6aa;align-items:center}
+.final .block{grid-row:1 / 3}.final .top{display:inline-flex;vertical-align:middle;margin-right:10px}.final .top b{background:#f8e4d2;color:#95331e}.final .top span{display:none}.final h3{display:inline-block;margin:0;vertical-align:middle}.final p{margin-top:6px}
+.final button{background:var(--accent);margin:0}.final button:hover{background:#8d2c19}.final button.done{background:#37683c}
+.final details[open]{grid-column:1/-1}.stage{margin-top:19px}
+footer{border-top:1px solid var(--line);color:var(--soft);margin:22px 0;padding-top:12px;flex-wrap:wrap;gap:8px}footer a{margin-left:8px}
+#status{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#102e26;color:white;border-radius:11px;padding:10px 18px;font-size:14px;width:max-content;max-width:90vw;box-shadow:0 5px 25px #14291e30;pointer-events:none;z-index:2}
+#status:empty{display:none}noscript{display:block;padding:10px;background:#f8cfa8}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.hero header{padding:20px}.hero figure{display:none}.row{gap:4px}.final{display:flex;flex-direction:column;align-items:stretch}.final button{margin-top:12px}main{width:92%}.head{padding-top:14px}.identity span{display:none}section{gap:9px}input{width:64px;max-height:67px}#goal{min-height:102px}.parallel{display:grid;grid-template-columns:1fr}.head a{font-size:12px}.top{display:inline-flex;vertical-align:middle;gap:8px}.top span{display:none}h3{display:inline-block;vertical-align:middle;margin:0 0 0 9px}article p{margin-top:8px}footer a{margin:0 9px 0 0}}
+</style></head><body>
+<main><div class="head"><div class="identity"><div class="stamp" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="3" d="M6 7l20-1-1 18-18 1z"/><circle cx="25" cy="12" r="3.5" fill="#ad4027"/><circle cx="25" cy="17.5" r="3" fill="#ad4027"/></svg></div><strong>一口老街</strong><span>会话指令板</span></div>
+<a href="分工.md">分工和资料清单 ↗</a></div>
+<div class="hero"><header><small>基础分工示例 · 四个会话</small><h1>分头打磨同一段游戏</h1><p>在 fengjisoo 项目新开三个会话，分别发 A、B、C。最后回到原会话发 D。</p></header>
+<figure><img src="../design/02-threshold.png" alt="一口老街走出修理铺的设计图"><figcaption>概念图 · 门槛</figcaption></figure></div>
+<noscript>请打开上面的《分工和资料清单》，手动复制四条指令。</noscript>
+<section aria-label="配置本轮"><label>轮次<input id="round" min="1" max="999" type="number" value="101" step="1" required></label>
+<label class="grow">共同目标 · 四条指令同步更新<textarea id="goal" rows="2" required>打磨从收音机里咬开布网、咬断凳腿接住小巴，到冲出门槛、回头看修理铺的体验。让玩家能看清下一口、感到自己长大、想继续往街上走。</textarea></label></section>
+<div class="row"><h2><span>01</span>分别发给三个新会话</h2><p>可以同时开始。每个会话只提交自己的改动。</p></div>
+<div class="grid"><article id="A" data-role="A" class="parallel">
+<div class="block"><div class="top"><b>A</b><span>从视频里看画面</span></div>
+<h3>场景美术</h3><p>对照参考视频和本作实机，改善零件的辨识度、物体的落地感和出门时的明暗过渡。</p></div>
+<button data-key="A" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M12.5 4V3.7A1.7 1.7 0 0010.8 2H3.7A1.7 1.7 0 002 3.7v7.1a1.7 1.7 0 001.7 1.7H4"/></svg><span>复制 A 指令</span></button>
+<details><summary>查看完整指令</summary><textarea readonly rows="7" aria-label="A 的完整指令"></textarea></details>
+</article>
+<article id="B" data-role="B" class="parallel">
+<div class="block"><div class="top"><b>B</b><span>在网页里试操作</span></div>
+<h3>吞噬手感</h3><p>亲手比较点按、连咬和擦边咬，让缺口、受力和成长反馈跟玩家咬的位置对得上。</p></div>
+<button data-key="B" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M12.5 4V3.7A1.7 1.7 0 0010.8 2H3.7A1.7 1.7 0 002 3.7v7.1a1.7 1.7 0 001.7 1.7H4"/></svg><span>复制 B 指令</span></button>
+<details><summary>查看完整指令</summary><textarea readonly rows="7" aria-label="B 的完整指令"></textarea></details>
+</article>
+<article id="C" data-role="C" class="parallel">
+<div class="block"><div class="top"><b>C</b><span>从玩家视角走一遍</span></div>
+<h3>移动与镜头</h3><p>检查钻出收音机、接住小巴、贴墙过门和回头看店，减少遮挡、突然拉远和转向丢目标。</p></div>
+<button data-key="C" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M12.5 4V3.7A1.7 1.7 0 0010.8 2H3.7A1.7 1.7 0 002 3.7v7.1a1.7 1.7 0 001.7 1.7H4"/></svg><span>复制 C 指令</span></button>
+<details><summary>查看完整指令</summary><textarea readonly rows="7" aria-label="C 的完整指令"></textarea></details>
+</article></div>
+<div class="row stage"><h2><span>02</span>等三份交接完成，再发给原会话</h2><p>只有 D 修改正式版本并统一验证。</p></div>
+<article id="D" data-role="D" class="final">
+<div class="block"><div class="top"><b>D</b><span>回到原会话</span></div>
+<h3>合并与实测</h3><p>对照三份交接，择优合入，在同一台 Mac 上测两条出门路线，给出唯一的最新版入口。</p></div>
+<button data-key="D" type="button"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M12.5 4V3.7A1.7 1.7 0 0010.8 2H3.7A1.7 1.7 0 002 3.7v7.1a1.7 1.7 0 001.7 1.7H4"/></svg><span>复制 D 指令</span></button>
+<details><summary>查看完整指令</summary><textarea readonly rows="7" aria-label="D 的完整指令"></textarea></details>
+</article>
+<footer><span>点击只复制指令，不会自动开会话或启动游戏。下一轮请更换轮次和目标。</span>
+<div><a href="../开发手记.md">开发手记</a><a href="百轮/验收.md">实机画面与验收</a><a href="../design/index.html">设计图</a></div></footer></main>
+<div id="status" role="status" aria-live="polite"></div>
+<script>
+const root=location.protocol==="file:"
+  ? decodeURIComponent(new URL("../",location.href).pathname).replace(/\/$/,"")
+  : "fengjisoo";
+const jobs={"A":"用我给的两段视频对照本作实机，找出最影响判断的画面差距，动手改进场景美术。请标注视频时间点，给出三个同机位对比方法。","B":"打开分工文件里的 Bite Size Town 网页试玩，亲手比较点按与按住、正面与擦边、成长前后的反馈，据此改进本作的咬合和破坏。网页不可玩时用视频补充，明确记录哪些没有亲测。","C":"对照本作实机画面、参考视频和现有镜头代码，改进移动与视角变化。保留玩家对镜头的控制，让场景参照物帮助玩家感知体型。给出一条常规路线和一条极端操作的复现步骤。","D":"检查三个交接和对应的代码差异，核对基线，择优合入并解决冲突。实测、修复并复测，给我一份简短的前后对比、尚未解决的问题、可以亲手试的三个动作和最新版启动入口。"};
+const round=document.querySelector('#round'),goal=document.querySelector('#goal'),notice=document.querySelector('#status');
+const buttons=Array.from(document.querySelectorAll('button[data-key]'));
+let timer;
+function promptFor(key,n,g){
+  if(!Number.isInteger(n)||n<1||n>999||!g.trim())return '';
+  const tag='第'+String(n).padStart(2,'0')+'轮';
+  const intro='请先读 '+root+'/协作/分工.md，执行《一口老街》'+tag+' '+key+'。只负责这个角色。';
+  const dest='协作/'+tag+'/';
+  const work=key==='D'?'从 '+dest+' 下的 A、B、C 目录读取成果。按分工要求写验收.md，保留玩家存档，不另打包或重复录像。':'只写入 '+dest+key+'/，提交改动.patch 和交接.md，保持正式源码、公共构建和玩家存档不变。';
+  return [intro,'本轮共同目标是'+g.trim(),jobs[key],work].join('\n\n');
+}
+function feedback(message){clearTimeout(timer);notice.textContent=message;timer=setTimeout(()=>notice.textContent='',3300)}
+function refresh(){
+ for(const btn of buttons){
+  const key=btn.dataset.key;
+  const content=promptFor(key,Number(round.value),goal.value);
+  document.querySelector('#'+key+' textarea').value=content;
+  btn.disabled=!content;btn.classList.remove('done');btn.querySelector('span').textContent='复制 '+key+' 指令';
+ }
+ notice.textContent='';
+}
+async function copyOne(btn){
+ const key=btn.dataset.key,area=document.querySelector('#'+key+' textarea'),details=area.closest('details'),value=area.value;
+ if(!value)return;
+ let done=false;
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  try{await navigator.clipboard.writeText(value);done=true}catch(e){}
+ }
+ if(!done){
+   const wasOpen=details.open;details.open=true;area.focus();area.select();
+   try{done=document.execCommand('copy')}catch(e){}
+   if(done){details.open=wasOpen;btn.focus({preventScroll:true})}
+ }
+ if(value!==area.value){feedback('指令已更新，请重新复制');return}
+ if(!done){feedback('已选中指令，请按 ⌘ C 或长按复制');return}
+ btn.classList.add('done');btn.querySelector('span').textContent=key+' 已复制 · 再复制';
+ feedback(key==='D'?'已复制 D，粘贴到原会话即可':'已复制 '+key+'，粘贴到一个新会话即可');
+}
+for(const btn of buttons)btn.addEventListener('click',()=>copyOne(btn));
+for(const editor of [round,goal])editor.addEventListener('input',refresh);
+refresh();
+</script></body></html>

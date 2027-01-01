@@ -1,0 +1,48 @@
+--- a/Game/CityDraw.cpp
++++ b/Game/CityDraw.cpp
+@@ -96,6 +96,8 @@
+             }
+             if(lot.kind==K::Parasol)
+                 breeze=streetWind.response(q,time,1.57f,18.3f);
++            if(lot.kind==K::Cart&&hero)
++                breeze=streetWind.response(q,time,1.12f,15.2f);
+             if(breeze.w>0){
+                 // Use the moving shadow pass only during the brief response.
+                 // Refresh cached scenery on entry and exit, not each frame.
+@@ -146,9 +148,13 @@
+                 local=local*rx(.071f*sinf(time*7.28f))*
+                     ry(yard.round>=0?.17f*sinf(smooth(0,.61f,chase)*pi)*yard.dodge:0.f);
+             }
+-            // The scooter's existing fork, front wheel and mirrors all use
+-            // this turn channel. Leave the parked rear wheel and jaws alone.
++            // Transfer the gust through the existing steering channel.
++            // The scooter's fork, mirrors and front wheel steer as a unit.
+             float turn=lot.kind==K::Scooter?.178f*breeze.z:0.f;
++            if(lot.kind==K::Cart&&breeze.w>0){
++                float along=dotp(v(breeze.x,breeze.y),heading(a.yaw));
++                turn=-.047f*clamp(along,-1.f,1.f);
++            }
+             s.drawRig(list,loot.form,effect*local,nibble,turn,spin,time,false);
+         }else{
+             M root=effect*lotRoot(j);
+--- a/Game/Rigs.cpp
++++ b/Game/Rigs.cpp
+@@ -24,11 +24,15 @@
+         }
+         case Body::Cart:{
+             M bed=root;
+-            if(!alive)list.add(b.base,root);
+-            else{
++            const V axle=v(0,-.063f,.41f);
++            if(!alive){
++                // Only the parked cart receives a passing nudge. Keep the
++                // load, hinge and lip together while both wheels stay put.
++                if(turn!=0.f)bed=root*trans(axle)*rx(turn)*trans(-axle);
++                list.add(b.base,bed);
++            }else{
+                 // Rock the bed about the big axle, leaving both wheel pairs
+                 // on the ground. A stopped cart holds its pose.
+-                const V axle=v(0,-.063f,.41f);
+                 float roll=.37f*spin,pull=clamp(bite);
+                 bed=root*trans(axle)*rx(.0045f*sinf(roll)+.012f*pull)*trans(-axle);
+                 list.add(openCart,bed,{1.f,.924f,.91f,1.f});

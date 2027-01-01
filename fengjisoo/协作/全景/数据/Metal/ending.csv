@@ -1,0 +1,4 @@
+event,route,tick,seconds,posX,posY,posZ,eyeX,eyeY,eyeZ,heading,length,count,triangles,batches,culledShadows,culledTriangles,indoorObjects,indoorTriangles,ms
+again,0,65,0.5500,-0.175,-3.427,0.000,-0.200,-4.236,0.255,0.0300,0.268,1,4064151,512,120,145606,895,402576,65.39200
+teeth,2,112,10.3533,9.409,31.008,-4.407,7.165,42.365,0.814,1.1924,7.469,20,7531129,831,6,6034,0,0,42.84446
+swift,3,375,12.5450,14.594,40.528,-6.787,-2.245,28.556,7.768,0.9512,8.665,32,6477812,862,301,267226,0,0,24.83812

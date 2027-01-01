@@ -1,0 +1,25 @@
+--- a/Game/CityDraw.cpp
++++ b/Game/CityDraw.cpp
+@@ -90,6 +90,10 @@
+         V4 breeze{};
+         if(!animated&&!relaxed&&streetTime>=0&&detail&&dist<15.f&&a.hp==loot.hp&&!a.removed&&
+            q.y>0&&q.y<60.f&&fabsf(q.x)<10.f&&time-streetWind.last<StreetWind::lifetime){
++            if(lot.kind==K::Scooter&&hero){
++                V bars=q+heading(a.yaw)*.38f;
++                breeze=streetWind.response(bars,time,.98f,23.4f);
++            }
+             if(lot.kind==K::Parasol)
+                 breeze=streetWind.response(q,time,1.57f,18.3f);
+             if(breeze.w>0){
+@@ -142,7 +146,10 @@
+                 local=local*rx(.071f*sinf(time*7.28f))*
+                     ry(yard.round>=0?.17f*sinf(smooth(0,.61f,chase)*pi)*yard.dodge:0.f);
+             }
+-            s.drawRig(list,loot.form,effect*local,nibble,0,spin,time,false);
++            // The scooter's existing fork, front wheel and mirrors all use
++            // this turn channel. Leave the parked rear wheel and jaws alone.
++            float turn=lot.kind==K::Scooter?.178f*breeze.z:0.f;
++            s.drawRig(list,loot.form,effect*local,nibble,turn,spin,time,false);
+         }else{
+             M root=effect*lotRoot(j);
+             // Turn about the inclined shaft, never about the world origin.

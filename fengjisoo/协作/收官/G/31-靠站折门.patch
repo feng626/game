@@ -1,0 +1,85 @@
+--- a/Game/Coach.cpp
++++ b/Game/Coach.cpp
+@@ -37,7 +37,38 @@
+     b.quad(p(.06,.32),p(.72,.32),p(.72,.5),p(.06,.5),ink);
+     b.quad(p(.13,-.5),p(.35,-.5),p(.72,.32),p(.51,.32),ink);
+ }
++// The last bay on the downhill curb lines up with the Jiangqiao flag.
++// Form the toe around the wheel arch and keep the step inside bumper width.
++void stopDoor(Builder& b,float half,float y){
++    b.at(basis(-Y,Z,-X,v(-half,y)),[&]{
++        auto sheet=[&](std::initializer_list<V> outline,float from,float to,Mat m){
++            auto p=outline.begin();
++            int count=int(outline.size());
++            for(int i=0;i<count;i++){
++                V a=p[i],c=p[(i+1)%count];
++                b.quad(a+Z*from,c+Z*from,c+Z*to,a+Z*to,m);
++                if(i>0&&i+1<count)b.tri(p[0]+Z*to,a+Z*to,c+Z*to,m,Z);
++            }
++        };
++        sheet({v(-.168,.565),v(.352,.565),v(.352,2.417),v(-.352,2.417),v(-.352,.939)},-.038f,.019f,seal);
++        sheet({v(-.149,.598),v(-.015,.598),v(-.015,2.379),v(-.318,2.379),v(-.318,.948)},.018f,.027f,pale);
++        sheet({v(.015,.598),v(.318,.598),v(.318,2.379),v(.015,2.379)},.018f,.027f,pale);
++        for(float side:{-1.f,1.f}){
++            V pane=v(.166f*side,1.701f,.029f);
++            b.shell(pane,v(.243,1.234,.009),.041,0,seal,3);
++            b.shell(pane+Z*.006f,v(.205,1.176,.008),.032,0,window(side<0?0x21434a:0x29505a),3);
++            b.block(v(.166f*side,1.291,.041),v(.228,.036,.009),honey);
++            b.block(v(.166f*side,.986,.032),v(.249,.088,.014),ruby);
++            for(float h:{1.05f,2.202f})
++                b.block(v(.322f*side,h,.032),v(.045,.106,.023),sill);
++        }
++        b.block(v(.099,.524,.007),v(.495,.084,.084),seal);
++        b.block(v(.099,.548,.043),v(.481,.028,.018),honey);
++        b.block(v(.099,.411,-.073),v(.495,.073,.245),sill);
++        b.block(v(.099,.417,.048),v(.432,.024,.011),seal);
++    });
+ }
++}
+ void Models::jaw(V p,float w,float h,int count,bool top,float curve){
+     float sep=w/count;
+     for(int i=0;i<count;i++){
+@@ -126,7 +157,9 @@
+             shell(v(0,md,2.572),v(w+.015,span,.219),.198,.108,pale,8);
+             shell(v(0,md,2.663),v(w-.16,span-.09,.081),.182,.039,pale.tint(.97));
+             for(int d:{-1,1}){
+-                for(int i=0;i<panes;i++){
++                bool curbDoor=!tram&&!front&&d<0;
++                if(curbDoor)stopDoor(*this,half,y0+.518f);
++                for(int i=curbDoor?1:0;i<panes;i++){
+                     float y=y0+.109+pitch*(i+.5f);
+                     at(trans(v(d*(half-.009),y,2.018))*ry(pi*.5f*d),[&]{
+                         shell(O,v(.867,pitch-.059,.036),.061,.010,seal);
+@@ -144,12 +177,13 @@
+                         block(v(-d*.247,0,.054),v(.229,.018,.017),sill);
+                     });
+                 }
+-                for(int i=0;i<2;i++)block(v(d*(half+.004),md,1.451f-i*.064f),v(.029,span-.27,.026),i?sill:honey,.009);
++                const float trim=curbDoor?.747f:0.f;
++                for(int i=0;i<2;i++)block(v(d*(half+.004),md+trim*.5f,1.451f-i*.064f),v(.029,span-.27-trim,.026),i?sill:honey,.009);
+                 for(float f=.268f;f<span-.14f;f+=.237f)
+-                    if(tram||front||fabsf(y0+f)>.62f)
++                    if((!curbDoor||f>.87f)&&(tram||front||fabsf(y0+f)>.62f))
+                         rod(v(d*half,y0+f,lip+.058),v(d*(half+.013),y0+f,lip+.058),.014,honey,7,-1,true);
+                 if(!front){
+-                    for(int i=0;i<6;i++)block(v(d*(half+.015),y0+.54f,1.12+i*.043f),v(.036,.63,.017),seal,.003);
++                    if(!curbDoor)for(int i=0;i<6;i++)block(v(d*(half+.015),y0+.54f,1.12+i*.043f),v(.036,.63,.017),seal,.003);
+                     if(tram){
+                         for(float h:{lip+.079f,1.235f,1.46f})for(int k:{-1,1})
+                             rod(v(d*half,md+k*.805,h),v(d*(half+.021),md+k*.805,h),.021,honey,8,-1,true);
+@@ -303,6 +337,15 @@
+                 };
+                 for(int i=-3;i<=3;i++)
+                     panel(v(d*(half+.0085f),i*l*.154,1.91),.076f,1.22f,top);
++                if(d<0){
++                    V door=n*(half+.019f)+Y*(-edge+.518f);
++                    panel(door+Z*1.656f,.704f,1.522f,seal);
++                    for(float s:{-1.f,1.f}){
++                        V leaf=door+n*.009f+right*(s*.166f);
++                        panel(leaf+Z*1.651f,.303f,1.456f,pale);
++                        panel(leaf+n*.009f+Z*1.701f,.243f,1.234f,window(0x21434a));
++                    }
++                }
+                 V p=n*(half+.022f)+Z*1.015f;
+                 panel(p,1.14f,.714f,bottle);
+                 route07(*this,p+n*.024f,right*.538f,Z*.538f);

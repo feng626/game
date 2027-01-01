@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091c25">
+<title>风栖学院 · 选择地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23102235' stroke='%23fece80' stroke-width='2'/%3E%3Cpath fill='%23fece80' d='M24 3 28 20 41 24 28 28 24 45 20 28 7 24 20 20Z'/%3E%3C/svg%3E">
+<style>:root{color-scheme:dark;--ink:#081922;--gold:#f3d497;--ivory:#fff5da;--song:"Songti SC","STSong","Noto Serif CJK SC",SimSun,serif;--sans:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--space:clamp(20px,3vw,70px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--ink);color:var(--ivory);font:15px/1.45 var(--sans)}
+button{cursor:pointer;color:inherit;font:inherit;border:0;background:none;padding:0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:2px solid var(--ivory);outline-offset:4px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.symbols{position:absolute;width:0;height:0}
+#lobby,.maps,.map>img,.map:before,.map:after,#flight,iframe,.dust{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+[hidden]{display:none!important}
+header{position:absolute;inset:0 0 auto;height:clamp(94px,15vh,162px);padding:env(safe-area-inset-top) max(var(--space),env(safe-area-inset-right)) 0 max(var(--space),env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;text-shadow:0 2px 12px #001822;pointer-events:none;z-index:3}
+.brand,#guide,h1,.keys,.enter,.en,h2,.controls>div{display:flex;align-items:center;justify-content:center}
+.brand{gap:12px;font:650 20px/1.18 var(--song);letter-spacing:.19em}
+.brand svg{width:56px;height:31px;color:var(--gold)}
+.brand small{display:block;font:normal 10px/1.4 Georgia,serif;letter-spacing:.327em;color:var(--gold);margin-top:4px}
+h1{position:absolute;left:50%;transform:translateX(-50%);font:600 clamp(23px,2.18vw,40px)/1.35 var(--song);letter-spacing:.24em;white-space:nowrap;margin:0;gap:1em}
+i,.en:before,.en:after{display:inline-block;height:1px;background:linear-gradient(90deg,transparent,#f7ddab);position:relative;width:clamp(36px,5.4vw,100px)}
+i:after{content:"";position:absolute;right:0;top:-2.5px;width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+i:last-child,.en:after{transform:rotate(180deg);margin-left:-.24em}
+#guide,#cancel{gap:10px;border:1px solid #f0dcad63;padding:10px 18px;background:#0a202e70;letter-spacing:.11em;font-size:14px;pointer-events:auto;transition:.25s;border-radius:3px}
+#guide svg{width:19px;height:19px;color:var(--gold)}
+#guide:hover,#cancel:hover,#close:hover{color:var(--gold);border-color:var(--gold);background:#0c2b3c}
+.maps{display:flex}
+.map{flex:1;position:relative;overflow:hidden;isolation:isolate;display:flex;justify-content:center;align-items:flex-end}
+.map:focus-visible{outline:none}
+.map>img{object-fit:cover;z-index:-3;transition:transform 1.3s cubic-bezier(.18,.63,.2,.99);pointer-events:none}
+#suzhou>img{object-position:43% 48%}
+#academy>img{object-position:57% 42%;filter:brightness(1.16) saturate(1.12)}
+.map:before,.map:after{content:"";pointer-events:none}
+.map:before{z-index:-2;background:linear-gradient(180deg,#05131ffa 0%,#09192599 12%,#07172400 29%,#04141c00 45%,#03161a3b 56%,#011219cf 78%,#02131df9),linear-gradient(90deg,#000c182e,transparent 36%,transparent 73%,#000c182e)}
+#academy:before{background:linear-gradient(180deg,#05131ffa,#0919258c 12%,transparent 29%,transparent 46%,#01102133 57%,#051224d6 78%,#03111efc),linear-gradient(90deg,#000c1838,transparent 33%,transparent 76%,#000c1833)}
+.map:after{z-index:-1;background:#011322;opacity:0;transition:opacity .52s}
+.caption{position:relative;margin-bottom:max(calc(env(safe-area-inset-bottom) + 54px),10.9vh);text-align:center;display:flex;align-items:center;flex-direction:column;text-shadow:0 2px 16px #071318,0 1px 6px #031124bd}
+.en{font:500 clamp(12px,1vw,17px) Georgia,serif;letter-spacing:.37em;color:var(--gold);gap:1.2em}
+.en:before,.en:after{content:"";width:3em;opacity:.87}
+.en:after{margin-left:-.37em}
+strong{font:650 clamp(46px,min(4.2vw,6.8vh),100px)/1.32 var(--song);letter-spacing:.12em;padding-left:.12em;margin:.15em 0 .13em}
+.route{font-size:clamp(13px,1.03vw,18px);letter-spacing:.1em;color:#fff6dfeb}
+.enter{position:relative;gap:19px;letter-spacing:.16em;height:clamp(45px,6.1vh,60px);padding:0 clamp(22px,2.3vw,44px);margin-top:clamp(22px,3.8vh,49px);border:1px solid #efcf94c4;background:#081d28ab;color:var(--gold);font-size:clamp(15px,1.16vw,20px);transition:background .25s,color .25s,box-shadow .25s;text-shadow:none;border-radius:2px}
+.enter:before{content:"";position:absolute;inset:3px;border:1px solid #efcf9438}
+.enter svg{width:27px;height:19px;transition:transform .35s}
+.map.on .enter,.map:focus-visible .enter{background:linear-gradient(115deg,#ffefc4,#edc17b);color:#1a2428;box-shadow:0 3px 30px #ffb25136}
+.map.on .enter:before,.map:focus-visible .enter:before{border-color:#774f237a}
+.map.on .enter svg{transform:translateX(4px)}
+.map.on img{transform:scale(1.045)}
+.map:focus-visible .enter{outline:2px solid #fcf2d3;outline-offset:5px}
+.maps:has(.on) .map:not(.on):after{opacity:.23}
+.map:active .enter{transform:scale(.97)}
+.divide{position:absolute;pointer-events:none;left:50%;top:13%;bottom:8%;width:0;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 6px #08101978)}
+.divide:before,.divide:after{content:"";display:block;width:1px;background:linear-gradient(transparent,#ffe2a4 68%)}
+.divide:before{flex:.87}.divide:after{flex:1;transform:rotate(180deg)}
+.compass{width:clamp(74px,6.6vw,124px);height:auto;stroke:var(--gold);margin:-6px;overflow:visible}
+.needle{transform-origin:center;transition:transform .8s cubic-bezier(.25,.75,.24,1.24)}
+#lobby:has(#suzhou.on) .needle{transform:rotate(-27deg)}
+#lobby:has(#academy.on) .needle{transform:rotate(27deg)}
+.keys{position:absolute;bottom:max(env(safe-area-inset-bottom),3.2%);width:100%;gap:6px;font-size:12px;letter-spacing:.09em;color:#f2e9d6b8;pointer-events:none}
+kbd{font:500 12px var(--sans);min-width:22px;border:1px solid #fce9c65e;border-radius:4px;text-align:center;padding:2px 6px;color:var(--ivory)}
+.keys kbd:last-of-type,.keys kbd:nth-child(2){margin-right:5px}
+.keys span{height:13px;width:1px;background:#f1d6a74a;margin:0 12px}
+.dust{pointer-events:none}
+.dust b{position:absolute;bottom:-1%;width:2px;height:2px;border-radius:50%;background:#ffe8ac;box-shadow:0 0 6px 1px #ffb544a8;animation:glow 10s linear infinite}
+@keyframes glow{0%,100%{opacity:0}25%,60%{opacity:.78}to{transform:translate(16px,-40vh)}}
+dialog{width:min(90vw,485px);max-height:90dvh;padding:27px 31px 24px;color:var(--ivory);background:linear-gradient(128deg,#193348,#091927);border:1px solid #d8bc85;box-shadow:inset 0 0 0 5px #142e40,inset 0 0 0 6px #d3bb8359,0 12px 45px #020b11a8;border-radius:6px;overscroll-behavior:contain}
+dialog::backdrop{background:#010f1bba;backdrop-filter:blur(7px)}
+#close{position:absolute;right:14px;top:14px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%}
+h2{margin:0 0 22px;font:600 25px var(--song);letter-spacing:.16em;color:var(--gold);gap:10px}
+h2 svg{width:46px;height:25px}
+p{font-size:14px;line-height:1.78;margin:10px 0;color:#e1e9e8}
+p b{color:var(--ivory);margin-right:10px}
+.controls,.touch{padding:19px 0;border-block:1px solid #eddcab40;margin:18px 0}
+.touch{display:none}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.controls>div{font-size:13px;gap:10px;justify-content:start}
+.controls kbd{min-width:56px;padding-block:4px;background:#061725}
+.note{color:#f0d7a9;font-size:13px;margin:0}
+#flight{display:grid;place-items:center;background:radial-gradient(ellipse,#163649,#041320)}
+.status{display:grid;justify-items:center;gap:16px;color:var(--gold);font:19px var(--song);letter-spacing:.16em}
+.status svg{width:72px;height:37px;animation:breathe 1.45s alternate infinite ease-in-out}
+@keyframes breathe{to{opacity:.42;transform:translateY(-6px)}}
+#cancel{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);z-index:1}
+iframe{border:none;background:transparent}
+#flight.loaded :is(#cancel,.status){display:none}
+#flight:not(.loaded) iframe{opacity:0;pointer-events:none}
+@media(pointer:coarse){.keys,.controls{display:none}.touch{display:block}.caption{margin-bottom:max(calc(32px + env(safe-area-inset-bottom)),7.7vh)}}
+@media(max-height:710px) and (min-aspect-ratio:1/1){
+  header{height:16vh}.caption{margin-bottom:8.3vh}.keys{display:none}
+  .en{font-size:11px}strong{font-size:clamp(31px,6.8vh,45px);margin:.07em 0}.route{font-size:12px}
+  .enter{height:40px;margin-top:2.9vh;font-size:14px}.compass{width:65px}
+}
+@media(max-width:850px){
+  .brand{font-size:16px;gap:7px}.brand svg{width:40px}.brand small{font-size:8px}
+  #guide{font-size:13px;padding:8px 11px;gap:7px}h1{font-size:22px;gap:16px}
+  .route{letter-spacing:0;font-size:12px}
+}
+@media(max-aspect-ratio:1/1){
+  .maps{flex-direction:column}
+  .map{justify-content:flex-start;align-items:flex-end}
+  header{height:calc(clamp(63px,9vh,95px) + env(safe-area-inset-top));padding-inline:5%}
+  .map .caption{margin:0 0 max(4.5vh,19px) 6.4%;align-items:flex-start;position:static}
+  #academy .caption{margin-bottom:max(calc(19px + env(safe-area-inset-bottom)),5.2vh)}
+  .enter{position:absolute;right:6%;bottom:max(4.5vh,19px);height:41px;padding:0 16px;gap:10px;letter-spacing:.08em;font-size:14px}
+  #academy .enter{bottom:max(calc(19px + env(safe-area-inset-bottom)),5.2vh)}
+  .enter svg{width:22px}.keys,.route{display:none}
+  strong{font-size:clamp(29px,8.5vw,52px);padding-left:0;margin:.13em 0 0;line-height:1.2}
+  .en{font-size:11px;gap:.85em;letter-spacing:.27em}.en:before{display:none}
+  .divide{width:100%;height:0;left:0;top:50%;bottom:auto;flex-direction:row}
+  .divide:before,.divide:after{flex:1;height:1px;background:linear-gradient(90deg,#f7d19659,#f4d396)}
+  .compass{width:clamp(58px,14vw,78px)}
+  #suzhou>img{object-position:47% 55%}#academy>img{object-position:55% 40%}
+  .map:before{background:linear-gradient(#041420ef 0%,#02162838 22%,transparent 47%,#02141c7d 71%,#01121dfa)}
+  #academy:before{background:linear-gradient(#03142977,transparent 20%,transparent 47%,#04152d80 71%,#011125fd)}
+}
+@media(max-width:620px){
+  .brand div,#guide span{display:none}.brand svg{width:42px}
+  #guide{border-radius:50%;width:39px;height:39px;padding:0}i{width:31px}
+  dialog{padding:24px 22px}.controls>div{gap:6px;font-size:12px}.controls kbd{min-width:46px}
+}
+@media(max-height:494px) and (min-aspect-ratio:1/1){
+  header{height:18vh}.brand div,#guide span,.route,.en{display:none}#guide{padding:8px;border-radius:50%}
+  .caption{margin-bottom:4.6vh}.enter{margin-top:2vh;font-size:13px;height:36px;padding-inline:17px}
+  .compass{width:55px}h1{font-size:19px}strong{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.dust{display:none}.map.on img{transform:none}}
+</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="star" viewBox="0 0 32 32"><path d="M16 0l2.9 12.7L28 16l-9.1 3.3L16 32l-2.9-12.7L4 16l9.1-3.3Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="arrow" viewBox="0 0 32 20"><path d="M2 10h27m-8-7 8 7-8 7"/><path d="m1 7 4 3-4 3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 1 5-2 10-1V4q-5-1-10 2v14M5 9l4 1m-4 2 4 1m6-3 4-1m-4 4 4-1"/></symbol>
+  <symbol id="wing" viewBox="0 0 90 42"><path fill="currentColor" stroke="none" d="M45 0 49 15 61 21 49 25 45 42 41 25 29 21 41 15Z M0 7 37 15 31 18 10 15Z M12 19 27 21 37 27 20 25Z M25 29 38 30 40 36Z M90 7 53 15 59 18 80 15Z M78 19 63 21 53 27 70 25Z M65 29 52 30 50 36Z"/></symbol>
+</defs></svg>
+<main id="lobby">
+  <header>
+    <div class="brand"><svg aria-hidden="true"><use href="#wing"/></svg><div>风栖学院<small>WINDMERE</small></div></div>
+    <h1><i></i>选择地图<i></i></h1>
+    <button id="guide" aria-haspopup="dialog" aria-label="飞行指南"><svg aria-hidden="true"><use href="#book"/></svg><span>飞行指南</span></button>
+  </header>
+  <section class="maps" aria-label="选择飞行地图">
+    <button class="map" id="suzhou" aria-label="进入苏州水巷">
+      <img src="outputs/双地图/art/suzhou.webp" alt="" draggable="false" fetchpriority="high">
+      <span class="caption">
+        <span class="en">SUZHOU</span>
+        <strong>苏州水巷</strong>
+        <span class="route">水巷石桥　·　月洞荷池　·　沿河灯市</span>
+        <span class="enter">进入水巷<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      </span>
+    </button>
+    <button class="map" id="academy" aria-label="进入魔法学院">
+      <img src="outputs/双地图/art/academy.webp" alt="" draggable="false" fetchpriority="high">
+      <span class="caption">
+        <span class="en">WINDMERE</span>
+        <strong>魔法学院</strong>
+        <span class="route">星辉礼堂　·　彩旗球场　·　晨光长桥</span>
+        <span class="enter">进入学院<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      </span>
+    </button>
+  </section>
+  <div class="divide" aria-hidden="true">
+    <svg class="compass" viewBox="-60 -60 120 120">
+      <circle r="42" fill="#081c28" stroke-width="1.2"/><circle r="38" stroke-width=".7"/>
+      <circle class="ticks" r="33" stroke-dasharray="1.1 3.22" stroke-width="4"/>
+      <circle r="27" stroke-opacity=".48" stroke-width=".6"/>
+      <path fill="#d2a968" d="M-22-22 0-7 22-22 7 0 22 22 0 7-22 22-7 0Z" stroke="none"/>
+      <g class="needle" stroke-width=".7">
+        <path fill="#fce6a6" d="M0-54 7-7 51 0 7 7 0 54-7 7-51 0-7-7Z"/>
+        <path fill="#826236" d="M0-54 7-7 0 0 51 0 7 7 0 0 0 54-7 7 0 0-51 0-7-7 0 0Z"/>
+        <circle r="5" fill="#0c2832"/><circle r="2" fill="#ffefca"/>
+      </g>
+    </svg>
+  </div>
+  <div class="keys"><kbd>←</kbd><kbd>→</kbd>选择地图<span></span><kbd>Enter</kbd>进入</div>
+  <div class="dust" aria-hidden="true"></div>
+</main>
+<dialog id="help" aria-labelledby="guide-title">
+  <button id="close" aria-label="关闭指南" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <h2 id="guide-title"><svg><use href="#wing"/></svg>飞行指南</h2>
+  <p><b>苏州水巷</b>选择「沿河巡游」自动飞行，或在飞行菜单里直接前往四处景点。</p>
+  <p><b>魔法学院</b>自由探索湖谷、观看环湖演示，或挑战穿过 12 道星环的计时试炼。</p>
+  <div class="controls">
+    <div><kbd>W / S</kbd>加速 / 减速</div><div><kbd>A / D</kbd>左右转向</div>
+    <div><kbd>↑ / ↓</kbd>爬升 / 下降</div><div><kbd>Shift</kbd>冲刺</div>
+    <div><kbd>C</kbd>切换视角</div><div><kbd>R</kbd>回到起点</div>
+    <div><kbd>M</kbd>开关声音</div><div><kbd>P</kbd>暂停 / 继续</div>
+  </div>
+  <p class="touch">在画面上滑动转向和升降，按住屏幕下方的按钮控制速度。</p>
+  <p class="note">打开飞行菜单或暂停，点「切换地图」即可结束本次飞行，返回选图页。</p>
+</dialog>
+<div id="flight" hidden>
+  <div class="status" role="status"><svg><use href="#wing"/></svg><span id="message"></span></div>
+  <button id="cancel">返回选图</button>
+</div>
+<script>const $=id=>document.getElementById(id)
+const maps=Array.from(document.querySelectorAll('.map'))
+const lobby=$('lobby'),flight=$('flight'),help=$('help')
+const siteTitle=document.title
+const local=location.protocol==='file:'
+let active=null,frame=null,watch=null
+function highlight(button){
+  for(const map of maps)map.classList.toggle('on',map===button)
+}
+function ready(){
+  clearTimeout(watch)
+  flight.classList.add('loaded')
+  frame?.focus()
+}
+function release(){
+  clearTimeout(watch)
+  frame?.remove()
+  frame=null
+  flight.classList.remove('loaded')
+}
+function select(){
+  if(!active)return
+  if(history.state?.fromLobby) history.back()
+  else{
+    history.replaceState(null,'',location.href.split('#')[0])
+    render()
+  }
+}
+function render(){
+  const map=maps.find(button=>'#'+button.id===location.hash)
+  if(map===active)return
+  const last=active
+  release()
+  active=map
+  if(!map){
+    document.title=siteTitle
+    flight.hidden=true
+    lobby.hidden=false
+    if(last){last.focus({preventScroll:true});highlight(last)}
+    return
+  }
+  help.close()
+  const title=map.querySelector('strong').textContent
+  document.title=title+' · 风栖学院'
+  lobby.hidden=true
+  flight.hidden=false
+  $('message').textContent='正在载入'+title
+  frame=document.createElement('iframe')
+  frame.title=title
+  frame.name='windmere-map'
+  frame.allow='fullscreen; gamepad'
+  frame.allowFullscreen=true
+  frame.src='./outputs/双地图/'+map.id+(local?'.html':'')
+  watch=setTimeout(()=>{
+    $('message').textContent='场景载入较慢，请稍候或返回重试'
+  },22000)
+  flight.append(frame)
+  frame.focus()
+}
+window.addEventListener('message',event=>{
+  if(!frame||event.source!==frame.contentWindow||(!local&&event.origin!==location.origin))return
+  if(event.data==='flight:ready')ready()
+  if(event.data==='flight:exit')select()
+  if(event.data==='flight:error'){
+    release()
+    $('message').textContent='载入失败，请启用 WebGL 2 和硬件加速后重试'
+  }
+})
+for(const button of maps){
+  button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')highlight(button)})
+  button.addEventListener('pointerleave',()=>highlight(null))
+  button.addEventListener('focus',()=>highlight(button))
+  button.addEventListener('blur',()=>highlight(null))
+  button.onclick=()=>{
+    if(active)return
+    history.pushState({fromLobby:true},'','#'+button.id)
+    render()
+  }
+}
+$('guide').onclick=()=>help.showModal()
+$('close').onclick=()=>help.close()
+help.addEventListener('click',e=>{
+  const r=help.getBoundingClientRect()
+  if(e.target===help&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))help.close()
+})
+$('cancel').onclick=select
+window.addEventListener('keydown',e=>{
+  if(help.open||e.altKey||e.ctrlKey||e.metaKey)return
+  if(active){
+    if(e.key==='Escape'&&!flight.classList.contains('loaded'))select()
+    return
+  }
+  const key=e.key
+  if(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(key)){
+    e.preventDefault()
+    const target=maps[Number(key==='ArrowRight'||key==='ArrowDown')]
+    target.focus();highlight(target)
+  }else if(key==='Enter'&&document.activeElement===document.body){
+    e.preventDefault();maps[0].focus()
+  }else if(key==='?'){help.showModal()}
+})
+const dust=document.querySelector('.dust')
+for(let i=0;i<41;i++){
+  const b=document.createElement('b')
+  b.style.left=(Math.random()*100)+'%'
+  b.style.animationDelay=(-Math.random()*13)+'s'
+  b.style.animationDuration=(8+Math.random()*6)+'s'
+  dust.append(b)
+}
+window.addEventListener('popstate',render)
+window.addEventListener('hashchange',render)
+render()
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+BiteDebris
+B fixture ground=0.04250 upper=0.16154 tipError=0.0000000 no duplicate, no score, no RNG
+B / debris checks complete
+ClockRead-169-normal
+dial samples=23 centres=23 rims=23 lips=23 minMargin=0.01521@288
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.21566@94 rigL=0.12735@95 deg=4.27863@98 pitchD=1.61381@340 frontL=0.12735@95 Fdeg=114.94273@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00000@-1 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-169-normal
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.104072@1074 relL=0.103588@1074 deg=2.255403@931 fovDeg=1.027184@1123 contract=0.008297@937 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.03417 meshHit=2/36 firstHit=932 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=1/18 open=1/9 close=0/6 rest=1/21 Jup=1/18 longest=1@932..932 coreEdge=0.2745@932 lipOut=0 turnSamples=0 chestAtMaxContractM=0.23345
+SodaEdges-bus-169-normal
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=442/442 cap=329/329 rigL=0.51122@3071 pull=0.14129@1459 angleD=7.16193@1464 fovD=2.41209@1708 FD=173.83891@3231 yawResidual=0.00000@-1 swapL=0.03360@2543 hitL=0.03978@2251 coverage=complete
+SodaEdges-mouse-169-normal
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=847/847 cap=712/712 rigL=0.35612@1526 pull=0.12339@1526 angleD=4.25456@4075 fovD=2.33638@3408 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03484@1938 hitL=0.02585@2775 coverage=complete
+FallRead-loft-169-normal
+FallRead loft aspect=1.77778 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.06914@1519 deg=1.11109@1519 pull=0.00000@-1 downL=0.06914@1519 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=51/56 centre(raw/review/near)=12/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=13/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-169-normal
+FallRead rubble aspect=1.77778 calm=0
+fall n=4970 sampledGeometry=4936 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=36626 air=0 rigL=0.55662@6715 deg=0.87797@9757 pull=0.17400@7620 downL=0.00000@-1 dragL=0.00000@-1 core=4970/4970 lip=4970/4970 tvTop=0/0 toy=0/0 centre(raw/review/near)=150/150/0 run=125 first=4311 mesh=2193 jaw(raw/review/near)=1237/1237/0 run=208 first=4284 mesh=2203 upper(raw/review/near)=95/95/0 run=61 first=4313 mesh=2193
+FallRead-drag-169-normal
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.6310,-3.7598,2.2775 arm=1.0000 rel=0.07439 deg=1.00231 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.07439@1494 deg=1.27442@1509 pull=0.00000@-1 downL=0.07439@1494 dragL=0.07439@1494 core=222/222 lip=222/222 tvTop=159/159 toy=51/56 centre(raw/review/near)=20/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-169-normal
+FallRead project aspect=1.77778 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05395@1346 deg=0.99721@1346 pull=0.00000@-1 downL=0.03133@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=56/56 centre(raw/review/near)=27/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=14/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+ClockRead-169-calm
+dial samples=19 centres=19 rims=19 lips=19 minMargin=0.02583@184
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.11323@97 rigL=0.07750@98 deg=2.09718@101 pitchD=0.91974@343 frontL=0.07750@98 Fdeg=122.14391@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00698@385 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-169-calm
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.040467@1268 relL=0.030193@1187 deg=0.202125@1209 fovDeg=0.022488@1234 contract=0.000000@-1 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.05527 meshHit=8/36 firstHit=1020 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=0/18 open=1/9 close=2/6 rest=5/21 Jup=0/18 longest=5@1056..1072 coreEdge=0.2921@1012 lipOut=0 turnSamples=0 chestAtMaxContractM=-1.00000
+SodaEdges-bus-169-calm
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=426/426 cap=317/317 rigL=0.28752@1478 pull=0.09545@1478 angleD=4.95177@1498 fovD=1.38033@1481 FD=173.82809@3231 yawResidual=0.00000@-1 swapL=0.03275@2543 hitL=0.03805@2242 coverage=complete
+SodaEdges-mouse-169-calm
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=822/822 cap=700/700 rigL=0.24867@1554 pull=0.08004@1554 angleD=3.14660@1587 fovD=0.81452@1557 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03700@1938 hitL=0.02549@2775 coverage=complete
+FallRead-loft-169-calm
+FallRead loft aspect=1.77778 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05007@1597 deg=0.84407@1597 pull=0.00000@-1 downL=0.03133@1505 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=27/56 centre(raw/review/near)=27/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=14/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-169-calm
+FallRead rubble aspect=1.77778 calm=1
+fall n=5111 sampledGeometry=5077 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=39462 air=0 rigL=0.55246@6715 deg=0.82305@7448 pull=0.15302@4262 downL=0.00000@-1 dragL=0.00000@-1 core=5111/5111 lip=5111/5111 tvTop=0/0 toy=0/0 centre(raw/review/near)=671/671/0 run=236 first=4311 mesh=2193 jaw(raw/review/near)=1651/1651/0 run=500 first=2696 mesh=951 upper(raw/review/near)=66/66/0 run=29 first=4313 mesh=2193
+FallRead-drag-169-calm
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.6310,-3.7598,2.0162 arm=1.0000 rel=0.03128 deg=0.46159 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05009@1597 deg=0.84407@1597 pull=0.00000@-1 downL=0.03131@1505 dragL=0.03128@1494 core=222/222 lip=222/222 tvTop=159/159 toy=27/56 centre(raw/review/near)=27/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-169-calm
+FallRead project aspect=1.77778 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05007@1346 deg=0.84407@1346 pull=0.00000@-1 downL=0.03133@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=27/56 centre(raw/review/near)=27/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=14/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+ClockRead-1610-normal
+dial samples=23 centres=23 rims=23 lips=23 minMargin=0.04944@272
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.22971@94 rigL=0.13608@95 deg=4.27824@98 pitchD=1.60721@340 frontL=0.13608@95 Fdeg=115.71145@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00000@-1 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-1610-normal
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.106211@931 relL=0.109041@931 deg=2.254979@931 fovDeg=1.027184@1123 contract=0.012236@938 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.03525 meshHit=2/36 firstHit=932 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=1/18 open=1/9 close=0/6 rest=1/21 Jup=1/18 longest=1@932..932 coreEdge=0.2539@932 lipOut=0 turnSamples=0 chestAtMaxContractM=0.23947
+SodaEdges-bus-1610-normal
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=442/442 cap=329/329 rigL=0.59413@3071 pull=0.18090@1458 angleD=7.86743@1390 fovD=2.39660@1708 FD=173.83891@3231 yawResidual=0.00000@-1 swapL=0.03569@2543 hitL=0.04222@2251 coverage=complete
+SodaEdges-mouse-1610-normal
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=847/847 cap=712/712 rigL=0.43759@1526 pull=0.14408@1526 angleD=4.28724@4074 fovD=2.33638@3408 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03442@1938 hitL=0.02748@2775 coverage=complete
+FallRead-loft-1610-normal
+FallRead loft aspect=1.60000 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.07155@1519 deg=1.09710@1519 pull=0.00000@-1 downL=0.07155@1519 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=53/56 centre(raw/review/near)=15/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-1610-normal
+FallRead rubble aspect=1.60000 calm=0
+fall n=4970 sampledGeometry=4936 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=36626 air=0 rigL=0.58370@6715 deg=0.87729@9757 pull=0.17400@7617 downL=0.00000@-1 dragL=0.00000@-1 core=4970/4970 lip=4970/4970 tvTop=0/0 toy=0/0 centre(raw/review/near)=150/150/0 run=124 first=4311 mesh=2193 jaw(raw/review/near)=1247/1247/0 run=181 first=4284 mesh=2203 upper(raw/review/near)=95/95/0 run=61 first=4313 mesh=2193
+FallRead-drag-1610-normal
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.6677,-3.8423,2.3153 arm=1.0000 rel=0.07481 deg=0.95624 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.07481@1494 deg=1.17109@1510 pull=0.00000@-1 downL=0.07481@1494 dragL=0.07481@1494 core=222/222 lip=222/222 tvTop=159/159 toy=53/56 centre(raw/review/near)=22/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-1610-normal
+FallRead project aspect=1.60000 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05715@1346 deg=0.99777@1346 pull=0.00000@-1 downL=0.03498@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=56/56 centre(raw/review/near)=30/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+ClockRead-1610-calm
+dial samples=19 centres=19 rims=19 lips=19 minMargin=0.05935@184
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.12063@97 rigL=0.08271@98 deg=2.09718@101 pitchD=0.91444@343 frontL=0.08271@98 Fdeg=122.47442@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00000@-1 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-1610-calm
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.040818@1268 relL=0.031859@1187 deg=0.203787@1209 fovDeg=0.022488@1234 contract=0.000000@-1 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.05944 meshHit=8/36 firstHit=1020 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=0/18 open=1/9 close=2/6 rest=5/21 Jup=0/18 longest=5@1056..1072 coreEdge=0.2729@1012 lipOut=0 turnSamples=0 chestAtMaxContractM=-1.00000
+SodaEdges-bus-1610-calm
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=426/426 cap=317/317 rigL=0.34337@1477 pull=0.10754@1477 angleD=6.01684@1403 fovD=1.40955@1481 FD=173.82811@3231 yawResidual=0.00000@-1 swapL=0.03484@2543 hitL=0.04048@2241 coverage=complete
+SodaEdges-mouse-1610-calm
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=822/822 cap=700/700 rigL=0.30393@1553 pull=0.09213@1553 angleD=3.14660@1587 fovD=0.89938@1557 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03661@1938 hitL=0.02713@2775 coverage=complete
+FallRead-loft-1610-calm
+FallRead loft aspect=1.60000 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05328@1597 deg=0.84472@1597 pull=0.00000@-1 downL=0.03498@1505 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=29/56 centre(raw/review/near)=30/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=16/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-1610-calm
+FallRead rubble aspect=1.60000 calm=1
+fall n=5111 sampledGeometry=5077 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=39462 air=0 rigL=0.57959@6715 deg=0.82341@7448 pull=0.15851@4262 downL=0.00000@-1 dragL=0.00000@-1 core=5111/5111 lip=5111/5111 tvTop=0/0 toy=0/0 centre(raw/review/near)=669/669/0 run=235 first=4311 mesh=2193 jaw(raw/review/near)=1660/1660/0 run=499 first=2696 mesh=951 upper(raw/review/near)=64/64/0 run=29 first=4313 mesh=2193
+FallRead-drag-1610-calm
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.6677,-3.8423,2.0530 arm=1.0000 rel=0.03397 deg=0.47000 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05330@1597 deg=0.84472@1597 pull=0.00000@-1 downL=0.03495@1505 dragL=0.03397@1494 core=222/222 lip=222/222 tvTop=159/159 toy=29/56 centre(raw/review/near)=31/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-1610-calm
+FallRead project aspect=1.60000 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05328@1346 deg=0.84472@1346 pull=0.00000@-1 downL=0.03498@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=29/56 centre(raw/review/near)=30/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+ClockRead-43-normal
+dial samples=23 centres=23 rims=23 lips=23 minMargin=0.09451@248
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.25080@94 rigL=0.14920@95 deg=4.27763@98 pitchD=1.57314@340 frontL=0.14920@95 Fdeg=116.72023@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00000@-1 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-43-normal
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.115569@931 relL=0.118867@931 deg=2.254433@931 fovDeg=1.027184@1123 contract=0.016935@939 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.03817 meshHit=2/36 firstHit=932 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=1/18 open=1/9 close=0/6 rest=1/21 Jup=1/18 longest=1@932..932 coreEdge=0.2116@932 lipOut=0 turnSamples=0 chestAtMaxContractM=0.27293
+SodaEdges-bus-43-normal
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=442/442 cap=329/329 rigL=0.71871@3071 pull=0.18200@1458 angleD=9.90622@1390 fovD=2.61397@1459 FD=173.83890@3231 yawResidual=0.00000@-1 swapL=0.03859@2543 hitL=0.04587@2251 coverage=complete
+SodaEdges-mouse-43-normal
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=847/847 cap=712/712 rigL=0.51806@4071 pull=0.13215@1526 angleD=4.40957@4074 fovD=2.33638@3408 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03414@1938 hitL=0.02990@2775 coverage=complete
+FallRead-loft-43-normal
+FallRead loft aspect=1.33333 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.07517@1519 deg=1.07759@1519 pull=0.00000@-1 downL=0.07517@1519 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=56/56 centre(raw/review/near)=16/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=15/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-43-normal
+FallRead rubble aspect=1.33333 calm=0
+fall n=4970 sampledGeometry=4936 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=36626 air=0 rigL=0.62449@6715 deg=0.87728@9757 pull=0.17400@7613 downL=0.00000@-1 dragL=0.00000@-1 core=4970/4970 lip=4970/4970 tvTop=0/0 toy=0/0 centre(raw/review/near)=149/149/0 run=123 first=4311 mesh=2193 jaw(raw/review/near)=1251/1251/0 run=181 first=4284 mesh=2203 upper(raw/review/near)=96/96/0 run=61 first=4313 mesh=2193
+FallRead-drag-43-normal
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.7229,-3.9660,2.3720 arm=1.0000 rel=0.07548 deg=0.89457 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.07548@1494 deg=1.13777@1513 pull=0.00000@-1 downL=0.07548@1494 dragL=0.07548@1494 core=222/222 lip=222/222 tvTop=159/159 toy=56/56 centre(raw/review/near)=24/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=16/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-43-normal
+FallRead project aspect=1.33333 calm=0
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.06195@1346 deg=0.99830@1346 pull=0.00000@-1 downL=0.04045@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=56/56 centre(raw/review/near)=32/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=16/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+ClockRead-43-calm
+dial samples=19 centres=19 rims=19 lips=19 minMargin=0.10300@184
+CHECK dial samples=490 changes=0 water=0 edge=0 airIn=0 airOut=0 carried=0 full=0 over=0 deckBox=0 lipOut=0 aimed=45/45 relL=0.13173@97 rigL=0.09053@98 deg=2.09718@101 pitchD=0.91063@343 frontL=0.09053@98 Fdeg=122.90413@456 swapL=0.00000@-1 waterL=0.00000@-1 edgeL=0.00000@-1 dockXY=0.00000@-1 farM=0.00000@0 ceilingM=0.00000@-1
+CutRead-43-calm
+stats sill n=467 bad=0 off=0 wall=0 eyeL=0.041354@1268 relL=0.034411@1187 deg=0.205869@1209 fovDeg=0.022488@1234 contract=0.000000@-1 Fdeg=0.000000@-1 cutIn=143/143 gapX=0.06797 meshHit=8/36 firstHit=1020 panRev=0/0 revRatio=0.000000@-1
+split sill firstCut=0/18 open=1/9 close=2/6 rest=5/21 Jup=0/18 longest=5@1056..1072 coreEdge=0.2335@1012 lipOut=0 turnSamples=0 chestAtMaxContractM=-1.00000
+SodaEdges-bus-43-calm
+anchor @3276 stage=16 lane=8 xy=3.6668,0.8983 L=0.6080 body=1
+soda n=2226 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=127 turn=108 after=250 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=2226/2226 lip=2226/2226 marble=426/426 cap=317/317 rigL=0.34737@3074 pull=0.09907@1393 angleD=7.23603@1403 fovD=1.48415@1544 FD=173.82809@3231 yawResidual=0.00000@-1 swapL=0.03772@2543 hitL=0.04414@2235 coverage=complete
+SodaEdges-mouse-43-calm
+anchor @4276 stage=16 lane=8 xy=3.6793,0.8886 L=0.5270 body=0
+soda n=3428 side=+3/-2 diag=+2/-2 street=+1/-0 pin=3 hit=3 swaps=3 portrait=198 turn=108 after=252 bad=0 solid=0@-1 ray=0@-1 near=0 ballClose=0 capClose=0 sideTail(frames/near/ray)=15/0/0@-1 streetTail(frames/near/ray)=16/0/0@-1 core=3428/3428 lip=3428/3428 marble=822/822 cap=700/700 rigL=0.35958@1552 pull=0.10035@1552 angleD=3.14660@1587 fovD=1.03324@1555 FD=171.45403@4231 yawResidual=0.00000@-1 swapL=0.03630@1938 hitL=0.02954@2775 coverage=complete
+FallRead-loft-43-calm
+FallRead loft aspect=1.33333 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05808@1597 deg=0.84532@1597 pull=0.00000@-1 downL=0.04045@1505 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=32/56 centre(raw/review/near)=34/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=16/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-rubble-43-calm
+FallRead rubble aspect=1.33333 calm=1
+fall n=5111 sampledGeometry=5077 bad=0 boardMax=0 rubbleMax=18 chipsMax=91 carved=39462 air=0 rigL=0.62046@6715 deg=0.82371@7448 pull=0.16560@4262 downL=0.00000@-1 dragL=0.00000@-1 core=5111/5111 lip=5111/5111 tvTop=0/0 toy=0/0 centre(raw/review/near)=667/667/0 run=234 first=4311 mesh=2193 jaw(raw/review/near)=1674/1674/0 run=498 first=2696 mesh=951 upper(raw/review/near)=64/64/0 run=29 first=4313 mesh=2193
+FallRead-drag-43-calm
+fall @1494 t=12.4582 z=1.1686 age=0.1833 air=1 n=44 hand=2.4917 drag=1 eye=-0.7229,-3.9660,2.1083 arm=1.0000 rel=0.03803 deg=0.48117 core=1 raw=010 review=010
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05811@1597 deg=0.84531@1597 pull=0.00000@-1 downL=0.04042@1505 dragL=0.03803@1494 core=222/222 lip=222/222 tvTop=159/159 toy=32/56 centre(raw/review/near)=35/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=18/9/0 run=9 first=1490 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+FallRead-project-43-calm
+FallRead project aspect=1.33333 calm=1
+fall n=222 sampledGeometry=222 bad=0 boardMax=44 rubbleMax=0 chipsMax=0 carved=0 air=56 rigL=0.05808@1346 deg=0.84532@1346 pull=0.00000@-1 downL=0.04045@1254 dragL=0.00000@-1 core=222/222 lip=222/222 tvTop=159/159 toy=33/56 centre(raw/review/near)=31/0/0 run=0 first=-1 mesh=-1 jaw(raw/review/near)=16/9/0 run=9 first=1239 mesh=2589 upper(raw/review/near)=0/0/0 run=0 first=-1 mesh=-1
+CameraEdges-169-
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.214796@5374 relL=0.214796@5374 deg=5.254187@5363 fovDeg=0.874229@5039 contract=0.037063@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+CameraEdges-169-calm
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.164207@5027 relL=0.163982@5027 deg=3.715082@5027 fovDeg=0.545197@5039 contract=0.037063@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+CameraEdges-1610-
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.228462@5374 relL=0.228462@5374 deg=5.287260@5358 fovDeg=0.906929@5039 contract=0.038370@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+CameraEdges-1610-calm
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.174702@5027 relL=0.174477@5027 deg=3.715082@5027 fovDeg=0.565662@5039 contract=0.038370@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+CameraEdges-43-
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.248805@5374 relL=0.248805@5374 deg=5.439285@5361 fovDeg=0.947823@5039 contract=0.040061@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+CameraEdges-43-calm
+stats grove n=585 bad=0 off=0 wall=0 eyeL=0.190445@5027 relL=0.190432@5039 deg=3.715082@5027 fovDeg=0.591270@5039 contract=0.040061@5040 Fdeg=0.000000@-1 cutIn=0/0 gapX=-1.00000 meshHit=0/0 firstHit=-1 panRev=0/0 revRatio=0.000000@-1
+end grove pos=-27.7407,12.9476 L=1.7462 leg=-1 sill=0 airborne=0 behindCloth=0 nearTree=585
+HarborEdges-169-
+CHECK route samples=14847 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=235 over=0 deckBox=0 lipOut=0 aimed=1291/1309 relL=0.46737@20419 rigL=0.46737@20419 deg=4.62082@19898 pitchD=3.78407@20419 frontL=0.11395@19888 Fdeg=0.00000@-1 swapL=0.07024@16158 waterL=0.00189@10344 edgeL=0.00000@17021 dockXY=0.03752@20419 farM=8.15735@24012 ceilingM=7.81000@11892
+end time=203.581 chapter=18 form=驮城云鲸 length=148.000 pos=-245.02,1124.57 status=0
+HarborEdges-169-calm
+CHECK route samples=14720 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=234 over=0 deckBox=0 lipOut=0 aimed=1284/1302 relL=0.29450@20444 rigL=0.29450@20444 deg=2.51089@20444 pitchD=2.51089@20444 frontL=0.06984@19941 Fdeg=0.00000@-1 swapL=0.03769@16237 waterL=0.00060@10476 edgeL=0.00000@17099 dockXY=0.02631@20444 farM=8.28845@24026 ceilingM=7.81000@12044
+end time=203.697 chapter=18 form=驮城云鲸 length=148.000 pos=-241.79,1124.67 status=0
+HarborEdges-1610-
+CHECK route samples=14847 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=235 over=0 deckBox=0 lipOut=0 aimed=1292/1309 relL=0.47634@20419 rigL=0.47634@20419 deg=4.62082@19898 pitchD=3.82313@20419 frontL=0.12104@19888 Fdeg=0.00000@-1 swapL=0.07123@16158 waterL=0.00217@10344 edgeL=0.00000@17021 dockXY=0.03912@20419 farM=8.15735@24012 ceilingM=7.81000@11786
+end time=203.581 chapter=18 form=驮城云鲸 length=148.000 pos=-245.02,1124.57 status=0
+HarborEdges-1610-calm
+CHECK route samples=14720 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=234 over=0 deckBox=2 lipOut=0 aimed=1285/1302 relL=0.30008@20444 rigL=0.30008@20444 deg=2.52130@20444 pitchD=2.52130@20444 frontL=0.07415@19941 Fdeg=0.00000@-1 swapL=0.03819@16237 waterL=0.00062@10476 edgeL=0.00000@17099 dockXY=0.02717@20444 farM=8.28845@24026 ceilingM=7.81000@12044
+end time=203.697 chapter=18 form=驮城云鲸 length=148.000 pos=-241.79,1124.67 status=0
+HarborEdges-43-
+CHECK route samples=14847 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=235 over=0 deckBox=1 lipOut=0 aimed=1292/1309 relL=0.49031@20419 rigL=0.49031@20419 deg=4.62082@19898 pitchD=3.87027@20419 frontL=0.13167@19888 Fdeg=0.00000@-1 swapL=0.07276@16158 waterL=0.00257@10344 edgeL=0.00000@17021 dockXY=0.04269@20419 farM=8.15735@24012 ceilingM=7.81000@11786
+end time=203.581 chapter=18 form=驮城云鲸 length=148.000 pos=-245.02,1124.57 status=0
+HarborEdges-43-calm
+CHECK route samples=14720 changes=16 water=1 edge=1 airIn=0 airOut=0 carried=0 full=234 over=0 deckBox=1 lipOut=0 aimed=1282/1302 relL=0.30879@20444 rigL=0.30879@20444 deg=2.53379@20444 pitchD=2.53379@20444 frontL=0.08062@19941 Fdeg=0.00000@-1 swapL=0.03897@16237 waterL=0.00064@10476 edgeL=0.00000@17099 dockXY=0.02929@20444 farM=8.28845@24026 ceilingM=7.81000@11938
+end time=203.697 chapter=18 form=驮城云鲸 length=148.000 pos=-241.79,1124.67 status=0

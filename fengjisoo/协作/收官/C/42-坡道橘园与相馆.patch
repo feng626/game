@@ -1,0 +1,137 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -605,15 +605,15 @@
+     }
+     return near;
+ }
+-// Let a grazing post squeeze the view before it actually hits the arm.
++// Let a grazing edge squeeze the view before it actually hits the arm.
+ // The three box axes and three cross axes give the slab expansion (metres)
+ // just sufficient to touch this finite segment. Sample the entry just inside
+ // that boundary, including on parallel pans. Never relax the solid hit.
+-static float stoolBrush(V a,V d,V lo,V hi,float band){
++static float brushBox(V a,V d,V lo,V hi,float band,float solid=-1.f){
+     V gap=simd_max(lo-simd_max(a,a+d),simd_min(a,a+d)-hi);
+     float edge=std::max({gap.x,gap.y,gap.z});
+-    if(edge>=band)return 1.f;
+-    float solid=hitBox(a,d,lo,hi);
++    if(edge>=band)return solid<0.f?1.f:solid;
++    if(solid<0.f)solid=hitBox(a,d,lo,hi);
+     V start=simd_max(lo-a,a-hi);
+     band=std::min(band,.54f*std::max({start.x,start.y,start.z}));
+     if(band<=.001f||edge>=band)return solid;
+@@ -921,10 +921,15 @@
+     // The car hides the middle of its own lane on a descent. Ease onto
+     // a slightly higher shoulder in the open street, then return behind
+     // the car at the curb or before the crates. No target or steering input.
+-    float shoulder=0.f;
++    float shoulder=0.f,slide=0.f;
+     if(streetTime>=0&&!afterBarrier()&&p.y>1.65f&&p.y<13.f){
+         float road=smooth(1.65f,4.65f,p.y)*(1.f-smooth(10.f,13.f,p.y));
+-        float lane=1.f-smooth(.21f,1.12f,fabsf(p.x));
++        // A smoothstep's maximum slope is 1.5 / width. Even with a
++        // long arm this lateral term alone cannot reverse a strafe.
++        constexpr float stretch=1.8f;
++        slide=std::min(size*.66f*zoom,(sidewalk-.21f)/stretch);
++        float fade=std::max(.91f,slide*stretch);
++        float lane=1.f-smooth(.21f,.21f+fade,fabsf(p.x));
+         float face=smooth(-.27f,.93f,cosf(viewYaw))*(1.f-smooth(.07f,.58f,fabsf(viewPitch)));
+         // Restore the shoulder after the front view has swung back.
+         float follow=1.f-portraitMix;
+@@ -999,7 +1004,7 @@
+     }
+     V offset=(-heading(lookYaw)*cosf(elevation)+Z*sinf(elevation))*dist*1.074f;
+     if(push>0.f)offset-=across(lookYaw)*size*.362f*zoom*push*(1.f-portrait);
+-    if(shoulder>0.f)offset-=across(lookYaw)*size*.66f*zoom*shoulder;
++    if(shoulder>0.f)offset-=across(lookYaw)*slide*shoulder;
+     if(reveal>0.f||chase>0.f)offset-=across(lookYaw)*size*zoom*(.53f*reveal+.59f*chase)*(1.f-portrait);
+     float limit=1, divider=1;
+     // Low hedges and parked cars by the gate can brush the arm
+@@ -1047,6 +1052,21 @@
+             divider=std::min(divider,hit);
+             continue;
+         }
++        // A diagonal slide can leave a soft jamb directly for the hard
++        // lintel or the repair shop's west return. Ease *before* contact
++        // there too. These pieces keep their original hard safety stops.
++        if(nearStudioDoor&&!b.s&&b.owner==scene->shopID&&d.y<-.001f){
++            bool lintel=fabsf(b.lo.z-1.17f)<.002f&&fabsf(b.lo.y+.268f)<.002f;
++            bool corner=fabsf(b.lo.x-darkroom::outer)<.004f&&b.hi.y>-.27f;
++            if(lintel||corner){
++                float weight=smooth(.25f,.62f,p.y)*(1.f-smooth(3.7f,4.6f,p.y))
++                            *(1.f-smooth(1.76f,2.23f,fabsf(p.x-darkroom::doorX)));
++                float band=std::min(.32f,.103f+size*.31f);
++                float pre=brushBox(a,d,b.lo-.034f,b.hi+.034f,band,hit);
++                limit=std::min(limit,mix(hit,pre,weight));
++                continue;
++            }
++        }
+         // The shelf above the rear hatch is only eight centimetres thick.
+         // When passing under it the eye is already height-limited. A ray
+         // grazing the upper rear edge should not pull it ahead half a metre.
+@@ -1125,10 +1145,10 @@
+     // shorter than the returning vehicle. Use its visual cutaway then.
+     if(fall<0&&streetTime<0)for(int j=0;j<4;j++){
+         V a=foot(j);
+-        limit=std::min(limit,stoolBrush(aim,offset,a-v(.043,.043,0),a+v(.043,.043,.31),.096f));
++        limit=std::min(limit,brushBox(aim,offset,a-v(.043,.043,0),a+v(.043,.043,.31),.096f));
+     }
+     if(fall<0&&streetTime<0)
+-        limit=std::min(limit,stoolBrush(aim,offset,stoolCenter()+v(-.293,-.168,.256),stoolCenter()+v(.293,.168,.347),.071f));
++        limit=std::min(limit,brushBox(aim,offset,stoolCenter()+v(-.293,-.168,.256),stoolCenter()+v(.293,.168,.347),.071f));
+     if(!isBus()&&fall>=0&&fall<1.76)limit=std::max(limit,.66f);
+     if(streetTime>=0){
+         for(int j:nearby){
+@@ -1146,10 +1166,15 @@
+                     continue;
+                 }
+             }
++            // One continuous band follows the orange-tree bounds,
++            // also on an ordinary strafe or when releasing the front view.
++            float canopy=s.kind==K::OrangeTree&&afterBarrier()?
++                size*mix(.32f,.69f,smooth(.0f,.13f,portraitMix)):0.f;
+             if(fragmented(j)){
+                 M inv=simd_inverse(lotRoot(j));
+                 V ray=vec(inv,offset),start=pt(inv,aim);
+                 float border=size*.027f/std::max(.001f,s.scale);
++                float fringe=canopy>0.f?.66f*canopy/std::max(.001f,s.scale):0.f;
+                 const auto& pieces=scene->patterns[j];
+                 for(int k=0;k<pieces.groups;k++){
+                     const auto& part=pieces.fragments[k];if(part.bit&a.removed)continue;
+@@ -1158,7 +1183,10 @@
+                     // Keep real hits farther along the camera arm.
+                     if(s.kind==K::Chair&&afterBarrier()&&s.base.y>17.f&&s.base.y<21.f)
+                         t=mix(1.f,t,smooth(.31f,.57f,t*len(offset)/size));
+-                    if(t>.001f)limit=std::min(limit,t);
++                    if(t>.001f){
++                        if(fringe>0.f)t=brushBox(start,ray,part.bounds.l-border,part.bounds.h+border,fringe,t);
++                        limit=std::min(limit,t);
++                    }
+                 }
+                 continue;
+             }
+@@ -1174,18 +1202,12 @@
+             M inv=rz(a.yaw)*trans(-a.pos);
+             V point=pt(inv,aim)-Z*s.half.z;
+             V ray=vec(inv,offset);
+-            float hit=hitBox(point,ray,-s.half-size*.047f,s.half+size*.047f);
+-            // During the front-view swing the orange tree is taller than
+-            // the eye. Keep its hard stop, but anticipate the canopy edge.
+-            if(s.kind==K::OrangeTree&&portraitMix>.001f&&afterBarrier()){
+-                float swing=smooth(.001f,.13f,portraitMix);
+-                for(float f:{.2f,.4f,.6f,.8f}){
+-                    V h=s.half+size*(.047f+.69f*f);
+-                    float pre=hitBox(point,ray,-h,h);
+-                    if(pre>.001f)limit=std::min(limit,mix(1.f,pre,(1.f-smooth(0.f,1.f,f))*swing));
+-                }
+-            }
+-            if(hit>.001f)limit=std::min(limit,hit);
++            V h=s.half+size*.047f;
++            float hit=hitBox(point,ray,-h,h);
++            if(hit>.001f){
++                if(canopy>0.f)hit=brushBox(point,ray,-h,h,canopy,hit);
++                limit=std::min(limit,hit);
++            }
+         }
+     }
+     if(big())limit=mix(limit,1.f,smooth(1.08f,2.14f,size));

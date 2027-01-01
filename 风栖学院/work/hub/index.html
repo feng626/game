@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091c25">
+<title>风栖学院 · 选择地图</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23102235' stroke='%23fece80' stroke-width='2'/%3E%3Cpath fill='%23fece80' d='M24 3 28 20 41 24 28 28 24 45 20 28 7 24 20 20Z'/%3E%3C/svg%3E">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+  <symbol id="star" viewBox="0 0 32 32"><path d="M16 0l2.9 12.7L28 16l-9.1 3.3L16 32l-2.9-12.7L4 16l9.1-3.3Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="arrow" viewBox="0 0 32 20"><path d="M2 10h27m-8-7 8 7-8 7"/><path d="m1 7 4 3-4 3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 4v15q5-1 10 1 5-2 10-1V4q-5-1-10 2v14M5 9l4 1m-4 2 4 1m6-3 4-1m-4 4 4-1"/></symbol>
+  <symbol id="wing" viewBox="0 0 90 42"><path fill="currentColor" stroke="none" d="M45 0 49 15 61 21 49 25 45 42 41 25 29 21 41 15Z M0 7 37 15 31 18 10 15Z M12 19 27 21 37 27 20 25Z M25 29 38 30 40 36Z M90 7 53 15 59 18 80 15Z M78 19 63 21 53 27 70 25Z M65 29 52 30 50 36Z"/></symbol>
+</defs></svg>
+<main id="lobby">
+  <header>
+    <div class="brand"><svg aria-hidden="true"><use href="#wing"/></svg><div>风栖学院<small>WINDMERE</small></div></div>
+    <h1><i></i>选择地图<i></i></h1>
+    <button id="guide" aria-haspopup="dialog" aria-label="飞行指南"><svg aria-hidden="true"><use href="#book"/></svg><span>飞行指南</span></button>
+  </header>
+  <section class="maps" aria-label="选择飞行地图">
+    <button class="map" id="suzhou" aria-label="进入苏州水巷">
+      <img src="art/suzhou.webp" alt="" draggable="false" fetchpriority="high">
+      <span class="caption">
+        <span class="en">SUZHOU</span>
+        <strong>苏州水巷</strong>
+        <span class="route">水巷石桥　·　月洞荷池　·　沿河灯市</span>
+        <span class="enter">进入水巷<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      </span>
+    </button>
+    <button class="map" id="academy" aria-label="进入魔法学院">
+      <img src="art/academy.webp" alt="" draggable="false" fetchpriority="high">
+      <span class="caption">
+        <span class="en">WINDMERE</span>
+        <strong>魔法学院</strong>
+        <span class="route">星辉礼堂　·　彩旗球场　·　晨光长桥</span>
+        <span class="enter">进入学院<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      </span>
+    </button>
+  </section>
+  <div class="divide" aria-hidden="true">
+    <svg class="compass" viewBox="-60 -60 120 120">
+      <circle r="42" fill="#081c28" stroke-width="1.2"/><circle r="38" stroke-width=".7"/>
+      <circle class="ticks" r="33" stroke-dasharray="1.1 3.22" stroke-width="4"/>
+      <circle r="27" stroke-opacity=".48" stroke-width=".6"/>
+      <path fill="#d2a968" d="M-22-22 0-7 22-22 7 0 22 22 0 7-22 22-7 0Z" stroke="none"/>
+      <g class="needle" stroke-width=".7">
+        <path fill="#fce6a6" d="M0-54 7-7 51 0 7 7 0 54-7 7-51 0-7-7Z"/>
+        <path fill="#826236" d="M0-54 7-7 0 0 51 0 7 7 0 0 0 54-7 7 0 0-51 0-7-7 0 0Z"/>
+        <circle r="5" fill="#0c2832"/><circle r="2" fill="#ffefca"/>
+      </g>
+    </svg>
+  </div>
+  <div class="keys"><kbd>←</kbd><kbd>→</kbd>选择地图<span></span><kbd>Enter</kbd>进入</div>
+  <div class="dust" aria-hidden="true"></div>
+</main>
+<dialog id="help" aria-labelledby="guide-title">
+  <button id="close" aria-label="关闭指南" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+  <h2 id="guide-title"><svg><use href="#wing"/></svg>飞行指南</h2>
+  <p><b>苏州水巷</b>选择「沿河巡游」自动飞行，或在飞行菜单里直接前往四处景点。</p>
+  <p><b>魔法学院</b>自由探索湖谷、观看环湖演示，或挑战穿过 12 道星环的计时试炼。</p>
+  <div class="controls">
+    <div><kbd>W / S</kbd>加速 / 减速</div><div><kbd>A / D</kbd>左右转向</div>
+    <div><kbd>↑ / ↓</kbd>爬升 / 下降</div><div><kbd>Shift</kbd>冲刺</div>
+    <div><kbd>C</kbd>切换视角</div><div><kbd>R</kbd>回到起点</div>
+    <div><kbd>M</kbd>开关声音</div><div><kbd>P</kbd>暂停 / 继续</div>
+  </div>
+  <p class="touch">在画面上滑动转向和升降，按住屏幕下方的按钮控制速度。</p>
+  <p class="note">打开飞行菜单或暂停，点「切换地图」即可结束本次飞行，返回选图页。</p>
+</dialog>
+<div id="flight" hidden>
+  <div class="status" role="status"><svg><use href="#wing"/></svg><span id="message"></span></div>
+  <button id="cancel">返回选图</button>
+</div>
+<script>/*LAUNCH*/</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+export default async({page,shot,step,vis,view})=>{
+ const {errs,clear,triangles}=await page.evaluate(()=>flying.check())
+ console.log({errs,clear,triangles})
+ await page.click('#sound')
+ await page.click('#demo')
+ await page.mouse.move(0,0)
+ await step(41.5)
+ await shot('bridge',650)
+ await step(1.5);await shot('under')
+ await step(6);await shot('watch')
+ await vis(true)
+ await view('east',276,56,125,390,41,24,54)
+ await view('canal',214,36,121,208,10,-6,55)
+ await page.evaluate(()=>flying.weather(1))
+ await view('mirror',281,5,92,226,12,-9,64)
+ await page.evaluate(()=>flying.weather(2))
+ await view('torches',230,29,118,310,21,3,58)
+}

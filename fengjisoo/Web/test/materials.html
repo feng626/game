@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh"><meta charset="UTF-8"><title>一口老街 · 材质检查</title><style>body{color:#11383e;background:#fff6d9;font:16px/1.5 monospace}pre{white-space:pre-wrap}</style><h2>WebGL 2 材质编译与链接</h2><pre id="log">准备</pre><script type="module">
+const area=document.getElementById('log')
+const gl=document.createElement('canvas').getContext('webgl2')
+async function run(){
+ const r=await fetch('gl.bin',{cache:'no-store'})
+ const sources=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
+ area.textContent=''
+ const shaders={},programs={}
+ for(let [name,[code]] of Object.entries(sources)){
+   const s=gl.createShader(name.includes('Vertex')||name==='fullscreen'?gl.VERTEX_SHADER:gl.FRAGMENT_SHADER)
+   gl.shaderSource(s,code);gl.compileShader(s);shaders[name]=s
+ }
+ for(const name of Object.keys(shaders).slice(3)){
+   const p=gl.createProgram()
+   gl.attachShader(p,shaders[['shadeTownV5','shadePlain','reflected','leafCluster'].includes(name)?'modelVertex':'fullscreen'])
+   gl.attachShader(p,shaders[name]);gl.linkProgram(p);programs[name]=p
+ }
+ for(const [name,s] of Object.entries(shaders)){
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))area.textContent+=name+' '+gl.getShaderInfoLog(s).slice(0,460)+'\n'
+   else area.textContent+=name+' 通过\n'
+ }
+ for(const [name,p] of Object.entries(programs)){
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))area.textContent+=name+' '+gl.getProgramInfoLog(p).slice(0,165)+'\n'
+ }
+ area.textContent+='完成'
+}
+run().catch(e=>area.textContent+=e.message)
+</script></html>

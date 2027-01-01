@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东北人家 · 坍塌逐帧对比</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#203237,#e5ecec);--paper:light-dark(#f6f5ef,#111f22);--quiet:light-dark(#4b605f,#b6c7c4);--line:light-dark(#ccd4cf,#36464b);--before:light-dark(#ae4a22,#ffad80);--now:light-dark(#006d65,#73ddc6)}
+*{box-sizing:border-box}
+body{font:15px/1.6 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--ink);margin:0;background:var(--paper);font-variant-numeric:tabular-nums}
+main{width:min(94%,960px);margin:clamp(14px,4vh,40px) auto}
+header,nav,.labels,.readout,.head{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+header,.head,.readout{justify-content:space-between}
+header{font-weight:650;letter-spacing:.09em}
+a{color:var(--now);text-underline-offset:4px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.25;letter-spacing:.02em;margin:17px 0 7px}
+h2,p{margin:0}
+p,small,.readout,.head{color:var(--quiet)}
+nav{border-block:1px solid var(--line);padding:13px 0;margin:16px 0;gap:12px 24px}
+label{display:flex;align-items:center;gap:8px}
+select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:7px 9px;border-radius:6px}
+input{accent-color:var(--now)}
+#zoom{height:18px;width:18px;margin:0}
+#count{margin-left:auto}
+#chart{position:relative;touch-action:pan-y}
+.old{--mark:var(--before)}
+.new{--mark:var(--now)}
+h2{font-size:17px;color:var(--mark)}
+.head b{color:var(--ink);font-weight:600}
+.head{gap:2px 16px;margin:9px 0 2px}
+.labels{gap:2px 22px}
+svg{display:block;width:100%;overflow:visible}
+text{font:12px system-ui;fill:var(--quiet)}
+#seek{display:block;width:calc(100% - 61px);margin:4px 16px 3px 45px}
+.readout{margin:12px 0 16px;gap:6px}
+#point{font-weight:650}
+#old{color:var(--before)}
+#new{color:var(--now)}
+footer{padding:12px 0;border-top:1px solid var(--line);font-size:13px;color:var(--quiet)}
+footer p+p{margin-top:5px}
+@media (max-width:650px){main{width:92%}nav{gap:9px 12px;font-size:14px}.head,.readout{font-size:13px}h2{font-size:16px}.labels{gap:2px 12px}.readout{display:grid}#count{margin-left:0}header{font-size:13px}}
+@media (pointer:coarse){label,select,input[type=range]{min-height:44px}select{font-size:16px}}
+</style>
+<main>
+<header><span>东北人家　/　辽宁全境</span><a id="play" target="_blank" rel="noopener noreferrer">去这里试玩 ↗</a></header>
+<h1>从贴包到坍塌，每一帧用了多久</h1>
+<p id="summary"></p>
+<nav aria-label="对照样本">
+<label>地点<select id="site"></select></label>
+<label>轮次<select id="run"></select></label>
+<label><input id="zoom" type="checkbox">放大 0 至 50 毫秒</label>
+<span id="count"></span>
+</nav>
+<div id="chart">
+<section class="old"><div class="head"><h2>旧版</h2><div class="labels"></div></div><svg role="img"></svg></section>
+<section class="new"><div class="head"><h2>新版</h2><div class="labels"></div></div><svg role="img"></svg></section>
+</div>
+<input type="range" min="0" step="1" id="seek" aria-label="从贴包开始的毫秒数">
+<div class="readout"><output id="point" for="seek"></output><span id="old"></span><span id="new"></span></div>
+<footer>
+<p>横向是贴包后经过的秒数，纵向是帧耗时，单位为毫秒。每个台阶的宽度等于这一帧实际占用的时间。虚线标出 33.34 毫秒，放大后触顶处的三角表示超出显示范围。</p>
+<p>拖动滑块或在图上点选，查看同一时刻的帧耗时和本帧新增破坏的结构格数。两次模拟的坍塌进度会有差别。记录不含下载和进场时间。</p>
+<p id="device"></p>
+</footer>
+</main>
+<script>
+const {stages,totals,browser,gpu}=/*__RECORDS__*/
+const find=id=>document.getElementById(id)
+const site=find('site'),run=find('run'),zoom=find('zoom'),seek=find('seek')
+const panels=Array.from(document.querySelectorAll('section'))
+for(const [k,s] of stages.entries())site.add(new Option(s.name,k))
+for(const k of stages[0].runs.keys())run.add(new Option('第 '+(k+1)+' 轮',k))
+find('summary').textContent=stages.length+' 个地点，每版共引爆 '+totals[1].charges+' 个震荡包。超过 33.34 毫秒的画面从 '+totals[0].frames+' 帧里的 '+totals[0].slow+' 帧降到 '+totals[1].frames+' 帧里的 '+totals[1].slow+' 帧。'
+find('device').textContent='Chrome '+browser+'　·　1440 × 900　·　自动画质　·　'+gpu
+let state,x,tmax,width
+const lo=45,hi=16
+function draw(){
+  width=panels[0].getBoundingClientRect().width
+  const span=Math.max(1,width-lo-hi),top=10,h=118
+  x=ms=>lo+ms*span/tmax
+  const limit=zoom.checked?50:Math.ceil(Math.max(50,...state.map(row=>row.max))/50)*50
+  const y=n=>top+h*(1-Math.min(limit,n)/limit)
+  for(const [k,record] of state.entries()){
+    const svg=panels[k].querySelector('svg')
+    svg.setAttribute('height',top+h+(k?24:10))
+    const path=[],peaks=[]
+    let pieces=''
+    for(const f of record.frames){
+      const a=x(f.start),b=x(f.end)
+      path.push('H'+a.toFixed(2)+'V'+y(f.dt).toFixed(2)+'H'+b.toFixed(2))
+      if(f.dt>limit){
+        const cx=(a+b)/2
+        peaks.push('M'+cx+' '+(top-7)+'l4 5h-8z')
+      }
+    }
+    for(const v of [0,16.67,33.34,limit]){
+      if(v===0&&top+h-y(33.34)<15)continue
+      if(v===16.67&&y(v)-y(33.34)<17)continue
+      const thick=v===33.34
+      pieces+='<path stroke="'+(thick?'var(--quiet)':'var(--line)')+'" d="M'+lo+' '+y(v)+'h'+span+'" '+(thick?'stroke-dasharray="5 4"':'')+'/><text x="'+(lo-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>'
+    }
+    const step=width<560?1000:500
+    for(let ms=0;ms<=tmax;ms+=step){
+      const a=x(ms)
+      pieces+='<path stroke="var(--line)" d="M'+a+' '+top+'v'+h+'"/>'
+      if(k)pieces+='<text text-anchor="middle" x="'+a+'" y="'+(top+h+19)+'">'+ms/1000+' s</text>'
+    }
+    const plot='M'+lo+' '+y(0)+path.join('')
+    svg.innerHTML=pieces+'<path fill="var(--mark)" opacity=".13" d="'+plot+'V'+y(0)+'Z"/><path fill="none" stroke="var(--mark)" stroke-width="1.6" d="'+plot+'"/><path fill="var(--mark)" d="'+peaks.join('')+'"/><path class="cursor" stroke="var(--ink)" d="M0 4V'+y(0)+'"/>'
+  }
+  inspect()
+}
+function inspect(){
+  const ms=+seek.value
+  find('point').textContent=(ms/1000).toFixed(3)+' 秒'
+  const info=[]
+  for(const [k,row] of state.entries()){
+    const frame=row.frames.find(f=>ms<f.end)
+    const detail=(k?'新版　':'旧版　')+(frame?frame.dt.toFixed(1)+' ms　新增 '+frame.lost+' 格':'本轮已结束')
+    find(k?'new':'old').textContent=detail
+    info.push(detail)
+    panels[k].querySelector('.cursor').setAttribute('transform','translate('+x(ms)+',0)')
+  }
+  seek.setAttribute('aria-valuetext',find('point').textContent+' '+info.join(' '))
+}
+function update(){
+  const s=stages[site.value]
+  find('play').href='https://dongbei-liaoning.pages.dev/?try=county&fps=1&spot='+s.id
+  state=s.runs[run.value].map((r,i)=>{
+    let t=0
+    const frames=r.seq.map(([dt,lost])=>({start:t,end:(t+=dt),dt,lost}))
+    const panel=panels[i]
+    const labels=panel.querySelector('.labels')
+    labels.innerHTML='<span><b>'+r.fps.toFixed(1)+'</b> FPS</span><span>最慢 <b>'+r.max.toFixed(1)+'</b> ms</span><span>慢帧 <b>'+r.slow+'</b> / '+frames.length+'</span>'
+    panel.querySelector('svg').setAttribute('aria-label',s.name+' '+panel.querySelector('h2').textContent+' '+labels.innerText)
+    return {...r,t,frames}
+  })
+  find('count').textContent='每版贴包 '+state[0].count+' 个'
+  tmax=Math.max(...state.map(q=>q.t))
+  seek.max=Math.floor(tmax)
+  const peak=state[0].frames.find(f=>f.dt===state[0].max)
+  seek.value=Math.round(peak.start+peak.dt/2)
+  draw()
+}
+site.onchange=run.onchange=update
+zoom.onchange=draw
+seek.oninput=inspect
+function locate(event){
+  const left=find('chart').getBoundingClientRect().left+lo
+  seek.value=Math.round(tmax*(event.clientX-left)/(width-lo-hi))
+  inspect()
+}
+find('chart').onpointerdown=locate
+find('chart').onpointermove=e=>{if(e.buttons===1)locate(e)}
+update()
+new ResizeObserver(draw).observe(find('chart'))
+</script>
+</html>

@@ -1,0 +1,33 @@
+--- a/Game/Rigs.cpp
++++ b/Game/Rigs.cpp
+@@ -171,6 +171,28 @@
+             list.add(b.base,root);
+             if(alive)list.add(b.lid,lidAt(-bite*(form==Body::Dragon?.277f:.431f)));
+-            if(alive&&form!=Body::Dragon){
+-                for(int d:{-1,1})wheelsAt(b.length*.096,b.length*.243f*d,b.length*.031);
++            if(alive&&form==Body::Launch){
++                // A stern wheel from the orchard mill. The 16 paddles need a
++                // slower shaft than the tyres; keep the 1000-turn wrap exact.
++                const float stern=-.5f*b.length;
++                V hub=v(0,stern-1.153f,.831f);
++                list.add(rig[int(Body::BucketWheel)].extra,
++                         root*trans(hub)*rx(-.28f*spin)*rz(-.5f*pi)*scale(v(2.39f,6.3f,2.39f)));
++                // Blade ends at |x|=1.317, axle at 1.436. Only the axle
++                // enters the cheeks, whose other ends sit in the transom.
++                for(int d:{-1,1})
++                    list.add(rail,root*trans(v(1.411f*d,stern-.52f,hub.z))*rz(.5f*pi)*
++                             scale(v(4.48f,4.32f,12.45f)),{.73f,.77f,.85f,1.f});
++            }else if(alive&&form==Body::Liner){
++                // Use the exposed ends of sternWinch's brass cross-pin.
++                // Opposite strokes under way, both handles hauled back to bite.
++                float stroke=.245f*sinf(.65f*spin)-.35f*turn;
++                for(int d:{-1,1}){
++                    float haul=mix(.36f+d*stroke,1.19f,clamp(bite));
++                    M lever=root*trans(v(d*1.983f,-.5f*b.length+2.53f,4.443f))*rx(haul);
++                    list.add(rail,lever*trans(Z*.519f)*ry(-.5f*pi)*scale(v(3.82f,7.92f,6.f)),
++                             {2.18f,.59f,.33f,1.f});
++                    list.add(linkage,lever*trans(v(-.052f*d,0,1.107f))*ry(.5f*pi*d)*
++                             scale(v(.152f,.152f,.981f)));
++                }
+             }
+             break;

@@ -1,0 +1,52 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -847,7 +847,9 @@
+         if(b==Body::Arch)z-=.048f*size;
+         return z;
+     });
+-    if(inWater())aim.z+=.026f*size;
++    // Cross the waterline in either direction without a step in the
++    // focus point. The last four metres of the bank descend to the quay.
++    if(p.y>quay-4.f)aim.z+=.026f*size*smooth(quay-4.f,quay+4.f,p.y);
+     // Use the open rear of the radio as a proscenium. Leave enough floor
+     // between the brass latch, the loose parts and the tear to read the scale.
+     // Fade framing by where the player is looking. Even a single pixel of
+@@ -1292,16 +1294,25 @@
+         // Match the distance relaxation as a large form outgrows the row.
+         target.z=mix(target.z,height,1.f-smooth(1.37f,2.14f,size));
+     }
+-    // The arch has an actual 9.6 m navigable opening. As the stern passes under it, 
+-    // descend to the towpath view before either endpoint of the sightline reaches the deck.
++    float bodyClearance=size*.46f;
++    // Descend toward the 9.6 m channel before either end of the
++    // sightline reaches the bridge deck.
+     if(inWater()&&!gone(scene->archID)&&size<30.f){
++        constexpr float channelHeight=7.81f;
+         float x1=aim.x-bridgeX,x2=target.x-bridgeX;
+         float d=x1*x2<=0?0:std::min(fabsf(x1),fabsf(x2));
+         float enter=1-smooth(9,43,d);
+         float safe=smooth(92,106,std::min(p.y,target.y))*(1-smooth(192,207,std::max(p.y,target.y)));
+         float below=enter*safe*(1-smooth(26.5f,30.f,size))*(1-smooth(6.f,9.0f,aim.z-waterZ));
+-        target.z=mix(target.z,std::min(target.z,waterZ+7.81f),below);
+-        if(below>0)aim.z=mix(aim.z,waterZ+size*.071f,below);
++        if(below>0.f){
++            target.z=mix(target.z,std::min(target.z,waterZ+channelHeight),below);
++            aim.z=mix(aim.z,waterZ+size*.071f,below);
++            // The open-water floor overtakes the deck underside at 21 m.
++            // Let it descend with the eye, but keep it on a steep close
++            // orbit where the lens could otherwise enter the hull.
++            float clear=smooth(.67f*size,.88f*size,horizontal);
++            bodyClearance=mix(bodyClearance,std::min(bodyClearance,channelHeight),clear*below);
++        }
+     }
+     if(!big()&&(target.y<0)!=(aim.y<0)&&fractured<4){
+         float t=-aim.y/(target.y-aim.y);
+@@ -1332,7 +1343,7 @@
+     if(dropping())target.z=mix(freeHeight,std::min(freeHeight,target.z+p.z),floorFrame);
+     target.z=std::max(target.z,ground(target.y)+.066f);
+     if(!big()&&target.y<0&&fabsf(target.x)<2.79f)target.z=std::min(target.z,2.72f);
+-    if(big())target.z=std::max(target.z,ground(target.y)+size*.46f);
++    if(big())target.z=std::max(target.z,ground(target.y)+bodyClearance);
+     else if(streetTime>=0.f&&size>1.107f&&target.y>0.f){
+         // Meet the large body's ground clearance in advance on a low pan.
+         float rise=smooth(1.107f,1.37f,size)*smooth(.0f,.36f,target.y);

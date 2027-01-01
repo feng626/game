@@ -1,0 +1,22 @@
+base ReceiverArt.cpp a2263ab154d95b3b87800e31bbaeb7d3715008aa05852ad8b21faab35ff681e5 
+patch 36d50800d435c4f79c0552478528dab0b9b86addc85624c53ecb4255a81c74b8
+applied 9a28f9afe16a8909a61f1434b2997b6d2de27a137fcfd949a2078f77b6cfd937 PASS C++20 syntax
+PASS 114 mesh IDs/bounds/flags; 105 cloth cells and seams; outside edit identical; RNG 120038
+coil V 3432 -> 2694, T 5394 -> 4992; left bank T 13072 -> 12670; vertex/index bytes saved 34344
+clearance lining 1.008 mm, light cone 42.72 mm, min triangle area 2.092 mm^2
+saddle roots inside core by >= 0.910 mm; grip ri 3.100 / ro >= 5.602 mm; lead 3.118..3.600 mm
+18 turns, both ends inside caps, min axial pitch 9.600 mm; wire to sloped lead 0.268 mm, to saddle box 2.298 mm
+radio fitted pitch -0.0177, tan 0.5992, screw RMS 0.88 px
+  coil x 200.3..283.5, sleeve 71.2 x 19.1 px (49 visible centroids), saddle 24.4 x 15.4 px (27); to grille 92.0, pencil/nuts 65.9 px
+  projected grille/object gap, 3 x 3 angle sweep (including off-screen): >=52.2 px
+mouth fitted pitch -0.0341, tan 0.5723, screw RMS 1.45 px
+  coil x 134.9..237.2, sleeve 86.0 x 20.7 px (53 visible centroids), saddle 28.5 x 17.6 px (27); to grille 112.8, pencil/nuts 75.8 px
+  projected grille/object gap, 3 x 3 angle sweep (including off-screen): >=58.9 px
+glimpse fitted pitch -0.0641, tan 0.5352, screw RMS 2.50 px
+  coil x -8.8..140.5, sleeve 120.8 x 27.5 px (54 visible centroids), saddle 37.0 x 21.9 px (27); to grille 159.6, pencil/nuts 95.9 px
+  projected grille/object gap, 3 x 3 angle sweep (including off-screen): >=72.0 px
+tear fitted pitch -0.0700, tan 0.5395, screw RMS 1.35 px
+  coil x -238.8..2.5, sleeve 191.9 x 38.3 px (0 visible centroids), saddle 50.6 x 29.8 px (0); to grille 247.5, pencil/nuts 116.3 px
+  projected grille/object gap, 3 x 3 angle sweep (including off-screen): >=75.7 px
+PASS strict apply and byte-exact revert
+PASS A + F26 (C++ only), identical both ways, -F 0, syntax, reverse 6ad504022baa31439b402116352b8cffeae6d232c04a97ea9e1cef6f4a4b4dee

@@ -1,0 +1,511 @@
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -861,18 +861,12 @@
+         float l=dot(a.rgb,float3(.30,.59,.11));
+         float contrast=1.0;
+         if(kind==0){
+-            // Only the planed workshop floor has the full edge byte on Boards.
+-            // 01C runs across 00C. Turn its fibres to follow the long cuts,
+-            // keeping both sample sites and the original board joints.
+-            bool strip=(in.params>>24)==255u;
+-            float2 grainT=strip ? t.yx*float2(-.25f,.54f) : t*float2(5.,1.27);
++            float2 grainT=t*float2(5.,1.27);
+             float3 scratches=hi.sample(tri,grainT,1).rgb;
+             float2 fibres=hn.sample(tri,grainT,1).rg-.5;
+-            // bump uses T*x - B*y. Pull the slope back through the same UV transform.
+-            if(strip)fibres=fibres.yx*float2(-.54f,.25f);
+             float stain=saturate((dot(scratches,float3(.28,.55,.17))-.19)*7.);
+             c*=a.rgb/float3(.70,.49,.29);
+-            float grain=(strip ? .80f : 1.f)-.64f*smoothstep(.00075f,.006f,footprint);
++            float grain=1.f-.64f*smoothstep(.00075f,.006f,footprint);
+             c*=mix(.788f,.69f+.55f*stain,grain);
+             n.rg+=fibres*(.72f*grain);
+             // Eight joints per repeat. Spread a subpixel line over the pixel
+@@ -1038,67 +1032,43 @@
+         c=mix(c,paint,glyph*(1-smoothstep(.36,.47,grit)))*(.736+1.11*grit);
+     }
+     if(postal){
+-        // Paired prints on the market gate. All strokes stay in the
+-        // unbroken board coordinates as the slats separate and spin.
++        // The paired boards straddle x=0, the smaller delivery hatch is to
++        // their right. Print in unbroken board space so each shard keeps its
++        // share of the fruit and the wood grain shows through the ink.
+         bool paired=abs(in.local.x)<.90f;
+-        bool whole=paired&&in.local.x<0.f;
+-        float2 q=paired ? float2(in.local.x+(whole?.535f:-.535f),in.local.z-.468f)
++        float2 q=paired ? float2(abs(in.local.x)-.535f,in.local.z-.472f)
+                         : in.local.xz-float2(1.532f,.402f);
+-        float aa=clamp(.64f*max(length(d1),length(d2)),.0013f,.017f);
+-        float2 uv=q*float2(.965f,whole?1.074f:1.f);
+-        float a=atan2(uv.y+.00001f,uv.x)+.19f;
+-        float rr=length(uv)+.0021f*sin(13.f*a+.21f)+.0016f*sin(21.f*a);
+-        float3 ivory=paired?float3(1.f,.907f,.667f):float3(.986f,.774f,.440f);
+-        float3 gold=float3(1.f,.634f,.126f),orange=float3(.99f,.349f,.044f);
+-        float3 brick=float3(.719f,.129f,.036f);
+-        float rind=1.f-smoothstep(.247f-aa,.247f+aa,rr);
+-        float3 art=mix(ivory,brick,smoothstep(.234f-aa,.234f+aa,rr));
+-        if(whole){
+-            // Three bands of ink, with a crescent of reflected yellow.
+-            float3 pulp=mix(brick,orange,1.f-smoothstep(.242f-aa,.244f+aa,length(uv-float2(-.041f,.051f))));
+-            float crescent=length(uv-float2(-.058f,.079f));
+-            pulp=mix(pulp,gold,.88f*(1.f-smoothstep(.159f-aa,.163f+aa,crescent)));
+-            float2 glint=(uv-float2(-.132f,.119f));
+-            float2 stroke=float2(.811f*glint.x+.585f*glint.y,.811f*glint.y-.585f*glint.x);
+-            float shine=1.f-smoothstep(.016f-aa,.017f+aa,length(stroke*float2(.343f,1.f)));
+-            shine=max(shine,1.f-smoothstep(.010f-aa,.012f+aa,length(uv-float2(-.071f,.155f))));
+-            pulp=mix(pulp,ivory,shine);
+-            art=mix(art,pulp,1.f-smoothstep(.225f-aa,.225f+aa,rr));
+-        }else{
+-            // Flat brush strokes surround the wedges, leaving a narrow pith
+-            // line at the rim. Keep the delivery hatch in vermilion.
+-            float angle=a+.038f*sin(3.f*a)+.014f*sin(7.f*a);
+-            float3 pulp=mix(orange,gold,.46f+.28f*sin(4.f*angle));
+-            if(!paired)pulp=mix(brick,orange,.59f+.34f*sin(4.f*angle));
+-            float edge=abs(sin(4.f*angle))*.25f*rr;
+-            float line=1.f-smoothstep(.0052f-aa,.0064f+aa,edge);
+-            line=max(line,1.f-smoothstep(.022f-aa,.022f+aa,rr));
+-            float gleam=1.f-smoothstep(.0037f-aa,.0043f+aa,abs(rr-.184f));
+-            gleam*=smoothstep(.012f,.037f,edge)*(1.f-smoothstep(.058f,.123f,q.x-q.y));
+-            float3 flesh=mix(pulp,ivory,max(line,gleam*.86f));
+-            art=mix(art,flesh,1.f-smoothstep(.207f-aa,.207f+aa,rr));
+-        }
+-        // The inked outlines taper at both ends of a folded leaf.
+-        float stamp=rind;
+-        float2 root=q-float2(whole?-.019f:.012f,whole?.208f:.221f);
+-        root.x*=whole?-1.f:1.f;
+-        for(int side=-1;side<=1;side+=2){
+-            float2 tip=side>0?float2(.188f,.109f):float2(-.145f,.085f);
+-            float u=dot(root,tip)/dot(tip,tip);
+-            float bow=4.f*u*(1.f-u);
+-            float v=dot(root,normalize(float2(-tip.y,tip.x)))*float(side)-.009f*bow;
+-            float edge=abs(v)-bow*(side>0?.052f:.039f);
+-            float leaf=1.f-smoothstep(-aa,aa,edge);
+-            float3 pigment=mix(float3(.235f,.389f,.124f),float3(.598f,.712f,.217f),smoothstep(-aa,aa,v));
+-            float vein=1.f-smoothstep(.0013f-aa,.0027f+aa,abs(v));
+-            pigment=mix(pigment,ivory,max(.84f*vein,.68f*smoothstep(-.006f-aa,-.005f+aa,edge)));
+-            art=mix(art,pigment,leaf);stamp=max(stamp,leaf);
+-        }
+-        float dash=1.f-smoothstep(.0036f-aa,.0045f+aa,abs(length(q)-.291f));
+-        dash*=smoothstep(.21f,.52f,cos(a*24.f))*(1.f-smoothstep(.155f,.218f,q.y));
+-        art=mix(art,ivory,dash);stamp=max(stamp,dash);
+-        float inkWear=smoothstep(.07f,.253f,c.g+.13f*ao);
+-        c=mix(c,art*(.81f+.424f*c.g),stamp*(.423f+.546f*inkWear));
++        float rr=length(q*float2(.963f,1.f));
++        float a=atan2(q.y+.00001f,q.x)+.19f;
++        float aa=clamp(.58f*max(length(d1),length(d2)),.0012f,.017f);
++        float ripple=.0021f*sin(13.f*a+.21f)+.0013f*sin(22.f*a);
++        float rind=1.f-smoothstep(.246f-aa,.246f+aa,rr+ripple);
++        float rindLight=1.f-smoothstep(.231f-aa,.231f+aa,rr+ripple);
++        float pulp=1.f-smoothstep(.208f-aa,.208f+aa,rr+ripple);
++        float lines=1.f-smoothstep(.006f-aa,.008f+aa,abs(sin(a*4.f))*rr*.25f);
++        lines=max(lines,1.f-smoothstep(.022f-aa,.022f+aa,rr));
++        float3 ivory=float3(.986f,.765f,.382f);
++        float3 art=mix(float3(.846f,.192f,.021f),ivory,rindLight);
++        float3 fruit=mix(float3(.904f,.226f,.024f),float3(.986f,.417f,.058f),.5f+.5f*sin(4.f*a));
++        if(paired){
++            // A golden inside and a cream rind distinguish the big breakaway
++            // gate from the darker red delivery hatch.
++            fruit=mix(fruit,float3(1.f,.657f,.128f),.46f);
++            ivory=float3(1.f,.913f,.676f);
++        }
++        art=mix(art,mix(fruit,ivory,lines),pulp);
++        float2 n=q-float2(.081f,.279f);
++        float2 leaf=float2(n.x*.883f+n.y*.469f,n.y*.883f-n.x*.469f);
++        float2 m=q-float2(-.062f,.274f);
++        float2 sprig=float2(m.x*.861f-m.y*.509f,m.y*.861f+m.x*.509f);
++        float foliage=1.f-smoothstep(.053f-aa,.053f+aa,min(length(leaf*float2(.516f,1.f)),length(sprig*float2(.662f,1.24f))));
++        art=mix(art,mix(float3(.472f,.624f,.146f),ivory,1.f-smoothstep(.001f,.005f+aa,min(abs(leaf.y),abs(sprig.y)))),foliage);
++        float dash=1.f-smoothstep(.004f-aa,.005f+aa,abs(rr-.294f));
++        dash*=smoothstep(.56f,.69f,cos(a*28.f))*(1.f-smoothstep(.181f,.225f,q.y));
++        art=mix(art,ivory,dash);
++        float stamp=max(max(rind,foliage),dash);
++        float inkWear=smoothstep(.07f,.223f,c.g+.13f*ao);
++        c=mix(c,art*(.79f+.48f*c.g),stamp*(.38f+.546f*inkWear));
+     }
+     if(kind==31u){
+         // A 2/1 twill. Both sides and the loose scraps keep the same cloth
+--- a/Game/Draw.cpp
++++ b/Game/Draw.cpp
+@@ -36,54 +36,6 @@
+         }
+         if(fade<1.f)for(int i=0;i<3;i++)m.columns[i]*=std::max(.0001f,fade);
+     }
+-}
+-// Small chips on the straight grade between the baskets and the crossing.
+-// Preserve the centre's simulated bounce, measuring it above the corner
+-// touching the pavement. The old .003 m pad belongs to the physics only.
+-bool marketChip(Draws& draws,const Scene& s,const Broken& d,float k){
+-    const int slot=int(d.type)-EffectTotal;
+-    const bool plank=d.mesh>=0&&d.mesh==s.plankEnd;
+-    if(d.board||(d.mesh>=0&&!plank)||(plank&&slot!=int(Break::Timber)))return false;
+-    if(slot!=int(Break::Timber)&&slot!=int(Break::Stone)&&slot!=int(Break::Foam))return false;
+-    // Fade the correction out before the sidewalk and road profile changes.
+-    float edge=std::min(3.21f-fabsf(d.p.x),std::min(d.p.y-(roadEnd-4.f),20.1f-d.p.y));
+-    if(edge<=0)return false;
+-    float z=ground(d.p.y),air=std::max(0.f,d.p.z-z-d.rest);
+-    int id=plank?d.mesh:s.flakes[slot];
+-    const auto& mesh=s.meshes[id];
+-    auto& box=mesh.bounds;
+-    // Keep the eligibility boundary fixed while a resting chip fades.
+-    float radius=d.size*len(simd_max(simd_abs(box.l),simd_abs(box.h)));
+-    float band=2*radius+.038f;
+-    if(air>=band||edge<=radius)return false;
+-    float weight=(1-smooth(0,band,air))*smooth(radius,radius+.16f,edge);
+-
+-    float t=d.stopped<0?d.age:d.stopped;
+-    float settle=d.stopped<0?0:smooth(0,.123f,d.age-t);
+-    float roll=t*d.spin.x,bank=roll*(plank?.781f:.85f);
+-    // The final bounce kills yaw. Tip to the nearer face instead of
+-    // snapping flat, or winding all the way back to the original face.
+-    if(settle>0){
+-        roll-=remainderf(roll,pi)*settle;
+-        bank-=remainderf(bank,pi)*settle;
+-    }
+-    const float slope=descent(roadEnd);
+-    M r=rx(slope*settle)*rz(t*d.spin.z+d.azimuth)*rx(roll)*ry(bank);
+-    V up=vec(simd_transpose(r),v(0,-tanf(slope),1));
+-    float support=.5f*dotp(simd_abs(up),box.size())-dotp(up,box.center());
+-    if(settle<1&&(plank||slot!=int(Break::Timber))){
+-        // The split stone and the stepped end of a plank need their
+-        // actual outline until they rest on a broad face.
+-        support=0;
+-        for(uint32_t i=mesh.start;i<mesh.start+mesh.count;i++){
+-            const auto& q=s.vertices[s.indices[i]].p;
+-            support=std::max(support,-dotp(up,v(q.x,q.y,q.z)));
+-        }
+-    }
+-    V p=d.p;
+-    p.z=mix(p.z,z+air+k*support,weight);
+-    draws.add(id,trans(p)*r*scale(k));
+-    return true;
+ }
+ }
+ void Game::drawCopper(Shot& out,int foodID)const{
+@@ -437,22 +389,8 @@
+                 l.add(m.fx[Glint],trans(q+Z*(2*r+.015f))*ry(time*2.56f)*scale(1.04f+.31f*sinf(time*5.4f)));
+             }
+         }
+-        else if(f.kind==Tangerine||f.kind==BigOrange||f.kind>=CartOrange){
+-            float pivot=r*.92f;
+-            if(f.kind<CartOrange&&f.thrown&&f.eaten<0){
+-                // A fruit leaves its woven pad at unit scale. Expand about
+-                // the same core as hitBasket over the first six steps. A
+-                // previous toss hasn't rolled from zero on this impact.
+-                const auto& box=baskets[f.p.x>0];
+-                float dt=.231f-box.shake;
+-                if(dt<.05f&&len2(f.p-box.base())<1.f&&
+-                   fabsf(wrap(f.roll+dt*len(xy(f.velocity))/r))<.001f){
+-                    k=mix(1.f,f.size,smooth(0,.05f,dt));
+-                    pivot=foodR[f.kind]*k*.92f;
+-                }
+-            }
+-            root=trans(q+Z*(r*.92f))*rz(-f.angle)*rx(f.roll)*trans(-Z*pivot);
+-        }
++        else if(f.kind==Tangerine||f.kind==BigOrange||f.kind>=CartOrange)
++            root=trans(q+Z*(r*.92f))*rz(-f.angle)*rx(f.roll)*trans(-Z*(r*.92f));
+         else if(f.kind==LegPiece){
+             int index=int(&f-food.data());
+             if(loosePost(index)){
+@@ -496,7 +434,6 @@
+     for(const auto& d:debris){
+         float u=d.age/d.ttl;
+         float k=d.size*(1-smooth(.73f,1.f,u));
+-        if(k>.001f&&d.type>=EffectTotal&&marketChip(l,m,d,k))continue;
+         if(d.mesh>=0&&k>.001f){
+             float t=d.stopped<0?d.age:d.stopped;
+             float settle=d.stopped<0?0:smooth(.0f,.123f,d.age-d.stopped);
+--- a/Game/Hamper.cpp
++++ b/Game/Hamper.cpp
+@@ -5,34 +5,10 @@
+     Mat paper(0xffedb5),ink(0x176058),straw(0xf5c770),rind(0xb83711),pulp(0xff7509);
+     hamper=model([&]{
+         for(int s:{-1,1})for(int d:{-1,1}){
+-            block(v(s*.281,d*.187,.183),v(.026,.041,.366),beam.rotUV(),.0033);
+-            block(v(s*.281,d*.187,.364),v(.022,.037,.013),timber.tint(1.12f),.002f);
++            block(v(s*.266,d*.184,.183),v(.056,.053,.366),beam.rotUV(),.0033);
++            block(v(s*.266,d*.184,.364),v(.052,.049,.013),timber.tint(1.12f),.002f);
+         }
+         for(int i=-1;i<=1;i++)block(v(0,i*.135,.021),v(.609,.128,.032),timber,.0014);
+-        // Losing the front slats opens a clear view into the box. The remaining
+-        // oranges sit on a raised rack between the four corner stiles.
+-        for(int d:{-1,1})
+-            block(v(0,d*.166f,.255f),v(.574f,.040f,.024f),beam.tint(.79f));
+-        const Mat mat(0xc9924a,Straw,.127f,.89f);
+-        Basket packing;
+-        const M inv=simd_inverse(packing.poseOnStreet());
+-        for(int i=0;i<15;i++){
+-            V source=packing.centerOfFruit(i),cell=pt(inv,source);
+-            if(i<5)block(v(cell.x,0,.274f),v(.091f,.342f,.014f),timber.rotUV().tint(.86f));
+-            // Fit each woven pad to the peel once at build time. Slots have
+-            // different heights and the fruit stands upright on a sloped road.
+-            M fruit=inv*pose(source,1.04*i);
+-            const auto& mesh=meshes[pickups[i%3==1?Tangerine:BigOrange]];
+-            float top=cell.z;
+-            for(uint32_t k=mesh.start;k<mesh.start+mesh.count;k++){
+-                const auto& p=vertices[indices[k]].p;
+-                top=std::min(top,pt(fruit,v(p.x,p.y,p.z)).z);
+-            }
+-            // Leave 0.15 mm for the mirrored crate's matrix rounding.
+-            const float h=top-.2811f;
+-            block(v(cell.x,cell.y,.281f+h*.5f),v(.086f,.104f,h),
+-                  mat.tint(.89f+.055f*(i%3)).pan(i*.127f,i*.231f));
+-        }
+     });
+     for(int k=0;k<2;k++)hoop[k]=model([&]{
+         float w=k?.416f:.622f;
+@@ -272,13 +248,8 @@
+             s.scenery.add(scene->slurry,trans(a+Z*.043f)*rx(descent(a.y))*rz(-b.side*.891f)*scale(.654f));
+             continue;
+         }
+-        float age=.231f-b.shake;
+-        float swing=b.shake*.242f*sinf(b.shake*37.f)*smooth(0,.023f,age);
+-        M home=b.poseOnStreet();
+-        M base=home*ry(swing)*rz(-swing);
+-        // A single short hop, then keep the fruit in its seat until released.
+-        M shake=b.shake>0?base*simd_inverse(home):matrix_identity_float4x4;
+-        float hop=std::max(0.f,age*(.84f-4.905f*age));
++        float swing=b.shake*.242f*sinf(b.shake*37.f);
++        M base=b.poseOnStreet()*ry(swing)*rz(-swing);
+         s.moving.add(scene->hamper,base);
+         for(int i=0;i<12;i++){
+             if(b.removed(i))continue;
+@@ -288,12 +259,9 @@
+         }
+         for(int i=0;i<15;i++){
+             if(b.removed(i+12))continue;
+-            M item=pose(b.centerOfFruit(i),1.04*i);
+-            if(b.shake>0){
+-                item=shake*item;
+-                item.columns[3].z+=hop*(.70f+.30f*sinf(i+.792f));
+-            }
+-            s.moving.add(scene->pickups[i%3==1?Tangerine:BigOrange],item);
++            V q=b.centerOfFruit(i);
++            q.z+=fabsf(swing)*(.92f+.57f*sinf(i+.792f));
++            s.moving.add(scene->pickups[i%3==1?Tangerine:BigOrange],pose(q,1.04*i));
+         }
+         if(len2(a-p)<16.f)for(int k=-1;k<=1;k++)s.contact(pt(base,X*(k*.197f)),.401f);
+     }
+--- a/Game/Land.cpp
++++ b/Game/Land.cpp
+@@ -121,12 +121,7 @@
+             }else edge(x-4.55f,y-4.27f,x+4.55f,y+(row>=10?3.42f:4.28f),-.008f,((row+col)%6==0?turf:stoneSt).tint(g.rnd(.87,1.01)));
+         }
+         for(auto& s:sites)if(s.kind==K::Tree&&s.base.y<17){
+-            V q=s.base;
+-            // The tree outside the studio stands in the road. Start its
+-            // bed at the grade break, 1.5 mm above Street's wearing course.
+-            if(treeID[0]>=0 && &s==&sites[treeID[0]])
+-                edge(q.x-.43f,1.1f,q.x+.45f,q.y+.491f,.0005f,earth);
+-            else edge(q.x-.43f,q.y-.49f,q.x+.45f,q.y+.491f,.118f,earth);
++            V q=s.base;edge(q.x-.43f,q.y-.49f,q.x+.45f,q.y+.491f,.118f,earth);
+         }
+         edge(-14,-5.89,14,-.005,-.019f,cobbles);
+         for(float side:{-1.f,1.f}){
+--- a/Game/ReceiverArt.cpp
++++ b/Game/ReceiverArt.cpp
+@@ -229,49 +229,11 @@
+                     quad(label(r-.131f,z),label(r,z),label(r+.116f,z+.01f),label(r-.015f,z+.01f),ink);
+                 }
+             }else if(i==1){
+-                // Seat the coil inside the old end caps, clear of the lining and lead.
+-                // Carry the wire between the two packs on the back of the paper sleeve.
+-                constexpr int steps=22,around=6;
+-                constexpr float radius=.0405f,pitch=.0096f,gap=.022f,span=.4f;
+-                rod(a+Z*.067f,a+Z*.265f,.037f,Mat(0x603723,Solid,1,.84f),steps);
+-                spin(a,{{.0365f,.186f},{.039f,.188f},{.039f,.205f},{.0365f,.207f}},
+-                     Mat(0xb28b59,Straw,.144f,.88f),steps);
+-                for(int j=0;j<=18*steps;j++){
+-                    float turn=float(j)/steps,theta=.5f*pi+tau*(j%steps)/steps;
+-                    float u=clamp((turn-11.8f)/span),rise=u*u*(3-2*u);
+-                    V radial=v(cosf(theta),sinf(theta)),tangent=crossp(Z,radial);
+-                    float slope=pitch+6*gap/span*u*(1-u);
+-                    V up=unit(Z*(radius*tau)-tangent*slope);
+-                    V p=a+radial*radius+Z*(.0695f+pitch*turn+gap*rise);
+-                    Mat copper(blend(0xbf6030,0x9e4526,rise),Solid,1,.48f,.53f);
+-                    uint32_t base=uint32_t(vertices.size());
+-                    for(int k=0;k<around;k++){
+-                        float t=tau*k/around;
+-                        V n=radial*cosf(t)+up*sinf(t);
+-                        vertex(p+n*.00445f,n,uv(turn,float(k)/around),copper,.86f+.14f*cosf(t));
+-                    }
+-                    if(j)for(int k=0;k<around;k++){
+-                        auto l=base+k,r=base+(k+1)%around;
+-                        quadI(l-around,l,r,r-around);
+-                    }
+-                }
+-                // Fold a saddle around the lead and seat both feet in the former.
+-                V high=a+v(.046f,0,.29f),low=a+v(.056f,-.048f,.14f);
+-                V seat=mix(high,low,.091f/.15f),axis=unit(high-low);
+-                V across=unit(crossp(axis,xy(seat-a)));
+-                at(basis(crossp(across,axis),across,axis,seat),[&]{
+-                    Mat strap(0x987249,WornSteel,.17f,.58f,.35f);
+-                    auto bend=[](int k,float r){
+-                        float t=pi*(clamp(k/6.f)-.5f);
+-                        return v(r*cosf(t)-(k<0||k>6?.0265f:0),r*sinf(t));
+-                    };
+-                    V h=Z*.0052f;
+-                    for(int k=-1;k<=6;k++){
+-                        V l=bend(k,.0058f),r=bend(k+1,.0058f),p=bend(k,.0031f),q=bend(k+1,.0031f);
+-                        quad(l-h,r-h,r+h,l+h,strap);quad(q-h,p-h,p+h,q+h,strap);
+-                        quad(l+h,r+h,q+h,p+h,strap);quad(p-h,q-h,r-h,l-h,strap);
+-                    }
+-                });
++                cyl(a+Z*.164,.045,.228,wire,19);
++                for(int k=0;k<24;k++){
++                    float z=.069f+k*.00825f;
++                    ring(a+Z*z,Z,.049,.0043,brass(k%3?0xd66627:0xbc5322),22,5);
++                }
+                 for(float z:{.064f,.27f})cyl(a+Z*z,.058,.022,trim,18,.004);
+                 line({a+Z*.274,a+Z*.29-X*s*.046,a+v(-.056*s,-.048,.14),a+v(-.02*s,-.146,.061)},.0036,brass(0xe7762d),6);
+             }else{
+--- a/Game/Waterfront.cpp
++++ b/Game/Waterfront.cpp
+@@ -42,65 +42,8 @@
+         block(mark+v(0,-.027,1.844),v(.764,.057,.591),iron,.014);
+         block(mark+v(0,-.057,1.844),v(.733,.011,.553),cream,.004);
+         letteringPanel(mark+v(0,-.064,1.98),X*.686,Z*.224,StopName,0x24594e);
+-        // A shop-cut 07 like the stencil on the shuttle, below the station name.
+-        const Mat enamel(0x17433d,Glaze,.36f,.53f),ink(0xffefb7,Glaze,.39f,.52f);
+-        const Mat collar(0x455047,WornSteel,.51f,.69f,.29f),brassNut=steel(0xc09254,.57f);
+-        block(mark+v(-.214f,-.0635f,1.718f),v(.256f,.0034f,.22f),red);
+-        const V face=mark-Y*.065f-Y*.002f; // height of the original raised marks
+-        auto stamp=[&](float u,float h){
+-            return face+v(-.214f+.151f*u,0,1.718f+.158f*h);
+-        };
+-        V rim[]={stamp(-.72f,-.33f),stamp(-.56f,-.5f),stamp(-.23f,-.5f),stamp(-.07f,-.33f),
+-                 stamp(-.07f,.33f),stamp(-.23f,.5f),stamp(-.56f,.5f),stamp(-.72f,.33f)};
+-        V hole[]={stamp(-.53f,-.25f),stamp(-.47f,-.32f),stamp(-.32f,-.32f),stamp(-.26f,-.25f),
+-                  stamp(-.26f,.25f),stamp(-.32f,.32f),stamp(-.47f,.32f),stamp(-.53f,.25f)};
+-        for(int i=0;i<8;i++){
+-            int j=(i+1)%8;
+-            quad(rim[i],rim[j],hole[j],hole[i],ink,-Y);
+-        }
+-        quad(stamp(.06f,.32f),stamp(.72f,.32f),stamp(.72f,.5f),stamp(.06f,.5f),ink,-Y);
+-        quad(stamp(.13f,-.5f),stamp(.35f,-.5f),stamp(.72f,.32f),stamp(.51f,.32f),ink,-Y);
+-
+-        // The coach pauses on each side of the road, with a turn at either end.
+-        // Paint the two directions separately. This side gets a red eyelet.
+-        auto map=[&](float x,float z){return mark+v(.148f+x,-.064f,1.718f+z);};
+-        for(float s:{-1.f,1.f}){
+-            V c=map(s*.117f,0);
+-            auto edge=[&](int i){float a=pi*(i/6.f-.5f);return s*(X*cosf(a)+Z*sinf(a));};
+-            for(int i=0;i<6;i++){
+-                V a=edge(i),d=edge(i+1);
+-                quad(c+a*.063f,c+d*.063f,c+d*.043f,c+a*.043f,enamel,-Y);
+-            }
+-            auto p=[&](float x,float z){return map(s*x,s*(.053f+z));};
+-            for(auto span:{uv(-.117f,-.094f),uv(.029f,.117f)})
+-                quad(p(span.x,-.010f),p(span.y,-.010f),p(span.y,.010f),p(span.x,.010f),enamel,-Y);
+-            tri(p(-.094f,.029f),p(-.094f,-.029f),p(-.044f,0),enamel,-Y);
+-            V stop=mark+v(.148f,-.0653f,1.718f+s*.053f);
+-            if(s<0)stop.y=face.y;
+-            auto ray=[&](int i){float a=(i%10)*tau/10;return X*cosf(a)+Z*sinf(a);};
+-            for(int i=0;i<10;i++){
+-                V a=ray(i),d=ray(i+1),u=stop+a*.015f,w=stop+d*.015f;
+-                V l=stop+a*(s<0?.040f:.032f),h=stop+d*(s<0?.040f:.032f);
+-                quad(l,h,w,u,s<0?red:enamel,-Y);
+-                if(s<0){
+-                    V seat=Y*.006f;
+-                    quad(l,l+seat,h+seat,h,red);
+-                    quad(u,w,w+seat,u+seat,red);
+-                    quad(l+seat,u+seat,w+seat,h+seat,red,Y);
+-                }
+-            }
+-        }
+-
+-        // Two folded straps across the back terminate in cast, banded sockets.
+-        for(float end:{-1.f,1.f}){
+-            V tie=mark+Z*(1.844f+end*.243f);
+-            block(tie+Y*.0025f,v(.486f,.008f,.046f),collar);
+-            for(float x:{-.202f,.202f})
+-                block(tie+v(x,.010f,0),v(.031f,.012f,.030f),brassNut);
+-            V neck=tie+Z*(end*.044f)-Y*.0175f;
+-            block(neck,v(.135f,.049f,.112f),collar,.008f);
+-            block(neck+Z*(end*.031f),v(.144f,.051f,.020f),brassNut);
+-        }
++        for(float x:{-.275f,-.143f,-.012f,.132f,.255f})
++            block(mark+v(x,-.065,1.719),v(.017,.004,.184),old);
+     });
+     link(K::Sign,road(2.74,19.34),v(.36,.27,2.98),a);
+     a=mark();
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -27,9 +27,8 @@
+             float variation=patina.rnd(.981f,1.024f);
+             slice=(slice+1+patina.integer(int(std::size(stock))-1))%std::size(stock);
+             V4 cut=stock[slice];
+-            // On Boards the full edge byte identifies these longitudinal floor strips.
+             Mat grain=Mat(blend(color,0x8f7968,.36f*dust),Boards,1,.65f-.097f*traffic+.08f*dust)
+-                      .tint(variation*cut.w).edge(1.f);
++                      .tint(variation*cut.w);
+             float height=std::min(cut.z-cut.y,(hi-lo)*patina.rnd(607,714));
+             float start=patina.rnd(cut.y,cut.z-height);
+             float width=patina.rnd(43,48)/pitch;
+@@ -336,50 +335,8 @@
+         block(v(x,0,1.91),v(.029,.047,1.658),col,.003);
+         for(float z:{.229f,.83f,2.318f}) {
+             rod(v(0,0,z-.074),v(0,0,z+.074),.012,raw,12,-1,true);
+-            // Fold the strap around the stile into the pin. The two lower
+-            // tongues land on the rails; leave the glass above them clear.
+-            bool repair=side<0&&z<.3f;
+-            Mat iron(repair?0x695042:0x896645,WornSteel,.24f,.57f,.34f);
+-            Mat edge(0xb18b5a,WornSteel,.24f,.49f,.42f);
+-            auto p=[&](float u,float depth,float h){return v(-side*u,-depth,z+h);};
+-            auto panel=[&](V a,V b,V c,V d,Mat m){
+-                if(side<0)quad(a,b,c,d,m);else quad(d,c,b,a,m);
+-            };
+-            using Section=std::array<V,4>;
+-            auto fold=[&](float u,float y,float inner,float back,float low,float high){
+-                return Section{p(u,y,low),p(u,y,high),p(inner,back,high),p(inner,back,low)};
+-            };
+-            Section last=fold(-.0018f,.009f,.004f,.009f,-.021f,.021f);
+-            auto carry=[&](Section next){
+-                for(int i=0;i<4;i++){
+-                    int j=(i+1)%4;
+-                    panel(last[i],next[i],next[j],last[j],i==1?edge:i==3?iron.tint(.67f):iron);
+-                }
+-                last=next;
+-            };
+-            auto leaf=[&](float x,float h,float r){carry(fold(x,.049f,x,.0415f,h-r,h+r));};
+-            carry(fold(-.0045f,.039f,.002f,.039f,-.025f,.025f));
+-            carry(fold(.003f,.049f,.007f,.0415f,-.028f,.028f));
+-            leaf(.044f,0,.028f);
+-            auto screw=[&](float x,float h,float slot,Mat m){
+-                at(trans(p(x,.049f,h))*rx(pi/2)*rz(slot),[&]{
+-                    spin(O,{{.0068f,-.0006f},{.0054f,.002f}},m,8);
+-                    V c=Z*.002f;
+-                    for(int i=0;i<8;i++)
+-                        tri(c,c+across(-i*tau/8)*.0054f,c+across(-(i+1)*tau/8)*.0054f,m,Z);
+-                    block(c,v(.008f,.00182f,.0008f),Mat(0x412f24));
+-                });
+-            };
+-            Mat head=steel(0xc89961,.57f);
+-            screw(.026f,-.013f,-.42f*side,head);
+-            screw(.027f,.013f,.81f*side,head);
+-            if(z<1.f){
+-                float h=(z<.3f?.257f:.853f)-z;
+-                float end=repair?.181f:z<.3f?.147f:.117f;
+-                leaf(.076f,h,.013f);leaf(end-.009f,h,.012f);leaf(end,h,.004f);
+-                screw(end-.023f,h,repair?1.38f:.18f,repair?raw:head);
+-            }else leaf(.052f,0,.019f);
+-            panel(last[0],last[3],last[2],last[1],edge);
++            block(v(-side*.041,-.045,z),v(.078,.011,.056),steel(0x856240),.002);
++            for(int i:{1,-1})at(trans(v(-side*.043,-.051,z+i*.018))*rx(pi/2),[&]{bolts(O,.0047,brass());});
+         }
+         // Bridge the hinge barrels with a dark painted bead. Both ends
+         // finish inside the pins and turn with the right shutter.
+@@ -388,12 +345,8 @@
+         line({v(hand,-.046,.964),v(hand,-.095,.987),v(hand,-.095,1.084),v(hand,-.046,1.114)},.0106,brass(0xb98751),10);
+         for(float z:{.926f,1.094f})at(trans(v(hand,-.054,z))*rx(pi/2),[&]{bolts(O,.0051,brass());});
+         for(int k=0;k<4;k++){
+-            // A shallow joint runs into both rails. Bury the two outer
+-            // edges in the panel so no daylight shows at grazing angles.
+-            V p=v(-side*(k+.75f)*.11f,-.0274f,.271f),h=Z*.568f;
+-            V a=p+v(-.0021f,.0011f),b=p+v(.0013f,.0011f);
+-            quad(a,p,p+h,a+h,Mat(0x2a352d));
+-            quad(p,b,b+h,p+h,Mat(0x70543a));
++            float xx=-side*(k+.75f)*.11;
++            block(v(xx,-.029,.548),v(.0023,.0014,.498),wood(0x34271b));
+         }
+         Random flecks{unsigned(side+411)};
+         for(int j=0;j<146;j++){

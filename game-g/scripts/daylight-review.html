@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>雪后晴天 · 东北人家实机对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d171c;color:#f4f2e9;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,a{cursor:pointer;color:inherit;font:inherit}button{border:0;background:none;padding:0}a{text-decoration:none}button:hover{color:#fff}button:focus-visible,a:focus-visible{outline:2px solid #f2c790;outline-offset:4px}
+main{width:min(1480px,92vw,164vh);margin:auto;padding:clamp(18px,3.7vh,52px) 0 36px}
+header,section,footer,.choose,.mode,header div{display:flex;align-items:center}header,section,footer{justify-content:space-between;gap:20px}
+header{padding-bottom:18px;border-bottom:1px solid #ffffff29;margin-bottom:21px}
+header div{gap:14px}.seal{font:700 23px/39px 'Songti SC',serif;background:#a13728;color:#fff6e7;display:inline-block;width:39px;height:39px;outline:1px solid #efd0a793;outline-offset:-4px;text-align:center;border-radius:5px}
+h1,h2,p{margin:0}h1{font:700 25px/1.2 'Songti SC','STSong',serif;letter-spacing:3px}header small{display:block;color:#a5b8bf;letter-spacing:.2em;font-size:11px;margin-top:4px}header p{font-size:13px;color:#adc2c8}
+.layout{display:grid;grid-template-columns:1fr clamp(202px,17vw,271px);gap:clamp(16px,2.3vw,38px)}
+article{min-width:0}.scene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:1280/766;background:#1b2c33;touch-action:pan-y;border-radius:5px;--cut:37%;user-select:none;-webkit-user-select:none}
+.scene:focus-within{outline:2px solid #e6b67f;outline-offset:4px}
+.scene img,.scene input{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.scene img{pointer-events:none;-webkit-user-drag:none}
+#past{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.scene input{padding:0;margin:0;opacity:0;cursor:ew-resize;z-index:5;touch-action:pan-y}
+.grip{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:white;transform:translateX(-50%);box-shadow:0 0 6px #081115b8;pointer-events:none}
+.grip b{font:700 25px/43px Arial;text-align:center;border:1px solid white;border-radius:50%;background:#0b1d27e0;position:absolute;top:50%;left:50%;width:46px;height:46px;transform:translate(-50%,-50%);box-shadow:0 5px 22px #0004;letter-spacing:3px;padding-left:3px}
+.badge{position:absolute;top:15px;padding:4px 12px;color:#fff;letter-spacing:.13em;background:#0c1b23c9;border-radius:4px;font-size:13px;box-shadow:0 2px 16px #00111a33}
+.before{left:15px}.after{right:15px;background:#913726e6}section{padding:14px 0;border-bottom:1px solid #ffffff24}
+.choose{gap:12px;font-size:12px;color:#97adb7;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.choose button{font:22px/28px Arial;width:32px;border-radius:4px;background:#1e3039;line-height:32px;color:#e0ebf1}
+.mode{gap:3px;background:#192830;padding:3px;border-radius:5px}.mode button{padding:5px 16px;border-radius:3px;font-size:13px;color:#b1c1c8}.mode button[aria-pressed=true]{background:#384d57;color:#fff}
+nav{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));gap:8px}nav button{position:relative;display:flex;gap:13px;align-items:center;padding:7px 11px;border:1px solid #ffffff09;background:#15232a;text-align:left;border-radius:5px}
+nav button img{width:39%;max-width:94px;aspect-ratio:4/3;object-fit:cover;border-radius:2px}
+nav button:hover{background:#253740}nav button[aria-current=true]{border-color:#c9905e;background:#372d27}
+nav b,nav small{display:block}nav b{font-size:14px;white-space:nowrap}nav small{font-size:12px;color:#9cb1bb;line-height:1.9}
+nav button[aria-current=true] small,.where{color:#eec098}
+footer{align-items:center;padding-top:18px}h2{font-size:20px;letter-spacing:.05em;font-weight:630}footer p{max-width:720px;color:#bed0d7;margin-top:4px;font-size:14px;line-height:1.8}.where{font-size:14px;font-weight:500;margin-right:14px}
+#play{padding:10px 16px;white-space:nowrap;border-radius:4px;background:#f4ce9d;color:#262420;font-weight:600;font-size:14px;align-self:flex-start}#play:hover{background:#ffdfb5}
+.note{color:#94aab2;font-size:12px;padding-top:20px}
+@media(max-width:980px){main{width:min(95vw,130vh)}.layout{display:flex;flex-direction:column;gap:15px}nav{display:flex;overflow:auto;padding:4px;gap:8px;scroll-snap-type:x proximity}nav button{flex:none;padding:6px 8px;gap:9px;scroll-snap-align:center}nav button img{width:69px}nav b{font-size:13px}.note{padding-top:12px}}
+@media(max-width:660px){main{width:94vw;padding-top:15px}header{padding-bottom:12px;margin-bottom:14px;gap:5px}header div{gap:9px}h1{font-size:20px}.seal{width:32px;height:32px;font-size:19px;line-height:32px}header small{letter-spacing:.1em}header p{max-width:102px;font-size:11px;text-align:right}.scene .badge{font-size:11px;top:8px;padding:3px 7px}.before{left:8px}.after{right:8px}.grip b{width:34px;height:34px;font-size:19px;line-height:30px}.choose{gap:7px}.choose button{width:26px;line-height:28px}section{padding:9px 0;gap:5px}.mode button{padding:5px 9px;font-size:12px}footer{padding-top:13px;flex-wrap:wrap;gap:12px}footer p{font-size:13px}h2{font-size:18px}#play{padding:6px 13px;font-size:13px}nav button img{width:56px}nav button{padding:6px 8px;gap:8px}}
+@media(orientation:landscape) and (max-height:510px) and (min-width:560px){
+  main{width:min(96vw,calc(167vh + 16px));padding-top:7px}
+  header{margin-bottom:8px;padding-bottom:6px}header div{gap:9px}header p{font-size:11px;line-height:1.3}
+  header small{display:inline;font-size:11px;letter-spacing:.09em;margin-left:12px}h1{display:inline;font-size:19px}
+  .seal{font-size:17px;width:28px;height:28px;line-height:28px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 178px;gap:12px}
+  nav{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;max-height:calc(100vh - 55px);padding:0;gap:5px}
+  nav button{padding:5px 7px;gap:8px}nav button img{width:54px}nav b{font-size:13px}
+  section{padding:7px 0;gap:5px}.mode button{padding:4px 8px;font-size:12px}
+  .choose{gap:5px}.choose button{width:25px;line-height:28px}
+  .badge{top:9px;padding:3px 7px;font-size:11px}.grip b{width:34px;height:34px;font-size:20px;line-height:30px}
+  footer{padding-top:10px;align-items:start}footer p{font-size:13px}h2{font-size:18px}
+  #play{padding:6px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><span class="seal">辽</span><div style="display:block"><h1>东北人家</h1><small>雪后晴天　/　实机对比</small></div></div><p>拖动分界线查看细节<br>用左右箭头切换场景</p></header>
+<div class="layout">
+<article>
+<div class="scene" id="photo">
+<img id="now" alt="晴天版"><img id="past" alt="更新前">
+<span class="badge before">更新前</span><span class="badge after">晴天版</span>
+<div class="grip" aria-hidden="true"><b>‹›</b></div>
+<input id="split" type="range" min="0" max="100" value="37" aria-label="更新前画面占比，左右键调节">
+</div>
+<section>
+<div class="choose">
+<button id="prev" aria-label="上一个场景">‹</button><span id="count"></span><button id="next" aria-label="下一个场景">›</button>
+</div>
+<div class="mode" role="group" aria-label="切换画面"><button id="old">更新前</button><button id="both">对比</button><button id="new">晴天版</button></div>
+</section>
+<footer><div aria-live="polite"><h2><span class="where" id="place"></span><span id="title"></span></h2><p id="caption"></p></div><a id="play" target="_blank" rel="noopener noreferrer">去这里试玩　↗</a></footer>
+</article>
+<nav id="list" aria-label="场景"></nav>
+</div>
+<p class="note">两侧均取自游戏实机，相同机位，已隐藏操作界面。飞散的碎片和人物动作会随模拟变化。图片可离线查看，试玩按钮打开公网游戏。</p>
+</main>
+<script>
+const rows=/* pictures */[]
+const get=id=>document.getElementById(id)
+const slider=get('split'),box=get('photo')
+let at=0,lastSplit=37
+const format=n=>('0'+n).slice(-2)
+function compare(cut){
+  cut=Math.max(0,Math.min(100,Math.round(cut)))
+  slider.value=cut
+  box.style.setProperty('--cut',cut+'%')
+  slider.setAttribute('aria-valuetext','更新前占 '+cut+'%，晴天版占 '+(100-cut)+'%')
+  const mode=cut===100?'old':cut===0?'new':'both'
+  if(cut>4&&cut<96)lastSplit=cut
+  document.querySelector('.before').hidden=cut<18
+  document.querySelector('.after').hidden=cut>82
+  document.querySelector('.grip').hidden=mode!=='both'
+  for(const id of ['old','both','new'])get(id).setAttribute('aria-pressed',id===mode)
+}
+function choose(n){
+  at=(n+rows.length)%rows.length
+  const item=rows[at]
+  get('past').src=item.a
+  get('now').src=item.b
+  get('place').textContent=item.where
+  get('title').textContent=item.title
+  get('caption').textContent=item.caption
+  get('count').textContent=format(at+1)+' / '+format(rows.length)
+  get('play').href='https://dongbei-liaoning.pages.dev/?try=county&spot='+item.spot
+  const nav=get('list')
+  for(const [i,e] of [...nav.children].entries())e.setAttribute('aria-current',i===at)
+  const btn=nav.children[at]
+  if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=btn.offsetLeft-nav.offsetLeft-(nav.clientWidth-btn.offsetWidth)/2
+  if(nav.scrollHeight>nav.clientHeight)nav.scrollTop=btn.offsetTop-nav.offsetTop-(nav.clientHeight-btn.offsetHeight)/2
+}
+for(const [i,a] of rows.entries()){
+  const pick=document.createElement('button')
+  pick.innerHTML='<img alt=""><span><small></small><b></b></span>'
+  pick.querySelector('img').src=a.b
+  pick.querySelector('small').textContent=a.where
+  pick.querySelector('b').textContent=a.title
+  pick.onclick=()=>choose(i)
+  get('list').appendChild(pick)
+}
+get('prev').onclick=()=>choose(at-1)
+get('next').onclick=()=>choose(at+1)
+get('both').onclick=()=>compare(lastSplit)
+get('new').onclick=()=>compare(0)
+get('old').onclick=()=>compare(100)
+slider.oninput=()=>compare(+slider.value)
+const drag=e=>{const b=box.getBoundingClientRect();compare(100*(e.clientX-b.left)/b.width)}
+slider.onpointerdown=e=>{
+  if(e.button!==0)return
+  e.preventDefault()
+  slider.focus({preventScroll:true})
+  slider.setPointerCapture(e.pointerId);drag(e)
+}
+slider.onpointermove=e=>{if(slider.hasPointerCapture(e.pointerId))drag(e)}
+document.onkeydown=e=>{
+  if(e.target===slider||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();choose(at+(e.key==='ArrowLeft'?-1:1))}
+}
+choose(0);compare(37)
+</script>
+</body></html>

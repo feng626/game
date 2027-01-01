@@ -1,0 +1,75 @@
+--- a/Game/GroveArt.cpp
++++ b/Game/GroveArt.cpp
+@@ -34,9 +34,49 @@
+             }
+         });
+     }
++    // Continuous lacquered skin. Keep the dark inner jaw, lid and
++    // sealing strips on the same shell, without stacked interior faces.
++    struct Lip {float x,front,back,z;Mat surface;};
++    auto casework=[&](std::initializer_list<Lip> wall,Mat top){
++        auto radial=[](int i){
++            float a=((i/3)*2+i%3)*pi*.25f;
++            return v(cosf(a),sinf(a));
++        };
++        auto corner=[&](const Lip& q,int i){
++            int k=i/3;
++            constexpr float radius=.068f;
++            float x=(k==0||k==3)?q.x-radius:radius-q.x;
++            float y=k<2?q.front-radius:radius-q.back;
++            return v(x,y,q.z)+radial(i)*radius;
++        };
++        auto cap=[&](const Lip& q,V n,Mat mat){
++            for(int i=0;i<12;i++){
++                V p=corner(q,i);
++                auto a=b.vertex(p,n,b.flat(p,n),mat);
++                if(i>1){if(n.z<0)b.triI(a-i,a,a-1);else b.triI(a-i,a-1,a);}
++            }
++        };
++        cap(*wall.begin(),-Z,wall.begin()->surface);
++        for(auto next=wall.begin()+1;next!=wall.end();++next){
++            auto& q=*(next-1);
++            V previous=corner(q,0);
++            float u=0;
++            for(int i=0;i<=12;i++){
++                int j=i%12;
++                V p=corner(q,j),d=corner(*next,j),out=radial(j);
++                V n=unit(out*(d.z-p.z)-Z*dotp(out,d-p));
++                u+=len(p-previous);previous=p;
++                auto a=b.vertex(p,n,uv(u,-p.z),next->surface);
++                b.vertex(d,n,uv(u,-d.z),next->surface);
++                if(i)b.quadI(a-2,a,a+1,a-1);
++            }
++        }
++        cap(*(wall.end()-1),Z,top);
++    };
+     if(!upper){
+-        b.shell(Z*.082f,v(.935f,.631f,.156f),.096f,.019f,jade,3);
+-        b.block(v(0,.036f,.163f),v(.852f,.568f,.049f),mouth,.021f);
++        casework({{.442f,.296f,.296f,.004f,jade},{.4675f,.3155f,.3155f,.025f,jade},
++                  {.4675f,.3155f,.3155f,.141f,jade},{.449f,.309f,.296f,.160f,jade},
++                  {.426f,.317f,.248f,.173f,mouth},{.406f,.3f,.227f,.1875f,mouth}},mouth);
+         b.shell(v(0,.291f,.138f),v(.817f,.205f,.085f),.077f,.016f,rim,2);
+         b.ball(v(0,.162f,.183f),v(.187f,.131f,.024f),lacquer(0xc25a44,.53f),12,5);
+         b.block(v(0,-.206f,.222f),v(.636f,.084f,.101f),mouth);
+@@ -50,7 +90,10 @@
+     }
+     // A red cap and an inset enamel gate. Two cream water crests are
+     // inlaid across the width of the recessed back panel.
+-    b.block(v(0,.016f,.406f),v(.924f,.60f,.231f),jade,.041f);
++    casework({{.404f,.329f,.207f,.283f,mouth},{.422f,.343f,.221f,.300f,mouth},
++              {.462f,.316f,.284f,.339f,jade},{.462f,.316f,.284f,.484f,jade},
++              {.445f,.30f,.265f,.500f,jade},{.496f,.326f,.326f,.524f,rim},
++              {.496f,.326f,.326f,.567f,rim},{.472f,.303f,.303f,.5895f,rim}},rim);
+     b.block(v(0,-.281f,.409f),v(.754f,.048f,.17f),paint(0x204748,.71f),.016f);
+     for(int i=0;i<16;i++){
+         auto wave=[](int k){return v((k-8)*.042f,-.306f,.406f+.033f*cosf(k*pi*.25f));};
+@@ -58,8 +101,6 @@
+         b.quad(a-h,d-h,d,a,Mat(0x83c6b4,Glaze,1,.65f),-Y);
+         b.quad(a,d,d+h*.55f,a+h*.55f,ivory,-Y);
+     }
+-    b.block(v(0,0,.545f),v(.991f,.651f,.089f),rim,.023f);
+-    b.block(v(0,.061f,.302f),v(.844f,.563f,.038f),mouth,.017f);
+     b.shell(v(0,.298f,.342f),v(.819f,.215f,.085f),.088f,.018f,rim,2);
+     for(float s:{-1.f,1.f}){
+         b.rod(gatePin+X*(.265f*s),v(.265f*s,-.236f,.362f),.046f,gold,8);

@@ -1,0 +1,30 @@
+--- a/MacPlayer/Renderer.mm
++++ b/MacPlayer/Renderer.mm
+@@ -472,13 +472,26 @@
+ // A shadow is confined to a cylinder of radius r and half-height at most r.
+ static int visibleContacts(Frame& f,const Shot& shot){
+     static_assert(Shot::maxContacts==std::extent_v<decltype(Frame::blob)>);
+-    if(shot.shadows.empty())return 0;
++    const bool dust=f.biteLight.x+f.biteLight.y>0.f;
++    if(shot.shadows.empty()&&!dust)return 0;
+     auto m=simd_transpose(f.camera);
+     V4 z=m.columns[3],x=m.columns[0],y=m.columns[1];
+     V4 planes[]={z+x,z-x,z+y,z-y,z,w4(O,std::max(19.f,shot.length*4.91f))-z};
+     float reach[6];
+     for(int k=0;k<6;++k)
+         reach[k]=simd_length(planes[k].xy)+fabsf(planes[k].z);
++    // A turn can leave both clouds in front of the eye but off screen.
++    // Their ellipsoids fit the same conservative cylinder as a contact.
++    // The sixth plane limits floor shadows only, never airborne dust.
++    if(dust)for(int i=0;i<2;i++){
++        if(f.biteLight[i]<=0.f)continue;
++        V4 center=w4(f.biteAir[i].xyz,1.f);
++        float r=f.biteAir[i].w+.003f;
++        for(int k=0;k<5;k++)if(simd_dot(planes[k],center)<-r*reach[k]){
++            f.biteLight[i]=0.f;
++            break;
++        }
++    }
+     int count=0;
+     for(auto item:shot.shadows){
+         float r=std::max(item.w,.002f)+.003f;

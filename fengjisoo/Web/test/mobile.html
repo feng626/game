@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><title>一口老街 · 窄屏和音效检查</title>
+<style>body{margin:0;background:#153236;color:#fff8d2;font:16px system-ui;display:flex;flex-wrap:wrap;gap:15px}iframe{border:0;flex:none}pre{font:16px/1.8 system-ui;max-width:380px;white-space:pre-wrap}button{margin:.3em;padding:.7em 1em}</style></head>
+<body>
+<iframe id="game" title="网页试玩" width="390" height="745" src="./"></iframe>
+<main><h2>本机试玩窗口检查</h2><button id="h">横屏</button><button id="v">竖屏</button>
+<button id="t">切换触控</button><pre id="details">加载中</pre></main>
+<script>
+const frame=document.getElementById('game')
+document.getElementById('h').onclick=()=>{frame.width=844;frame.height=390}
+document.getElementById('v').onclick=()=>{frame.width=390;frame.height=745}
+document.getElementById('t').onclick=()=>{const app=frame.contentWindow.streetTest;app.setting('touch',!app.pref.touch)}
+setInterval(()=>{
+  const a=frame.contentWindow.streetTest
+  if(!a?.ready)return
+  const g=a.game,s=g.state
+  const p=a.picture
+  const bits=['画面 '+a.backend+' '+p.width+' × '+p.height,'音频线程 '+(a.audio.enabled?'开启':'未激活')+'   '+(a.audio.context?.state||''),'已解码 '+a.audio.loaded+' / 52','音频错误 '+(a.audio.error?.message||'无'),'AO '+g.ao+'，精细材质 '+a.renderer.high,'存储 '+a.saves.status,'场景 '+a.view+'，触控 '+a.isTouch,'已吞 '+s[2]+' 件　现有断面 '+g.packet[31]]
+  document.getElementById('details').textContent=bits.join('\n')
+},400)
+</script></body></html>

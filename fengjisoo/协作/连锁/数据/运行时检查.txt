@@ -1,0 +1,36 @@
+Checking .work/san/TestPlay
+Pass: four routes, two round trips, four held key variations, gate check.
+Checking .work/san/Expedition
+Pass: 13 saves from 2.0, including after the bridge.
+Finished 4/4 long expeditions.
+Checking .work/san/Archive
+Pass: 206 round trips from shop to whale, plus 1030 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 163.04s, 2511 meals, 207 buildings, 3 keys, 2 baskets, 36 achievements
+Checking .work/san/Stress
+Stress passed. 414315 random steps starting from 31 stages, 248 reloads, peak 5558 objects per shot, 52 tracks, 3712000 stereo frames, peak 0.848.
+Checking .work/san/Yard
+Pass: 35 different saves from 3.0, including new and finished runs.
+Pass: all 19 domino starts ring the gong.
+Pass: 4/4 courtyard expeditions
+Checking .work/san/Fractures
+Pass: 2657 destructible objects in 118 categories, 26217 cells, 27295 draws. Largest 香樟树 with 394 parts. 107 direction tests with distinct removals.
+Checking .work/san/Challenges
+Pass: 12 courses x2, clock, record and isolated save.
+Checking .work/san/Season
+Pass: three 4.0 checkpoints, upgraded and saved.
+Completed 14/14 new-game paths.
+Checking .work/san/Trail
+River trip PASS. 744 meals 15 buildings 58 forms. 225.07s. 960 saves. Basket 7
+Checking .work/san/Sightline
+Sightline PASS. 13502 viewpoints, 97 near cutaways, 6 radio crossings, 0 blocked.
+Checking .work/san/Finish
+Finish checks passed
+Checking .work/san/Century
+Century PASS: 553 exact reloads, 120 invalid states rejected without side effects
+Checking .work/san/Eaves
+Dust: 75 floor contacts, 161 active lobes sampled, 12 early removals, calm and expiry checks
+Physical clicks: 137 single presses at 120 Hz, 20 queued (peak 33.3 ms), 47 on open stroke, 137 catches, 0 misses, 12 resets
+Same clicks with 108 ms default buffer: 127 catches, vs 137 with falling contact buffer
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+Pass: 206 round trips from shop to whale, plus 1030 invalid or incomplete files. 108739 bytes at the whale
+Pass: 108/108 forms verified at 248.43s, 1507 meals, 99 buildings, 3 keys, 2 baskets, 36 achievements

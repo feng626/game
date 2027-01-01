@@ -1,0 +1,111 @@
+--- /dev/null
++++ b/Game/SwallowSpring.hpp
+@@ -0,0 +1,7 @@
++#pragma once
++#include "Play.hpp"
++
++namespace alley {
++// Use the returned cab frame for everything clamped to the toy's roof.
++M drawSprungToy(const Game& game,Draws& list,M axle,float bite);
++}
+--- a/Game/Ratchet.cpp
++++ b/Game/Ratchet.cpp
+@@ -1,4 +1,5 @@
+ #include "Play.hpp"
++#include "SwallowSpring.hpp"
+ namespace alley {
+ namespace {
+ constexpr V casePin{0,-.115f,.032f},coachPin{0,-.169f,.0589f};
+@@ -152,20 +153,57 @@
+     float a=awake?.046f+.456f*bite:0.f;
+     return root*trans(coachPin)*rx(a)*trans(-coachPin);
+ }
+-void Models::drawBus(Draws& list,M root,float turn,float spinAngle,float bite,bool awake)const{
+-    M cab=toyCab(root,bite,awake);
+-    list.add(lowerCoach,root);
+-    list.add(bus,cab);
+-    list.add(grill,root*trans(v(0,.113,.043))*rx(-bite*.089f)*trans(v(0,-.113,-.043)));
+-    if(awake){
+-        list.add(busTongue,root);list.add(upperBite,cab);list.add(lowerBite,root);
+-        M local=toyCab(matrix_identity_float4x4,bite);
++namespace {
++struct SwallowSpring {
++    float load=0,release=0;
++};
++
++// A crunch settles about .112 jaw seconds after food is collected.
++// Start the return after the .164 snap. No spring on an empty bite,
++// a departing shell, or the toy falling off the stool.
++SwallowSpring afterCrunch(const Game& g,Body which,float opening){
++    const float stamp=g.intake.settle;
++    if(g.relaxed||g.body!=which||stamp<0.f||
++       stamp<std::max(g.shellChange,g.morphed)+.21f)return {};
++    float age=(g.time-stamp)*g.jawTempo();
++    if(age<=.055f||age>=.212f)return {};
++    float weight=1.f-smooth(.029f,.187f,opening);
++    if(g.intake.age>=0)weight*=1.f-smooth(0,.041f,g.intake.age);
++    float load=smooth(.055f,.094f,age)*(1.f-smooth(.094f,.146f,age));
++    float release=smooth(.094f,.148f,age)*(1.f-smooth(.148f,.212f,age));
++    return {weight*load,weight*release};
++}
++
++// Upper and lower jaws share a sprung chassis. The axles stay put.
++M coachBody(const Models& m,Draws& list,M chassis,float bite,bool awake){
++    M cab=Models::toyCab(chassis,bite,awake);
++    list.add(m.lowerCoach,chassis);
++    list.add(m.bus,cab);
++    list.add(m.grill,chassis*trans(v(0,.113,.043))*rx(-bite*.089f)*trans(v(0,-.113,-.043)));
++    if(awake){
++        list.add(m.busTongue,chassis);list.add(m.upperBite,cab);list.add(m.lowerBite,chassis);
++        M local=Models::toyCab(matrix_identity_float4x4,bite);
+         for(int sign:{-1,1})
+-            connect(list,root,v(sign*.074f,-.067f,.046f),pt(local,v(sign*.074f,-.074f,.074f)),.00371f);
++            m.connect(list,chassis,v(sign*.074f,-.067f,.046f),pt(local,v(sign*.074f,-.074f,.074f)),.00371f);
+     }
++    return cab;
++}
++}
++void Models::drawBus(Draws& list,M root,float turn,float spinAngle,float bite,bool awake)const{
++    coachBody(*this,list,root,bite,awake);
+     wheels(list,root,turn,spinAngle);
+ }
++M drawSprungToy(const Game& game,Draws& list,M axle,float bite){
++    const Models& m=*game.scene;
++    auto spring=afterCrunch(game,Body::Toy,bite);
++    float pitch=.0159f*(spring.release-.91f*spring.load);
++    M chassis=axle;
++    if(pitch!=0.f)chassis=axle*trans(Z*baseZ)*rx(pitch)*trans(-Z*baseZ);
++    M roof=coachBody(m,list,chassis,bite,true);
++    m.wheels(list,axle,game.steer,game.wheelSpin);
++    return roof;
+ }
++}
+ namespace alley {
+ float Game::windDial()const{
+     float hot=hotBite();
+@@ -259,14 +297,23 @@
+         float smaller=smooth(.578f,.743f,u)*(1.f-smooth(.846f,.951f,u));
+         b=std::max(b,.462f*nip+.256f*smaller);
+     }
++    auto spring=afterCrunch(*this,Body::Case,b);
+     float open=.076f+.013f*sinf(time*2.41f)+(.49f+.037f*hotBite())*b-.043f*flex;
++    open+=.027f*spring.release;
+     M local=trans(casePin)*rx(open)*trans(-casePin);
+     M cover=a*local;
+     l.add(m.bottom,a);
+-    l.add(m.tongue,a*trans(v(0,.006f*b,.003f*b))*rx(.062f*b));
++    M leaf=a*trans(v(0,.006f*b,.003f*b))*rx(.062f*b);
++    if(spring.load>0.f){
++        // Deflect at the two fixing screws. Limit lift while the catch
++        // is still holding the lid down over the front of the tongue.
++        constexpr V screws={0,-.024f,.03285f};
++        leaf=leaf*trans(screws)*rx(.031f*spring.load*smooth(.033f,.057f,open))*trans(-screws);
++    }
++    l.add(m.tongue,leaf);
+     l.add(m.lid,cover);
+     m.clockFace(l,cover*trans(v(0,-.0849f,.0501f))*scale(.0131f),windDial(),hotBite()>.031f);
+-    caseReturn(m,l,a,caseStroke(*this,b));
++    caseReturn(m,l,a,mix(caseStroke(*this,b),1.f,.39f*spring.load));
+     for(int d:{-1,1}){
+         constexpr float r=.00167f;
+         V from=v(.051f*d,-.052f,.024f),top=v(.051f*d,-.061f,.037f);

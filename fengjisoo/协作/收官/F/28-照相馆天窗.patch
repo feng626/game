@@ -1,0 +1,148 @@
+--- a/Assets/GPU.hpp
++++ b/Assets/GPU.hpp
+@@ -39,6 +39,7 @@
+     float4 studio;     // skylight direction and door opening, negative outside
+     float4 plaster;   // studio contact xyz, seconds elapsed
+     float4 scuff[6];  // xyz centre, w remaining lifetime in (0,1]
++    float studioDaylight; // faded daylight, including dust outside the room
+ };
+ struct Instance {
+     float4x4 matrix;
+--- a/MacPlayer/Renderer.mm
++++ b/MacPlayer/Renderer.mm
+@@ -480,6 +480,25 @@
+         if(!outside)f.blob[count++]=item;
+     }
+     return count;
++}
++// drawStudio ends a centimetre beyond these fades. Evaluate once per
++// shot. The door swing is an aperture, independent of light intensity.
++static float studioDaylight(const Shot& shot){
++    if(shot.backdrop!=Backdrop::Town||shot.studioOpen<0.f||shot.dusk>=1.f)return 0.f;
++    V p=shot.focus;
++    return smooth(-6.37f,-5.78f,p.x)*(1.f-smooth(-1.85f,-1.15f,p.x))*
++           smooth(-5.72f,-5.31f,p.y)*(1.f-smooth(.85f,2.09f,p.y))*
++           (1.f-smooth(1.15f,1.37f,shot.length))*(1.f-shot.dusk);
++}
++// Enclose all camera rays, including the corners of a wide view. Ignore
++// the lower Z plane: scattering has no floor cutoff. Keep the pass if the
++// eye is still inside, even when it looks out through the open door.
++static bool facesStudio(const Camera& c){
++    V span=(simd_abs(c.right)*c.aspect+simd_abs(c.up))*c.tangent;
++    V lo=c.forward-span,hi=c.forward+span;
++    return !((c.eye.y>-.269f && lo.y>.001f) || (c.eye.x> -2.741f && lo.x>.001f) ||
++             (c.eye.y< -5.441f && hi.y<-.001f) || (c.eye.x< -5.821f && hi.x<-.001f) ||
++             (c.eye.z>3.061f && lo.z>.001f));
+ }
+ void Renderer::render(const Shot& shot,id<CAMetalDrawable> drawable,bool sync,IllustrationReady ready) {
+     Camera c=shot.cam;c.aspect=float(width)/height;
+@@ -512,14 +531,21 @@
+     frame.waterHull=shot.backdrop==Backdrop::Town?shot.waterHull:V4{};
+     frame.waterRing=shot.backdrop==Backdrop::Town?shot.waterRing:V4{};
+     frame.loft=shot.loft;frame.puppet=shot.puppet;
+-    // A second, high soft source models the light from the skylight. It is
+-    // bounded by the studio ceiling, so the street sun never has to rotate.
+-    const bool skylight=shot.backdrop==Backdrop::Town&&shot.studioOpen>=0&&shot.dusk<1;
+-    V fill=unit(v(.215f,.232f,1.f));
+-    frame.studio=w4(fill,skylight?shot.studioOpen:-1.f);
++    // A second, high soft source models the light from the skylight.
++    // Use the same fade for surface light, air and plaster on the way back.
++    frame.studioDaylight=studioDaylight(shot);
++    const bool skylight=frame.studioDaylight>0.f && facesStudio(c);
++    frame.studio=w4(unit(v(.215f,.232f,1.f)),skylight?shot.studioOpen:-1.f);
+     frame.plaster=shot.plaster;
+-    frame.studioLight=orthoLight(v(-4.27f,-2.86f,1.56f),fill,6.63f,5.26f);
+-    if(skylight&&!shadow[4])shadow[4]=tex(zFormat,1024,1024);
++    if(skylight){
++        if(!shadow[4])shadow[4]=tex(zFormat,1024,1024);
++        frame.studioLight=orthoLight(v(-4.27f,-2.86f,1.56f),frame.studio.xyz,6.63f,5.26f);
++    }else if(shadow[4]&&shot.backdrop==Backdrop::Town&&
++             (shot.shop<.5f||pivot.y>6.f||pivot.y< -9.f||pivot.x>2.f||pivot.x< -10.f)){
++        // Keep the texture across a turn or doorway oscillation. Reclaim
++        // it only well beyond the fade, never just for an album view.
++        shadow[4]=nil;
++    }
+     frame.opening=shot.opening;frame.ripple=shot.ripple;frame.pulse=shot.pulse;frame.projection=shot.projection;
+     for(int j=0;j<5;j++)frame.lights[j]=shot.lights[j];
+     frame.release=shot.backdrop==Backdrop::Town?shot.release:V4{};
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -769,13 +769,6 @@
+ // Pass the existing paintTown values. direct already includes sunShadow.
+ // doorOpen is the clear fraction of the studio entrance, separate from the
+ // workshop shutters. The effect is disabled when the building falls.
+-// Fade the secondary skylight before the render graph retires its
+-// short-range shadow pass, including the view in the rear of the doorway.
+-inline float studioVisibility(constant Frame& f){
+-    return smoothstep(-6.37f,-5.78f,f.anchor.x)*(1.f-smoothstep(-1.85f,-1.15f,f.anchor.x))*
+-           smoothstep(-5.72f,-5.31f,f.anchor.y)*(1.f-smoothstep(.85f,2.09f,f.anchor.y))*
+-           (1.f-smoothstep(1.15f,1.37f,f.world.x));
+-}
+ inline float3 lensLight(float3 hdr, float3 p, float3 n, float3 V, float3 L,
+                         float shadow, float doorOpen, float daylight, float ao,
+                         float3 diff, float3 indirect, float3 reflection, float3 direct) {
+@@ -1391,7 +1384,7 @@
+     if(f.studio.w>=0.f && f.world.y>.5f && p.x< -2.7425f && p.x> -5.82f &&
+        p.y> -5.44f && p.y<-.27f && p.z>=-.008f && p.z<3.06f &&
+        (kind<16u||kind==22u||kind==23u||kind==25u||kind==29u)){
+-        float daylight=(1.f-f.sunlight.w)*studioVisibility(f);
++        float daylight=f.studioDaylight;
+         hdr=lensLight(hdr,p,ng,V,L,shadow,f.studio.w,daylight,ao,diff,indirect,reflection,direct);
+         float3 sky=f.studio.xyz;
+         float skyN=dot(ng,sky);
+@@ -1947,7 +1940,7 @@
+         // Integrate the daylight in the dust under the glazed roof. Use
+         // the same light-space projection as the sharp bars on the floor
+         // and stop at the first visible surface, including the vehicle.
+-        float visible=studioVisibility(f)*(1.f-f.sunlight.w);
++        float visible=f.studioDaylight;
+         float reach=min(z,5.33f);
+         float strength=.0f;
+         float3 uv0=shadowUv(f.studioLight,f.eyeTan.xyz);
+@@ -1955,28 +1948,31 @@
+         for(int j=0;j<7;j++){
+             float u=(float(j)+rnd)*(1.f/7.f);
+             float3 q=f.eyeTan.xyz+look*(u*reach);
+-            float3 uv=uv0+delta*u;
+             float edge=min(min(q.x+5.82f,-2.75f-q.x),min(q.y+5.43f,-.273f-q.y));
+             float inside=smoothstep(.0f,.22f,edge)*(1.f-smoothstep(2.67f,3.01f,q.z));
++            if(inside<=0.f)continue;
++            float3 uv=uv0+delta*u;
+             float roof=smoothstep(-2.93f,-2.34f,q.y+.22f*(2.97f-q.z));
+             strength+=inside*(.196f+.804f*roof)*studioDepth.sample_compare(shadowS,uv.xy,uv.z-.00016f);
+         }
+         float glare=saturate(dot(normalize(look),f.studio.xyz));
+         scatter+=visible*(.00397f+.0163f*glare*glare)*strength*reach;
+-        if(f.plaster.w<1.27f){
+-            // A chalk puff stays behind when the teeth move on. The two
+-            // sides drift apart and sink independently under gravity.
+-            float age=f.plaster.w;
+-            float3 at=f.plaster.xyz;
+-            float u=smoothstep(.0f,.49f,age);
+-            float3 radius=float3(.142f,.228f,.176f)+u*float3(.212f,.207f,.212f);
+-            float3 drift=float3(.074f+.197f*age,.031f*age,.0f);
+-            at.z+=.189f*age-.314f*age*age;
+-            float air=airborneDust(f.eyeTan.xyz,look,z,at+drift,radius);
+-            air+=.76f*airborneDust(f.eyeTan.xyz,look,z,at-drift,radius*1.091f);
+-            float kick=smoothstep(.0f,.064f,age)*(1.f-smoothstep(.192f,1.27f,age));
+-            scatter+=visible*air*kick*.128f;
+-        }
++    }
++    // The two drifting puffs can cross the wall into the repair shop.
++    // Retain them when the roof itself is entirely outside the view.
++    if(f.studioDaylight>0.f&&f.plaster.w<1.27f){
++        // A chalk puff stays behind when the teeth move on. The two
++        // sides drift apart and sink independently under gravity.
++        float age=f.plaster.w;
++        float3 at=f.plaster.xyz;
++        float u=smoothstep(.0f,.49f,age);
++        float3 radius=float3(.142f,.228f,.176f)+u*float3(.212f,.207f,.212f);
++        float3 drift=float3(.074f+.197f*age,.031f*age,.0f);
++        at.z+=.189f*age-.314f*age*age;
++        float air=airborneDust(f.eyeTan.xyz,look,z,at+drift,radius);
++        air+=.76f*airborneDust(f.eyeTan.xyz,look,z,at-drift,radius*1.091f);
++        float kick=smoothstep(.0f,.064f,age)*(1.f-smoothstep(.192f,1.27f,age));
++        scatter+=f.studioDaylight*air*kick*.128f;
+     }
+     if(f.scuff[0].w>0.f){
+         // Very short kick of warm dust under a sliding toy. Clip each

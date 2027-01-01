@@ -1,0 +1,16 @@
+--- a/Game/Land.cpp
++++ b/Game/Land.cpp
+@@ -121,7 +121,12 @@
+             }else edge(x-4.55f,y-4.27f,x+4.55f,y+(row>=10?3.42f:4.28f),-.008f,((row+col)%6==0?turf:stoneSt).tint(g.rnd(.87,1.01)));
+         }
+         for(auto& s:sites)if(s.kind==K::Tree&&s.base.y<17){
+-            V q=s.base;edge(q.x-.43f,q.y-.49f,q.x+.45f,q.y+.491f,.118f,earth);
++            V q=s.base;
++            // The tree outside the studio stands in the road. Start its
++            // bed at the grade break, 1.5 mm above Street's wearing course.
++            if(treeID[0]>=0 && &s==&sites[treeID[0]])
++                edge(q.x-.43f,1.1f,q.x+.45f,q.y+.491f,.0005f,earth);
++            else edge(q.x-.43f,q.y-.49f,q.x+.45f,q.y+.491f,.118f,earth);
+         }
+         edge(-14,-5.89,14,-.005,-.019f,cobbles);
+         for(float side:{-1.f,1.f}){

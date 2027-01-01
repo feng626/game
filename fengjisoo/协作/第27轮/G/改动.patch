@@ -1,0 +1,70 @@
+--- a/Game/Waterfront.cpp
++++ b/Game/Waterfront.cpp
+@@ -42,8 +42,65 @@
+         block(mark+v(0,-.027,1.844),v(.764,.057,.591),iron,.014);
+         block(mark+v(0,-.057,1.844),v(.733,.011,.553),cream,.004);
+         letteringPanel(mark+v(0,-.064,1.98),X*.686,Z*.224,StopName,0x24594e);
+-        for(float x:{-.275f,-.143f,-.012f,.132f,.255f})
+-            block(mark+v(x,-.065,1.719),v(.017,.004,.184),old);
++        // A shop-cut 07 like the stencil on the shuttle, below the station name.
++        const Mat enamel(0x17433d,Glaze,.36f,.53f),ink(0xffefb7,Glaze,.39f,.52f);
++        const Mat collar(0x455047,WornSteel,.51f,.69f,.29f),brassNut=steel(0xc09254,.57f);
++        block(mark+v(-.214f,-.0635f,1.718f),v(.256f,.0034f,.22f),red);
++        const V face=mark-Y*.065f-Y*.002f; // height of the original raised marks
++        auto stamp=[&](float u,float h){
++            return face+v(-.214f+.151f*u,0,1.718f+.158f*h);
++        };
++        V rim[]={stamp(-.72f,-.33f),stamp(-.56f,-.5f),stamp(-.23f,-.5f),stamp(-.07f,-.33f),
++                 stamp(-.07f,.33f),stamp(-.23f,.5f),stamp(-.56f,.5f),stamp(-.72f,.33f)};
++        V hole[]={stamp(-.53f,-.25f),stamp(-.47f,-.32f),stamp(-.32f,-.32f),stamp(-.26f,-.25f),
++                  stamp(-.26f,.25f),stamp(-.32f,.32f),stamp(-.47f,.32f),stamp(-.53f,.25f)};
++        for(int i=0;i<8;i++){
++            int j=(i+1)%8;
++            quad(rim[i],rim[j],hole[j],hole[i],ink,-Y);
++        }
++        quad(stamp(.06f,.32f),stamp(.72f,.32f),stamp(.72f,.5f),stamp(.06f,.5f),ink,-Y);
++        quad(stamp(.13f,-.5f),stamp(.35f,-.5f),stamp(.72f,.32f),stamp(.51f,.32f),ink,-Y);
++
++        // The coach pauses on each side of the road, with a turn at either end.
++        // Paint the two directions separately. This side gets a red eyelet.
++        auto map=[&](float x,float z){return mark+v(.148f+x,-.064f,1.718f+z);};
++        for(float s:{-1.f,1.f}){
++            V c=map(s*.117f,0);
++            auto edge=[&](int i){float a=pi*(i/6.f-.5f);return s*(X*cosf(a)+Z*sinf(a));};
++            for(int i=0;i<6;i++){
++                V a=edge(i),d=edge(i+1);
++                quad(c+a*.063f,c+d*.063f,c+d*.043f,c+a*.043f,enamel,-Y);
++            }
++            auto p=[&](float x,float z){return map(s*x,s*(.053f+z));};
++            for(auto span:{uv(-.117f,-.094f),uv(.029f,.117f)})
++                quad(p(span.x,-.010f),p(span.y,-.010f),p(span.y,.010f),p(span.x,.010f),enamel,-Y);
++            tri(p(-.094f,.029f),p(-.094f,-.029f),p(-.044f,0),enamel,-Y);
++            V stop=mark+v(.148f,-.0653f,1.718f+s*.053f);
++            if(s<0)stop.y=face.y;
++            auto ray=[&](int i){float a=(i%10)*tau/10;return X*cosf(a)+Z*sinf(a);};
++            for(int i=0;i<10;i++){
++                V a=ray(i),d=ray(i+1),u=stop+a*.015f,w=stop+d*.015f;
++                V l=stop+a*(s<0?.040f:.032f),h=stop+d*(s<0?.040f:.032f);
++                quad(l,h,w,u,s<0?red:enamel,-Y);
++                if(s<0){
++                    V seat=Y*.006f;
++                    quad(l,l+seat,h+seat,h,red);
++                    quad(u,w,w+seat,u+seat,red);
++                    quad(l+seat,u+seat,w+seat,h+seat,red,Y);
++                }
++            }
++        }
++
++        // Two folded straps across the back terminate in cast, banded sockets.
++        for(float end:{-1.f,1.f}){
++            V tie=mark+Z*(1.844f+end*.243f);
++            block(tie+Y*.0025f,v(.486f,.008f,.046f),collar);
++            for(float x:{-.202f,.202f})
++                block(tie+v(x,.010f,0),v(.031f,.012f,.030f),brassNut);
++            V neck=tie+Z*(end*.044f)-Y*.0175f;
++            block(neck,v(.135f,.049f,.112f),collar,.008f);
++            block(neck+Z*(end*.031f),v(.144f,.051f,.020f),brassNut);
++        }
+     });
+     link(K::Sign,road(2.74,19.34),v(.36,.27,2.98),a);
+     a=mark();

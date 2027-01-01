@@ -1,0 +1,80 @@
+--- a/Game/Merchandise.cpp
++++ b/Game/Merchandise.cpp
+@@ -155,14 +155,75 @@
+         for(float side:{-1.f,1.f}){
+             for(float end:{-1.f,1.f})block(v(.95*side,.46*end,.255),v(.095,.096,.546),walnut);
+             block(v(1.013*side,0,.794),v(.086,1.04,.271),oak,.008*detail);
+-            block(v(0,.493*side,.751),v(1.993,.058,.236),walnut);
++            if(side<0){
++                block(v(0,-.493,.751),v(1.993,.058,.236),walnut);
++                continue;
++            }
++            // The street sees +Y. Tile the face of the existing rail so the
++            // paint splits with the wood, including on the opened stand.
++            const V c=v(0,.493,.751),h=v(1.993,.058,.236)*.5f;
++            V l=c-h,r=c+h;
++            auto face=[&](float x,float z){return v(x,r.y,z);};
++            auto strip=[&](float x0,float x1,Mat m){
++                if(x0>x1)std::swap(x0,x1);
++                quad(face(x0,l.z),face(x0,r.z),face(x1,r.z),face(x1,l.z),m,Y);
++            };
++            for(float s:{-1.f,1.f}){
++                V u=c+X*(s*h.x),w=c+Z*(s*h.z),x=X*h.x,y=Y*h.y,z=Z*h.z;
++                quad(u-y-z,u+y-z,u+y+z,u-y+z,walnut,X*s);
++                quad(w-x-y,w+x-y,w+x+y,w-x+y,walnut,Z*s);
++            }
++            quad(l,v(r.x,l.y,l.z),v(r.x,l.y,r.z),v(l.x,l.y,r.z),walnut,-Y);
++            Mat wash=wood(0xe5bd7d,.84f),leaf=wood(0x2b6748,.84f);
++            for(float s:{-1.f,1.f}){
++                strip(.89f*s,r.x*s,walnut);
++                strip(.84f*s,.89f*s,leaf);
++                strip(.376f*s,.84f*s,walnut);
++                strip(.258f*s,.376f*s,wash);
++            }
++            if(!detail){strip(-.258f,.258f,wash);continue;}
++            // A hand-painted cross section. The three pips are inset into
++            // the flesh rather than placed on a second floating surface.
++            Mat flesh=wood(0xc7432b,.84f),pith=wood(0xf8da9d,.84f);
++            constexpr float curve[]={.039f,.097f,.142f,.177f,.191f,.188f,.173f,.14f,.096f,.039f};
++            for(int k=0;k<9;k++){
++                float a=.516f*k/9-.258f,b=.516f*(k+1)/9-.258f;
++                auto band=[&](float u,float w,Mat m){
++                    auto p=[&](float x,float f,float d){return face(x,.84f-f*d);};
++                    quad(p(a,u,curve[k]),p(b,u,curve[k+1]),p(b,w,curve[k+1]),p(a,w,curve[k]),m,Y);
++                };
++                quad(face(a,.84f),face(a,r.z),face(b,r.z),face(b,.84f),wash,Y);
++                if(k==2||k==4||k==6){
++                    band(0,.24f,flesh);
++                    V left=face(a,.84f-.24f*curve[k]),right=face(b,.84f-.24f*curve[k+1]);
++                    V down=face(a,.84f-.50f*curve[k]),end=face(b,.84f-.50f*curve[k+1]);
++                    V tip=mix(down,end,.5f),p=mix(left,right,.29f),q=mix(left,right,.71f);
++                    quad(left,p,tip,down,flesh,Y);tri(p,q,tip,walnut.tint(.47f),Y);
++                    quad(q,right,end,tip,flesh,Y);
++                    band(.50f,.73f,flesh);
++                }else band(0,.73f,flesh);
++                band(.73f,.83f,pith);
++                band(.83f,1,leaf);
++                quad(face(a,l.z),face(a,.84f-curve[k]),face(b,.84f-curve[k+1]),face(b,l.z),wash,Y);
++            }
+         }
+         for(int i=0;i<5;i++)for(int j=0;j<2;j++){
+             V p=v((i-2)*pitch,(j-.5f)*rowPitch,bed);
+             melon(p,detail,1+i*2+j);
+         }
+         if(!loose)for(int i=0;i<4;i++)melon(v((i-1.5f)*pitch,0,top),detail,11+i);
+-        if(detail)letteringPanel(v(0,-.533,.725),X*.781,Z*.297,FruitLogo,0x8a2721);
++        if(detail){
++            // Retain the old -Y extremum for the cut planes. Return the four
++            // edges of the lettering into the rail and bed behind it.
++            V c=v(0,-.533,.725),x=X*.781f,z=Z*.297f;
++            letteringPanel(c,x,z,FruitShop,0x32594a);
++            V corners[]={c-(x+z)*.5f,c+(x-z)*.5f,c+(x+z)*.5f,c-(x-z)*.5f};
++            for(int k=0;k<4;k++){
++                V a=corners[k],b=corners[(k+1)%4],d=Y*.024f;
++                quad(a,a+d,b+d,b,oak);
++            }
++            quad(corners[3]+Y*.024f,corners[2]+Y*.024f,corners[1]+Y*.024f,corners[0]+Y*.024f,walnut,Y);
++        }
+     };
+     add(K::Stand,stand);
+     openStand=model([&]{stand(true,true);});

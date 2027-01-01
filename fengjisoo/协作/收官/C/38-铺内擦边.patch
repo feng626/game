@@ -1,0 +1,89 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -605,6 +605,27 @@
+     }
+     return near;
+ }
++// Let a grazing post squeeze the view before it actually hits the arm.
++// The three box axes and three cross axes give the slab expansion (metres)
++// just sufficient to touch this finite segment. Sample the entry just inside
++// that boundary, including on parallel pans. Never relax the solid hit.
++static float stoolBrush(V a,V d,V lo,V hi,float band){
++    V gap=simd_max(lo-simd_max(a,a+d),simd_min(a,a+d)-hi);
++    float edge=std::max({gap.x,gap.y,gap.z});
++    if(edge>=band)return 1.f;
++    float solid=hitBox(a,d,lo,hi);
++    V start=simd_max(lo-a,a-hi);
++    band=std::min(band,.54f*std::max({start.x,start.y,start.z}));
++    if(band<=.001f||edge>=band)return solid;
++    V half=(hi-lo)*.5f,span=simd_abs(d);
++    V sep=simd_abs(crossp(d,(lo+hi)*.5f-a))-span.yzx*half.zxy-span.zxy*half.yzx;
++    V cross=sep/simd_max(span.yzx+span.zxy,v(.00001f,.00001f,.00001f));
++    edge=std::max({edge,cross.x,cross.y,cross.z});
++    float pad=edge+std::min(.006f,.12f*band);
++    if(edge>=band||pad<=0.f)return solid;
++    float near=hitBox(a,d,lo-pad,hi+pad);
++    return std::min(solid,mix(near,1.f,smooth(0.f,band,edge)));
++}
+ void Game::focus(float aspect,float dt){
+     // Follow from a low shoulder position. Elevate smoothly before a wall can hide the player.
+     float car=isBus()?smooth(.0,.69,time-busTime):0;
+@@ -757,9 +778,13 @@
+         float front=1-smooth(radio::y-.019f,radio::y+.37f,p.y);
+         nest=back*side*front*(1-smooth(.0f,.374f,since));
+     }
+-    if(receiver()&&radioBox.escaped>=0&&radioBox.lift>=0&&time-radioBox.escaped<1.81f)
+-        turnOut=forwardFrame*smooth(0,.487f,time-radioBox.escaped)*(1-smooth(.563f,1.81f,time-radioBox.escaped));
+     float facingCabinet=forwardFrame*(1.f-smooth(.18f,.59f,fabsf(viewPitch)));
++    if(receiver()&&radioBox.escaped>=0&&radioBox.lift>=0&&time-radioBox.escaped<1.81f){
++        // Withdrawing through the cloth or tilting down to inspect the tear
++        // should release the exit dolly, even with the flap still moving.
++        float out=smooth(radio::y-.072f,radio::y+.084f,p.y);
++        turnOut=facingCabinet*out*smooth(0,.487f,time-radioBox.escaped)*(1-smooth(.563f,1.81f,time-radioBox.escaped));
++    }
+     float cabinetView=nest*facingCabinet;
+     if(nest>.0f){
+         float cramped=std::min(dist,.381f+.028f*awake);
+@@ -1056,9 +1081,10 @@
+     // shorter than the returning vehicle. Use its visual cutaway then.
+     if(fall<0&&streetTime<0)for(int j=0;j<4;j++){
+         V a=foot(j);
+-        limit=std::min(limit,hitBox(aim,offset,a-v(.043,.043,0),a+v(.043,.043,.31)));
+-    }
+-    if(fall<0&&streetTime<0)limit=std::min(limit,hitBox(aim,offset,stoolCenter()+v(-.293,-.168,.256),stoolCenter()+v(.293,.168,.347)));
++        limit=std::min(limit,stoolBrush(aim,offset,a-v(.043,.043,0),a+v(.043,.043,.31),.096f));
++    }
++    if(fall<0&&streetTime<0)
++        limit=std::min(limit,stoolBrush(aim,offset,stoolCenter()+v(-.293,-.168,.256),stoolCenter()+v(.293,.168,.347),.071f));
+     if(!isBus()&&fall>=0&&fall<1.76)limit=std::max(limit,.66f);
+     if(streetTime>=0){
+         for(int j:nearby){
+@@ -1173,7 +1199,8 @@
+         target.z=std::min(target.z,.828f);
+     if(!onGallery()&&atShop()&&!big()){
+         // Duck smoothly under the workbench and the low lintel on both trips through the hatch.
+-        float under=(1-smooth(.84,1.073,fabsf(target.x+.037f)))*(1-smooth(.702,1.188,fabsf(target.y+3.482f)));
++        // The full duck covers the entire .87 m hard cap, including its seam.
++        float under=(1-smooth(.87,1.121,fabsf(target.x+.037f)))*(1-smooth(.702,1.188,fabsf(target.y+3.482f)));
+         if(!gone(scene->benchID))target.z=mix(target.z,std::min(target.z,.562f),under);
+         float passage=(1-smooth(.419,1.04,fabsf(target.y+5.297f)))*(1-smooth(.54,.764,fabsf(target.x)));
+         float cross=(1-smooth(.42,1.21,fabsf(p.y+5.365f)))*(1-smooth(.53,1.08,fabsf(p.x)));
+@@ -1245,7 +1272,17 @@
+         float closeZoom=1.f-smooth(.66f,.96f,zoom);
+         frame-=(.25f+.162f*reveal+.21f*shop)*closeZoom*market*(1.f-portrait*portrait);
+     }
+-    float pitch=atan2f(aim.z-target.z,len(xy(aim-target)))+atanf(camera.tangent*frame*(1-.83f*close)*(1-.85f*portrait));
++    float space=camera.tangent*frame*(1-.83f*close)*(1-.85f*portrait);
++    if(close>0.f&&streetTime<0.f&&!isBus()&&!onGallery()&&!dropping()&&fall<.24f){
++        // Against a wall the arm tilts nearly vertical. Keep a strip of
++        // ground in front of the jaw, without pushing the eye through wood.
++        float room=smooth(backWall,backWall+.54f,p.y)*(1.f-smooth(-1.32f,-.82f,p.y))
++                  *(1.f-smooth(2.45f,shopHalf,fabsf(p.x)));
++        float low=1.f-smooth(.035f,.203f,p.z);
++        float level=1.f-smooth(.07f,.47f,fabsf(viewPitch));
++        space+=camera.tangent*.171f*room*low*level*close*close*(1.f-portrait)*(1.f-smooth(.0f,.24f,fall));
++    }
++    float pitch=atan2f(aim.z-target.z,len(xy(aim-target)))+atanf(space);
+     // When a gallery wall displaces the eye, preserve the avatar's bearing.
+     V sight=xy(aim-target);
+     float azimuth=onGallery()&&len2(sight)>.000016f?atan2f(sight.x,sight.y):lookYaw;

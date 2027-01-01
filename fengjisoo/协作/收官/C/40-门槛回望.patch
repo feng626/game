@@ -1,0 +1,105 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -631,8 +631,13 @@
+     float car=isBus()?smooth(.0,.69,time-busTime):0;
+     float awake=smooth(0,.39f,travel)+smooth(0,.78f,activeTime)*.47f;
+     awake=clamp(awake);
+-    float threshold=(big()?0.f:1.f)*smooth(-1.62f,-.37f,p.y)*(1-smooth(.31f,2.66f,p.y));
+-    float outdoors=big()?1.f:smooth(.23f,1.47f,p.y);
++    // The trip through the shop caps length at 1.043 m. A full collector
++    // can unfold past big() while the camera is still between the shutters.
++    // Hand off the framing by length, not on the physics threshold.
++    float folded=afterBarrier()?0.f:1.f-smooth(1.043f,1.59f,size);
++    float threshold=folded*smooth(-1.62f,-.37f,p.y)*(1-smooth(.31f,2.66f,p.y));
++    float outdoors=smooth(.23f,1.47f,p.y);
++    outdoors+=(1.f-folded)*(1.f-outdoors);
+     // Reveal the notch from the side when braced against a leg. Manual look always wins.
+     float drift=0;
+     if(fabsf(viewYaw)<.67f&&manualLook<=0){
+@@ -647,7 +652,8 @@
+             float inside=smooth(-.083f,.014f,side*dotp(d,across(viewYaw)));
+             drift=side*(1.f-2.f*front*inside)*a*.52f*(1-smooth(.051f,.43f,fall));
+         }
+-        if(railReady&&isBus()&&!big())drift+=smooth(-.87,-.16,p.y)*(1-smooth(.27,1.48,p.y))*.248f;
++        if(railReady&&isBus()&&folded>0.f)
++            drift+=smooth(-.87,-.16,p.y)*(1-smooth(.27,1.48,p.y))*.248f*folded;
+     }
+     // Match drawPlayer's delayed hand-off when the old shop folds onto
+     // the coach. Its roof must not lift the eye while we still see a bus.
+@@ -805,35 +811,44 @@
+     // As the broken floor gives way, move into the low bench shot before
+     // the feet touch down. Switching the height cap on landing would cut.
+     float floorFrame=dropping()?1.f-smooth(0.f,cinema::deck,p.z):1.f;
+-    if(!brokenShop()&&p.y<.87f&&fabsf(p.x)<3.21f&&!big()&&!starting()&&!onGallery()){
++    if(!brokenShop()&&p.y<.87f&&fabsf(p.x)<3.21f&&folded>0.f&&!starting()&&!onGallery()){
+         float benchShot=floorFrame*(1.f-smooth(2.67f,3.208f,-p.x))*smooth(-4.38f,-3.071f,p.y)*(1-smooth(-1.42f,-.44f,p.y));
+-        float low=benchShot*forwardFrame*awake*(1.f-.55f*car)*(1.f-nest);
+-        float crossing=smooth(-.761f,-.139f,p.y)*(1-smooth(.264f,.86f,p.y))*car*forwardFrame;
++        float low=benchShot*forwardFrame*awake*(1.f-.55f*car)*(1.f-nest)*folded;
++        float sill=(1.f-smooth(.264f,.86f,p.y))*folded*(1.f-smooth(2.67f,3.208f,fabsf(p.x)));
++        float crossing=smooth(-.761f,-.139f,p.y)*sill*car*forwardFrame;
+         dist*=1.f-.108f*low-.058f*crossing;
+-        elevation=std::max(.109f,elevation-.172f*low-.052f*crossing);
++        elevation=std::max(mix(.087f,.109f,sill),elevation-.172f*low-.052f*crossing);
+         aim.z+=.0163f*low;
+     }
+     // Keep a corner of the push board and the gap between the orange
+     // shutters in sight. Leave enough road beyond the roof to read the
+     // next two rows of fruit. Release the dolly when steering the lens.
+     float toy=car*toyFrame;
+-    float push=0.f,wideStreet=0.f;
+-    if(toy>0.f&&p.y>-2.87f&&p.y<12.2f&&!big()){
++    float push=0.f,wideStreet=0.f,uphill=0.f;
++    if(toy>0.f&&p.y>-2.87f&&p.y<12.2f&&folded>0.f){
+         float lane=smooth(-2.87f,-2.33f,p.y)*(1.f-smooth(.42f,1.17f,fabsf(p.x)));
+         float level=1.f-smooth(.09f,.49f,fabsf(viewPitch));
+-        float follow=toy*lane*forwardFrame*level*smooth(.68f,.97f,zoom);
++        float follow=toy*lane*forwardFrame*level*smooth(.68f,.97f,zoom)*folded;
+         float view=smooth(-2.59f,-1.27f,p.y)*(1.f-smooth(8.04f,12.2f,p.y));
+-        wideStreet=view*toy*forwardFrame*level*(1.f-portraitMix)*smooth(.76f,.98f,zoom);
++        // Keep the same lens through a look back along the open lane.
++        // The player supplies the entire turn. Only make room above the
++        // roof once looking uphill, and yield to pitch, zoom and front view.
++        float laneView=smooth(.57f,2.54f,p.y)*(1.f-smooth(6.4f,10.f,p.y))
++                      *(1.f-smooth(1.21f,3.07f,fabsf(p.x)));
++        float openView=mix(forwardFrame,1.f,laneView);
++        wideStreet=view*toy*openView*level*(1.f-portraitMix)*smooth(.76f,.98f,zoom)*folded;
++        uphill=wideStreet*laneView*smooth(.08f,.94f,-cosf(viewYaw));
+         dist*=1.f+wideStreet*(.209f-.074f*threshold);
+-        elevation-=wideStreet*(.048f-.024f*threshold);
++        elevation-=wideStreet*(.048f-.024f*threshold)+.108f*uphill;
+         push=follow*(1.f-smooth(1.65f,4.65f,p.y));
+     }
+     float sunRun=0.f;
+-    if(streetTime>=0&&chute.cast<0&&!big()&&!relaxed&&time-streetTime<1.71f){
++    if(streetTime>=0&&chute.cast<0&&folded>0.f&&!relaxed&&time-streetTime<1.71f){
+         float age=time-streetTime;
+         sunRun=smooth(.046f,.693f,age)*(1.f-smooth(.791f,1.71f,age))*smooth(.251f,.931f,cosf(viewYaw));
+         float carried=smooth(.05f,1.43f,velocity.y);
+-        sunRun*=.42f+.58f*carried;
++        float level=1.f-smooth(.09f,.49f,fabsf(viewPitch));
++        sunRun*=(.42f+.58f*carried)*folded*level*(1.f-portraitMix);
+         // Let splinters clear first, then lift the view to the rolling
+         // fruit and the bus crossing the bottom of the hill. The existing
+         // outdoor offset already pulls back over the sill.
+@@ -1216,6 +1231,11 @@
+     target.z=std::max(target.z,ground(target.y)+.066f);
+     if(!big()&&target.y<0&&fabsf(target.x)<2.79f)target.z=std::min(target.z,2.72f);
+     if(big())target.z=std::max(target.z,ground(target.y)+size*.46f);
++    else if(streetTime>=0.f&&size>1.107f&&target.y>0.f){
++        // Meet the large body's ground clearance in advance on a low pan.
++        float rise=smooth(1.107f,1.37f,size)*smooth(.0f,.36f,target.y);
++        target.z=std::max(target.z,ground(target.y)+mix(.066f,size*.46f,rise));
++    }
+     bool tvDrop=body==Body::Telly&&!isBus()&&!relaxed&&movie.hits==3&&movie.all()&&
+         ((movie.upstairs&&movie.broken<0)||dropping());
+     float beforeGalleryLift=target.z,beforeGalleryAim=aim.z;
+@@ -1255,7 +1275,7 @@
+     // bus to keep the ground contact and wheels on screen.
+     camera.tangent+=studioView*.041f;
+     float frame=mix(.421f,.356f,awake)-.205f*reveal-.124f*shop-.069f*chase;
+-    frame=mix(frame,.382f,cabinetView);
++    frame=mix(frame,.382f,cabinetView)+.061f*uphill;
+     // Keep the little bus at the bottom of the opening as the boards give
+     // way. Use the actual camera lift and look direction, never a timer reset
+     // by a one-pixel drag. Leave bearing, zoom and steering axes alone.

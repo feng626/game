@@ -1,0 +1,130 @@
+--- /dev/null
++++ b/Game/ShopLamp.hpp
+@@ -0,0 +1,7 @@
++#pragma once
++#include "Math.hpp"
++
++namespace alley::shopLamp {
++// Shared by the timber brackets and the eyes of the two moving cords.
++inline V hook(int side){return v(side*2.554f,-3.555f,3.814f);}
++}
+--- a/Game/MobileShop.cpp
++++ b/Game/MobileShop.cpp
+@@ -1,4 +1,5 @@
+ #include "World.hpp"
++#include "ShopLamp.hpp"
+ namespace alley {
+ namespace{
+ const Mat timber=wood(0x705032,1.14),lintel=wood(0x86562e,.72),jade=paint(0x346456,.9),
+@@ -116,6 +117,23 @@
+ void Models::buildWorkshopRig(){
+     Rig& b=rig[int(Body::Workshop)];
+     b.length=6.55;b.height=.82f;
++    // Cut the pressed teeth to the actual two mouth planes in Game::mouth.
++    // At the lowest shutter position even the centre flats clear by 15 mm.
++    auto teeth=[&](bool top){
++        const int count=top?7:8;
++        const float step=(top?3.71f:3.773f)/count;
++        const Mat socket=steel(0x82502c,.51f),cap(0xffe5ac,Glaze,.63f,.41f,.07f);
++        for(int i=0;i<count;i++){
++            float offset=i-.5f*(count-1);
++            float edge=(fabsf(offset)-(top?0.f:.5f))/3.f;
++            float height=(top?.388f:.334f)-.031f*edge;
++            V p=v(step*offset,top?.057f:2.942f,top?-.024f:1.229f);
++            at(trans(p)*rx(top?pi:0),[&]{
++                block(Z*.038f,v(step*.844f,.264f,.124f),socket,.024f);
++                block(Z*((height+.048f)*.5f),v(step*(.758f-.077f*edge),.226f,height-.048f),cap,.048f);
++            });
++        }
++    };
+     b.base=model([&]{
+         // The old house is carried by two transverse bogies supporting a chipped stone plinth.
+         shell(v(0,0,.615),v(4.72,5.88,.68),.266,.084,iron);
+@@ -165,7 +183,11 @@
+             block(center-Y*.104,v(1.203,.047,1.534),window());
+             for(int i=-1;i<=1;i++)block(center+v(i*.309,-.132,0),v(.065,.059,1.569),jade);
+             for(int i=-1;i<=1;i++)block(center+v(0,-.132,i*.389),v(1.21,.059,.047),jade);
+-            lantern(v(s*2.497,-3.08,3.145),.774,true);
++            // A real bracket holds the cord clear of the rear sash.
++            V hook=shopLamp::hook(s);
++            block(hook+v(0,.295f,.144f),v(.121f,.721f,.121f),lintel,.017f);
++            beam(hook+v(0,.613f,-.183f),hook+v(0,.191f,.129f),.073f,.067f,timber);
++            rod(hook-Z*.026f,hook+Z*.147f,.044f,raw,8,-1,true);
+             at(trans(v(2.387*s,-3.168,.997))*rx(pi/2),[&]{
+                 cyl(O,.142,.079,iron,18);ball(Z*.074,v(.11,.11,.045),Mat(0xe32811,Lamp));
+             });
+@@ -201,7 +223,7 @@
+         pitchedRoof(*this,eaves,6.327,roofDepth,1.092,0x5c5145,true,true);
+         rod(v(-2.186,-1.5,4.435),v(-2.186,-1.5,5.945),.163,iron,16,.14);
+         cyl(v(-2.186,-1.5,5.968),.191,.151,raw,18,.026);
+-        jaw(v(0,2.942,1.229),3.773,.373,8,false);
++        teeth(false);
+     });
+     // The roll door keeps its slat spacing. Each link follows the curved
+     // ceiling guide so the chipped paint never stretches out with the bite.
+@@ -217,7 +239,7 @@
+     buildKeepsakes();
+     b.extra=model([&]{
+         block(O,v(4.21,.178,.147),wood(0x6a3d23),.013);
+-        jaw(v(0,.057,-.024),3.71,.421,7,true);
++        teeth(true);
+     });
+     b.pivot=v(0,2.744,3.109);
+ }
+--- a/Game/Keepsakes.cpp
++++ b/Game/Keepsakes.cpp
+@@ -1,4 +1,5 @@
+ #include "Play.hpp"
++#include "ShopLamp.hpp"
+ 
+ namespace alley {
+ void Models::buildKeepsakes(){
+@@ -49,6 +50,22 @@
+ }
+ void Game::carryKeepsakes(Shot& shot,M home,float jaw)const{
+     auto& m=*scene;auto& l=shot.moving;
++    // Pivot at the upper cord ends so the two festival lights hang
++    // from the timber brackets even when the house itself is unfolding.
++    float rush=smooth(.06f,1.09f,len(xy(velocity))/std::max(1.f,size*.87f));
++    float elapsed=time-morphed;
++    float unfold=morphed<0.f||body!=Body::Workshop?0.f:
++                 smooth(.117f,.38f,elapsed)*(1.f-smooth(.52f,1.16f,elapsed));
++    float swing=relaxed?0.f:1.f;
++    float dusk=clamp(docks.dusk);
++    for(int side:{-1,1}){
++        float roll=.027f*rush*sinf(wheelSpin*.375f+.61f*side);
++        float across=clamp(-.46f*steer-side*(.14f*jaw+.13f*unfold)+roll,-.375f,.375f);
++        float aft=-.263f*rush-.087f*jaw-.149f*unfold;
++        M hook=home*trans(shopLamp::hook(side))*rx(aft*swing)*ry(across*swing);
++        M lamp=hook*scale(.914f+.012f*side)*trans(-Z*.791f);
++        l.add(m.nightLamp,lamp,{.709f+.272f*dusk,.833f+.132f*dusk,.84f+.13f*dusk,1.f});
++    }
+     // Everything is attached in the local frame of the house. None of the
+     // miniature objects is inserted into the bite list or counted twice.
+     if(movie.all()){
+--- a/Game/Rigs.cpp
++++ b/Game/Rigs.cpp
+@@ -130,7 +130,22 @@
+                 list.add(rollerLinks[i%2],root*trans(v(0,depth,up))*rx(angle));
+             }
+             list.add(b.extra,root*trans(v(0,lip,h)));
+-            for(int j=0;j<4;j++)wheelsAt(2.667,(j-1.5f)*1.415f,.606,0,j==3);
++            if(alive){
++                // Four axles under a stone plinth. Steer the bogies about
++                // the second axle, with a shorter counter-steer at the back.
++                constexpr float radius=.606f;
++                float drive=.001f*roundf(1000.f*wheelR*b.length/(busLength*radius));
++                M rolling=rx(-drive*spin);
++                float tangent=tanf(turn);
++                for(int j=0;j<4;j++){
++                    float y=(j-1.5f)*1.415f;
++                    float angle=atanf(.5f*(j-1)*tangent);
++                    for(int side:{-1,1}){
++                        M hub=root*trans(v(2.667f*side,y,radius))*rz(angle);
++                        list.add(wheel,hub*rolling*ry(side*pi*.5f)*scale(radius/wheelR));
++                    }
++                }
++            }else for(int j=0;j<4;j++)wheelsAt(2.667,(j-1.5f)*1.415f,.606,0,j==3);
+             ventilator(root*trans(v(.821,-1.862,2.15))*rz(pi+.228f*sinf(time*2.61f))*scale(1.497f));
+             list.add(thermos,root*trans(v(-.415,-1.991,2.137))*rz(pi)*scale(1.454f));
+             list.add(ac,root*trans(v(2.804,-.062,3.674))*rz(pi*.5)*scale(.812));

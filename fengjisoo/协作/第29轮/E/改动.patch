@@ -1,0 +1,152 @@
+--- a/Game/GroveArt.cpp
++++ b/Game/GroveArt.cpp
+@@ -10,7 +10,113 @@
+ };
+ static_assert(int(std::size(masks))==bodyCount-int(Body::Honeybee));
+ Mask faceAt(Body b){return masks[int(b)-int(Body::Honeybee)];}
++
++// The loose sluice keeps its original cut meshes. Only the rider gets a
++// working water gate. These jaws are in metres so the hinge stays circular.
++constexpr V gatePin={0,-.254f,.242f},millAxle={0,-.092f,1.278f};
++void millJaw(Builder& b,bool upper){
++    const Mat jade=paint(0x17675d,.42f),coal=tire(0x203e3a),gold=steel(0xd49a49,.49f),
++              rim=lacquer(0xb53927,.5f),mouth=tire(0x42242b),ivory(0xffedca,Glaze,1,.53f);
++    for(int j=-2;j<=2;j++){
++        float h=.074f-.004f*j*j;
++        // Rounded square porcelain caps. The open roots sit inside the lips.
++        b.at(trans(v(.121f*j,.339f-.008f*j*j,upper?.319f:.169f))*rz(-.093f*j)*rx(upper?pi:0.f),[&]{
++            constexpr V2 corners[]={{1,.66f},{.76f,1},{-.76f,1},{-1,.66f},
++                                    {-1,-.66f},{-.76f,-1},{.76f,-1},{1,-.66f}};
++            auto top=b.vertex(Z*h,Z,uv(0,0),ivory);
++            for(int k=0;k<3;k++)for(int i=0;i<8;i++){
++                V p=v(corners[i].x,corners[i].y);
++                V q=p*v(.054f,.039f,0)*(k==2?.80f:1.f)+Z*(k==2?h:k==1?h-.012f:0.f);
++                auto a=b.vertex(q,p+Z*(k==2?3.f:.07f),uv(p.x,q.z),ivory,k?1.f:.76f);
++                auto next=i==7?a-7:a+1;
++                if(k)b.quadI(a-8,next-8,next,a);
++                if(k==2)b.triI(top,a,next);
++            }
++        });
++    }
++    // Continuous lacquered skin. Keep the dark inner jaw, lid and
++    // sealing strips on the same shell, without stacked interior faces.
++    struct Lip {float x,front,back,z;Mat surface;};
++    auto casework=[&](std::initializer_list<Lip> wall,Mat top){
++        auto radial=[](int i){
++            float a=((i/3)*2+i%3)*pi*.25f;
++            return v(cosf(a),sinf(a));
++        };
++        auto corner=[&](const Lip& q,int i){
++            int k=i/3;
++            constexpr float radius=.068f;
++            float x=(k==0||k==3)?q.x-radius:radius-q.x;
++            float y=k<2?q.front-radius:radius-q.back;
++            return v(x,y,q.z)+radial(i)*radius;
++        };
++        auto cap=[&](const Lip& q,V n,Mat mat){
++            for(int i=0;i<12;i++){
++                V p=corner(q,i);
++                auto a=b.vertex(p,n,b.flat(p,n),mat);
++                if(i>1){if(n.z<0)b.triI(a-i,a,a-1);else b.triI(a-i,a-1,a);}
++            }
++        };
++        cap(*wall.begin(),-Z,wall.begin()->surface);
++        for(auto next=wall.begin()+1;next!=wall.end();++next){
++            auto& q=*(next-1);
++            V previous=corner(q,0);
++            float u=0;
++            for(int i=0;i<=12;i++){
++                int j=i%12;
++                V p=corner(q,j),d=corner(*next,j),out=radial(j);
++                V n=unit(out*(d.z-p.z)-Z*dotp(out,d-p));
++                u+=len(p-previous);previous=p;
++                auto a=b.vertex(p,n,uv(u,-p.z),next->surface);
++                b.vertex(d,n,uv(u,-d.z),next->surface);
++                if(i)b.quadI(a-2,a,a+1,a-1);
++            }
++        }
++        cap(*(wall.end()-1),Z,top);
++    };
++    if(!upper){
++        casework({{.442f,.296f,.296f,.004f,jade},{.4675f,.3155f,.3155f,.025f,jade},
++                  {.4675f,.3155f,.3155f,.141f,jade},{.449f,.309f,.296f,.160f,jade},
++                  {.426f,.317f,.248f,.173f,mouth},{.406f,.3f,.227f,.1875f,mouth}},mouth);
++        b.shell(v(0,.291f,.138f),v(.817f,.205f,.085f),.077f,.016f,rim,2);
++        b.ball(v(0,.162f,.183f),v(.187f,.131f,.024f),lacquer(0xc25a44,.53f),12,5);
++        b.block(v(0,-.206f,.222f),v(.636f,.084f,.101f),mouth);
++        b.rod(gatePin-X*.482f,gatePin+X*.482f,.045f,coal,12);
++        for(float s:{-1.f,1.f}){
++            b.block(v(s*.36f,gatePin.y,.18f),v(.101f,.117f,.158f),jade,.015f);
++            b.rod(gatePin+X*(s*.418f),gatePin+X*(s*.487f),.064f,gold,12,-1,true);
++            b.rod(gatePin+X*(s*.485f),gatePin+X*(s*.501f),.033f,coal,6,-1,true);
++        }
++        return;
++    }
++    // A red cap and an inset enamel gate. Two cream water crests are
++    // inlaid across the width of the recessed back panel.
++    casework({{.404f,.329f,.207f,.283f,mouth},{.422f,.343f,.221f,.300f,mouth},
++              {.462f,.316f,.284f,.339f,jade},{.462f,.316f,.284f,.484f,jade},
++              {.445f,.30f,.265f,.500f,jade},{.496f,.326f,.326f,.524f,rim},
++              {.496f,.326f,.326f,.567f,rim},{.472f,.303f,.303f,.5895f,rim}},rim);
++    b.block(v(0,-.281f,.409f),v(.754f,.048f,.17f),paint(0x204748,.71f),.016f);
++    for(int i=0;i<16;i++){
++        auto wave=[](int k){return v((k-8)*.042f,-.306f,.406f+.033f*cosf(k*pi*.25f));};
++        V a=wave(i),d=wave(i+1),h=Z*.025f;
++        b.quad(a-h,d-h,d,a,Mat(0x83c6b4,Glaze,1,.65f),-Y);
++        b.quad(a,d,d+h*.55f,a+h*.55f,ivory,-Y);
++    }
++    b.shell(v(0,.298f,.342f),v(.819f,.215f,.085f),.088f,.018f,rim,2);
++    for(float s:{-1.f,1.f}){
++        b.rod(gatePin+X*(.265f*s),v(.265f*s,-.236f,.362f),.046f,gold,8);
++        b.rod(v(.347f*s,.062f,.556f),v(0,.062f,millAxle.z),.055f,wood(0xad602d,.24f),9,.031f);
++        b.rod(v(.347f*s,.062f,.567f),v(.31f*s,.062f,.641f),.066f,gold,9,.059f,true);
++        V eye=v(.189f*s,.273f,.655f);
++        b.ball(eye,v(.104f,.083f,.12f),ivory,14,8);
++        b.ball(eye+Y*.058f,v(.067f,.042f,.082f),tire(0x282323),12,7);
++        b.ball(eye+v(.02f,.093f,.033f),.018f,ivory,7,4);
++    }
++    b.rod(v(0,.164f,.552f),v(0,.143f,millAxle.z),.068f,wood(0x73432b,.41f),10,.042f);
++    b.rod(v(0,.18f,millAxle.z),millAxle-Y*.073f,.047f,gold,12,-1,true);
++    b.rod(millAxle-Y*.044f,millAxle-Y*.082f,.089f,jade,12,.077f,true);
++    b.rod(millAxle-Y*.078f,millAxle-Y*.103f,.054f,gold,8,.042f,true);
+ }
++}
+ void Models::buildProduce(Body b){
+     Mat yellow=Mat(0xffc02a,Glaze,.26,.32),jade=paint(0x1a8174,.43),copper=brass(0xcc763a),
+         brassRim=brass(0xf7bc5e),white=Mat(0xfff0c7,Glaze),red=lacquer(0xca3020),coal=tire(0x302728),
+@@ -342,6 +448,7 @@
+     r.extra=model([&]{extra(true);});
+     auto rim=Mat(f.paint,Glaze,.17,.35);
+     auto lip=[&](int sign){
++        if(b==Body::Pinwheel){millJaw(*this,sign>0);return;}
+         float width=f.w;
+         V origin=v(0,f.y,f.z+sign*.057);
+         ball(origin,v(width*1.15f,.132,.064),rim,18,7);
+@@ -353,7 +460,7 @@
+     };
+     r.lid=model([&]{
+         lip(1);
+-        if(b==Body::Peafowl)return;
++        if(b==Body::Peafowl||b==Body::Pinwheel)return;
+         for(int s:{-1,1}){
+             V q=v(f.w*.58*s,f.y+.028,f.z+.184);
+             ball(q,v(.087,.074,.093),white,14,9);
+@@ -387,6 +494,18 @@
+     M m=root*scale(d);
+     auto pivot=[](V center,M rot){return trans(center)*rot*trans(-center);};
+     float phase=t*3.71f+int(b)*.914f;
++    if(alive&&b==Body::Pinwheel){
++        // The mast and lid lift as one. Turn the coloured faces towards
++        // the chase camera and keep the eight vanes behind the eyes.
++        float lift=.012f+.298f*bite+.008f*sinf(phase);
++        M carrier=root*pivot(gatePin,rx(lift));
++        float angle=1.97f*t+.062f*spin+.035f*bite;
++        M rotor=carrier*trans(millAxle)*rx(pi*.5f)*rz(-angle)*scale(v(1.029f,1.029f,.427f));
++        list.add(r.chin,root);
++        list.add(r.lid,carrier);
++        list.add(r.extra,rotor,{.95f,.91f,.86f,1.f});
++        return;
++    }
+     if(b==Body::Honeybee)m=m*trans(Z*(alive?.154f+.097f*sinf(phase*1.8f):.01f));
+     if(b==Body::Toadstool)m=m*scale(v(1,1,1+.052*sinf(phase)));
+     if(b==Body::Scarecrow)m=m*ry(sinf(phase*.45f)*(alive?.089f:.036f));

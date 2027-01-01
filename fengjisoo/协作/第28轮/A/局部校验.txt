@@ -1,0 +1,33 @@
+base Workshop.cpp 53332e262b81834b7ca30567bf72f0c917f40f8a20a3c614a22b516fdb051e03 
+patch c33b4845da38f578ad7ca6c7b01b68723ce44c6506d4d6416759c02810d05c8f
+applied 5fae7ee775269c72937607c444e5f9a9d780f0c99b2abd601a857e2a2897c51a PASS C++20 syntax
+left door 2318 -> 1784 triangles, unchanged outside hinge plates and seams, fleck RNG 1785481474
+right door 2334 -> 1800 triangles, unchanged outside hinge plates and seams, fleck RNG 3620160934
+PASS both mesh slots + bounds + flags + RNG 120038; V 7606 -> 6646, T 4652 -> 3584; buffer bytes saved 51216
+PASS hinge return: old pin gap >=27.70 mm, new ends embedded >=1.74 mm; 16 heads over timber incl 1 replacement; min area 0.7280 mm^2
+PASS seam gap 1.80 mm -> 0.20 mm penetration, all 8 joints reach upper + lower rails
+PASS 121 swing samples each: new vertices clear of sill by 72.00 mm; inside jamb 0.382 mm, camera box thickness margin 9.60 mm; |world X| >= 576.0 mm
+PASS 13 swings x 12 damage poses x 2 sides: largest transformed bounding plane change 3.556 mm
+toy swing 0.0000 yaw 0.0334 pitch -0.1793 tan 0.5311 reference fit 1.12 px/coordinate RMS
+  L low plate 15.2x10.7 -> 34.8x13.3 px, exposed samples 103 (~202 px^2), x 403.1..437.9, vehicle gap 114.7 px, inward edge 58.1 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 56.4 px (including off-screen)
+  R low plate 15.0x10.4 -> 28.0x12.7 px, exposed samples 107 (~166 px^2), x 729.7..757.7, vehicle gap 31.1 px, inward edge 64.8 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 62.6 px (including off-screen)
+speed swing 0.1406 yaw 0.0308 pitch -0.1196 tan 0.5732 reference fit 0.34 px/coordinate RMS
+  L low plate 17.2x12.6 -> 39.8x16.0 px, exposed samples 105 (~267 px^2), x 397.4..437.3, vehicle gap 151.1 px, inward edge 62.4 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 60.4 px (including off-screen)
+  R low plate 17.5x12.2 -> 32.8x15.1 px, exposed samples 104 (~222 px^2), x 766.9..799.7, vehicle gap 65.0 px, inward edge 72.6 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 68.7 px (including off-screen)
+door swing 0.9774 yaw 0.0549 pitch -0.0088 tan 0.5947 reference fit 0.94 px/coordinate RMS
+  L low plate 10.7x16.1 -> 28.8x21.1 px, exposed samples 70 (~280 px^2), x 361.3..390.1, vehicle gap 190.9 px, inward edge 25.9 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 24.2 px (including off-screen)
+  R low plate 12.4x15.3 -> 28.5x19.3 px, exposed samples 74 (~268 px^2), x 819.6..848.1, vehicle gap 124.6 px, inward edge 36.7 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 33.4 px (including off-screen)
+jump swing 1.0000 yaw 0.2604 pitch 0.0793 tan 0.6177 reference fit 1.18 px/coordinate RMS
+  L low plate 19.9x34.4 -> 51.9x48.0 px, exposed samples 71 (~943 px^2), x 239.8..291.7, vehicle gap 286.3 px, inward edge 35.7 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 29.2 px (including off-screen)
+  R low plate 24.9x22.4 -> 52.0x29.0 px, exposed samples 82 (~604 px^2), x 899.7..951.8, vehicle gap 179.7 px, inward edge 74.8 px
+    3 x 3 yaw/pitch perturbations: min projected edge gap 63.3 px (including off-screen)
+PASS strict apply and byte-exact revert
+PASS A + F28 (C++ only), identical both ways, -F 0, syntax, reverse 0f1d50f4a433b4206f268f4a45623c18d1797a03532063cfdda1bed38b01f369
+PASS A27 + A28 identical to single results in either order and byte-exact reverse

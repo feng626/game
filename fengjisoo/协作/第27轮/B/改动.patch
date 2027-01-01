@@ -1,0 +1,90 @@
+--- a/Game/Hamper.cpp
++++ b/Game/Hamper.cpp
+@@ -6,8 +6,32 @@
+     hamper=model([&]{
+         for(int s:{-1,1})for(int d:{-1,1}){
+-            block(v(s*.266,d*.184,.183),v(.056,.053,.366),beam.rotUV(),.0033);
+-            block(v(s*.266,d*.184,.364),v(.052,.049,.013),timber.tint(1.12f),.002f);
++            block(v(s*.281,d*.187,.183),v(.026,.041,.366),beam.rotUV(),.0033);
++            block(v(s*.281,d*.187,.364),v(.022,.037,.013),timber.tint(1.12f),.002f);
+         }
+         for(int i=-1;i<=1;i++)block(v(0,i*.135,.021),v(.609,.128,.032),timber,.0014);
++        // Losing the front slats opens a clear view into the box. The remaining
++        // oranges sit on a raised rack between the four corner stiles.
++        for(int d:{-1,1})
++            block(v(0,d*.166f,.255f),v(.574f,.040f,.024f),beam.tint(.79f));
++        const Mat mat(0xc9924a,Straw,.127f,.89f);
++        Basket packing;
++        const M inv=simd_inverse(packing.poseOnStreet());
++        for(int i=0;i<15;i++){
++            V source=packing.centerOfFruit(i),cell=pt(inv,source);
++            if(i<5)block(v(cell.x,0,.274f),v(.091f,.342f,.014f),timber.rotUV().tint(.86f));
++            // Fit each woven pad to the peel once at build time. Slots have
++            // different heights and the fruit stands upright on a sloped road.
++            M fruit=inv*pose(source,1.04*i);
++            const auto& mesh=meshes[pickups[i%3==1?Tangerine:BigOrange]];
++            float top=cell.z;
++            for(uint32_t k=mesh.start;k<mesh.start+mesh.count;k++){
++                const auto& p=vertices[indices[k]].p;
++                top=std::min(top,pt(fruit,v(p.x,p.y,p.z)).z);
++            }
++            // Leave 0.15 mm for the mirrored crate's matrix rounding.
++            const float h=top-.2811f;
++            block(v(cell.x,cell.y,.281f+h*.5f),v(.086f,.104f,h),
++                  mat.tint(.89f+.055f*(i%3)).pan(i*.127f,i*.231f));
++        }
+     });
+     for(int k=0;k<2;k++)hoop[k]=model([&]{
+@@ -249,6 +273,11 @@
+             continue;
+         }
+-        float swing=b.shake*.242f*sinf(b.shake*37.f);
+-        M base=b.poseOnStreet()*ry(swing)*rz(-swing);
++        float age=.231f-b.shake;
++        float swing=b.shake*.242f*sinf(b.shake*37.f)*smooth(0,.023f,age);
++        M home=b.poseOnStreet();
++        M base=home*ry(swing)*rz(-swing);
++        // A single short hop, then keep the fruit in its seat until released.
++        M shake=b.shake>0?base*simd_inverse(home):matrix_identity_float4x4;
++        float hop=std::max(0.f,age*(.84f-4.905f*age));
+         s.moving.add(scene->hamper,base);
+         for(int i=0;i<12;i++){
+@@ -260,7 +289,10 @@
+         for(int i=0;i<15;i++){
+             if(b.removed(i+12))continue;
+-            V q=b.centerOfFruit(i);
+-            q.z+=fabsf(swing)*(.92f+.57f*sinf(i+.792f));
+-            s.moving.add(scene->pickups[i%3==1?Tangerine:BigOrange],pose(q,1.04*i));
++            M item=pose(b.centerOfFruit(i),1.04*i);
++            if(b.shake>0){
++                item=shake*item;
++                item.columns[3].z+=hop*(.70f+.30f*sinf(i+.792f));
++            }
++            s.moving.add(scene->pickups[i%3==1?Tangerine:BigOrange],item);
+         }
+         if(len2(a-p)<16.f)for(int k=-1;k<=1;k++)s.contact(pt(base,X*(k*.197f)),.401f);
+--- a/Game/Draw.cpp
++++ b/Game/Draw.cpp
+@@ -355,6 +355,20 @@
+             }
+         }
+-        else if(f.kind==Tangerine||f.kind==BigOrange||f.kind>=CartOrange)
+-            root=trans(q+Z*(r*.92f))*rz(-f.angle)*rx(f.roll)*trans(-Z*(r*.92f));
++        else if(f.kind==Tangerine||f.kind==BigOrange||f.kind>=CartOrange){
++            float pivot=r*.92f;
++            if(f.kind<CartOrange&&f.thrown&&f.eaten<0){
++                // A fruit leaves its woven pad at unit scale. Expand about
++                // the same core as hitBasket over the first six steps. A
++                // previous toss hasn't rolled from zero on this impact.
++                const auto& box=baskets[f.p.x>0];
++                float dt=.231f-box.shake;
++                if(dt<.05f&&len2(f.p-box.base())<1.f&&
++                   fabsf(wrap(f.roll+dt*len(xy(f.velocity))/r))<.001f){
++                    k=mix(1.f,f.size,smooth(0,.05f,dt));
++                    pivot=foodR[f.kind]*k*.92f;
++                }
++            }
++            root=trans(q+Z*(r*.92f))*rz(-f.angle)*rx(f.roll)*trans(-Z*pivot);
++        }
+         else if(f.kind==LegPiece){
+             int index=int(&f-food.data());

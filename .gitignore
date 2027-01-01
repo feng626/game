@@ -1,0 +1,27 @@
+.DS_Store
+._*
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.env
+.env.*
+!.env.example
+
+# Only keep the web release, dependency manifests and licenses from .work.
+/fengjisoo/.work/**
+!/fengjisoo/.work/weblab/
+!/fengjisoo/.work/weblab/npm/
+!/fengjisoo/.work/weblab/slang/
+!/fengjisoo/.work/weblab/toolchain/
+!/fengjisoo/.work/weblab/toolchain/emscripten/
+!/fengjisoo/.work/weblab/transfer/
+!/fengjisoo/.work/weblab/npm/package.json
+!/fengjisoo/.work/weblab/npm/package-lock.json
+!/fengjisoo/.work/weblab/slang/LICENSE
+!/fengjisoo/.work/weblab/toolchain/emscripten/LICENSE
+!/fengjisoo/.work/weblab/transfer/play.zip
+
+# Flight test captures
+/风栖学院/work/atlas/suzhou/stills/
+/风栖学院/work/atlas/suzhou/local/*.mp4

@@ -1,0 +1,50 @@
+--- a/Game/Land.cpp
++++ b/Game/Land.cpp
+@@ -62,11 +62,44 @@
+         edge(-4.f,25.f,4.f,60.72f,-.001f,asphalt);
+         for(int side:{-1,1})
+             edge(side*3.34f,23.f,side*4.94f,24.5f,-.001f,asphalt);
++        // Follow the change of grade exactly. The road wearing course under
++        // these bars is at -1 mm. End the first row clear of the raised kerbs.
++        constexpr float ink=.0011f;
++        const Mat crossing=stone(0xdccfae);
+         for(int j=-7;j<=7;j++){
+-            float x=j*.47;
+-            edge(x-.123,19.44f,x+.189,20.23f,.0028,stone(0xdccfae));
+-            edge(x-.123,24.f,x+.189,24.48f,.0028f,stone(0xdccfae));
++            float x=j*.447f+.011f,l=x-.152f,r=x+.152f;
++            // The downhill lane runs across the near row at 20.765.
++            // Tyre polish is confined to the paint under the curbside tread.
++            float tread=20.765f-1.026f;
++            float a=tread-.094f-(j%3)*.007f,b=tread+.096f+(j%4)*.005f;
++            bool stop=abs(j)==5;
++            Mat worn=crossing.tint(stop?.71f:.855f+(j%3)*.02f);
++            edge(l,19.536f,r,a,ink,crossing);
++            if(stop||j==1){
++                // A chipped edge in the stripe, open to the road beneath.
++                float e=j<0?l:r,u=j<0?r:l;
++                float mid=mix(a,b,.57f),nick=mix(e,u,stop?.38f:.21f);
++                V n=unit(v(0,.145f,1)),c=road(nick,mid,ink);
++                V p=road(u,a,ink),q=road(u,b,ink);
++                tri(p,road(e,a,ink),c,worn,n);
++                tri(p,c,q,worn,n);
++                tri(q,c,road(e,b,ink),worn,n);
++            }else edge(l,a,r,b,ink,worn);
++            edge(l,b,r,20.10f,ink,crossing);
++            edge(l,20.10f,r,20.23f,ink,crossing);
++            edge(l,24.f,r,24.48f,ink,crossing);
+         }
++        // The two short returns sit on Street's lower transverse paving
++        // (-9 mm). Leave the centre of the junction clear for rolling food.
++        Mat ochre(0xc79a4e,Paving,1.47f,.92f);
++        for(float s:{-1.f,1.f}){
++            auto stripe=[&](float x0,float x1,float y0,float y1){
++                edge(s*x0,y0,s*x1,y1,-.0067f,ochre);
++            };
++            stripe(3.83f,3.94f,20.24f,20.92f);
++            stripe(3.83f,3.94f,21.15f,21.98f);
++            stripe(3.45f,3.83f,21.87f,21.98f);
++        }
+         for(int j=0;j<12;j++){
+             float first=26.2+j*2.78;
+             edge(-.052f,first,.052f,first+1.16f,.0028f,linePaint);

@@ -1,0 +1,54 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -643,12 +643,41 @@
+     if(fabsf(viewYaw)<.67f&&manualLook<=0){
+-        if(!onGallery()&&!dropping()&&points>=meal&&fall<.43&&!isBus()){
+-            int leg=fall<0?weakest():brokenLeg;
+-            V d=xy(foot(leg)-p);
+-            float a=1-smooth(.23,.52,len(d));
+-            // On the approach, put the eye on the side of the bitten
+-            // post. Looking straight down the jaw hides it behind the key.
+-            float side=(leg&1)?1.f:-1.f;
+-            float front=smooth(-.08f,.14f,dotp(d,heading(viewYaw)));
+-            float inside=smooth(-.083f,.014f,side*dotp(d,across(viewYaw)));
+-            drift=side*(1.f-2.f*front*inside)*a*.52f*(1-smooth(.051f,.43f,fall));
++        // Only expose wood in front of the lens and the jaw. A weakened
++        // leg behind us may still win weakest(), but cannot be this bite.
++        if(!relaxed&&!onGallery()&&!dropping()&&!toyHunt&&!isBus()&&points>=meal&&
++           fall<.43f&&len2(xy(stoolCenter()-p))<.78f*.78f){
++            V front=heading(viewYaw),right=across(viewYaw),face=heading(yaw);
++            V screen=across(viewYaw+orbit);
++            float total=0.f,side=0.f;
++            for(int j=0;j<4;j++){
++                if(fall>=0.f&&j!=brokenLeg)continue;
++                V d=xy(foot(j)-p);
++                if(len2(d)>=.52f*.52f)continue;
++                float ahead=smooth(0.f,.142f,dotp(d,front))*smooth(.0f,.127f,dotp(d,face));
++                float hidden=1.f-smooth(.17f*size,.49f*size,fabsf(dotp(d,right)));
++                float weight=ahead*hidden*(1.f-smooth(.23f,.52f,len(d)));
++                if(j==joinery.touched&&legHealth[j]<4)weight*=1.65f;
++                // Test coverage in the neutral view. Use the current shoulder
++                // only to choose a side, so revealing the notch won't undo it.
++                float hand=(j&1)?1.f:-1.f;
++                float inside=smooth(-.21f*size,.03f*size,hand*dotp(d,screen));
++                side+=weight*hand*(1.f-2.f*inside);
++                total+=weight;
++            }
++            drift=.52f*(side/std::max(1.f,total))*(1.f-smooth(.051f,.43f,fall));
++        }else if(!relaxed&&body==Body::Toy&&!railReady&&streetTime<0.f&&p.y<0.f&&
++                 fractured>0&&fractured<4&&joinery.sill.count>0&&(heldJaw||biting>=0.f)){
++            // On the direct bite route, show the surviving cut on the same
++            // shoulder as the push board. Do not follow an empty first tap.
++            const auto& notch=joinery.sill.stroke[joinery.sill.count-1];
++            V d=xy(v(notch.center.x,0.f)-p);
++            float reach=1.f-smooth(.81f*size+.042f,1.12f*size+.071f,len(d));
++            float facing=smooth(.14f,.81f,dotp(unit(d),heading(yaw)))*smooth(.0f,.127f,dotp(d,heading(viewYaw)));
++            float hidden=1.f-smooth(.036f,.17f,fabsf(dotp(d,across(viewYaw))));
++            drift=.228f*reach*facing*hidden;
++        }
++        if(drift!=0.f){
++            // An expired manual-look timer alone is not a new approach.
++            float active=std::max(1.f-smooth(.62f,1.42f,idle),smooth(.015f,.073f,fabsf(orbit)));
++            drift*=active*(1.f-smooth(.31f,.67f,fabsf(viewYaw)))*(1.f-smooth(.08f,.46f,fabsf(viewPitch)))
++                  *(1.f-smooth(.01f,.57f,portraitMix))*(1.f-smooth(.103f,.28f,p.z));
+         }

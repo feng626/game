@@ -1,0 +1,61 @@
+--- a/Game/Draw.cpp
++++ b/Game/Draw.cpp
+@@ -37,4 +37,52 @@
+         if(fade<1.f)for(int i=0;i<3;i++)m.columns[i]*=std::max(.0001f,fade);
+     }
++}
++// Small chips on the straight grade between the baskets and the crossing.
++// Preserve the centre's simulated bounce, measuring it above the corner
++// touching the pavement. The old .003 m pad belongs to the physics only.
++bool marketChip(Draws& draws,const Scene& s,const Broken& d,float k){
++    const int slot=int(d.type)-EffectTotal;
++    const bool plank=d.mesh>=0&&d.mesh==s.plankEnd;
++    if(d.board||(d.mesh>=0&&!plank)||(plank&&slot!=int(Break::Timber)))return false;
++    if(slot!=int(Break::Timber)&&slot!=int(Break::Stone)&&slot!=int(Break::Foam))return false;
++    // Fade the correction out before the sidewalk and road profile changes.
++    float edge=std::min(3.21f-fabsf(d.p.x),std::min(d.p.y-(roadEnd-4.f),20.1f-d.p.y));
++    if(edge<=0)return false;
++    float z=ground(d.p.y),air=std::max(0.f,d.p.z-z-d.rest);
++    int id=plank?d.mesh:s.flakes[slot];
++    const auto& mesh=s.meshes[id];
++    auto& box=mesh.bounds;
++    // Keep the eligibility boundary fixed while a resting chip fades.
++    float radius=d.size*len(simd_max(simd_abs(box.l),simd_abs(box.h)));
++    float band=2*radius+.038f;
++    if(air>=band||edge<=radius)return false;
++    float weight=(1-smooth(0,band,air))*smooth(radius,radius+.16f,edge);
++
++    float t=d.stopped<0?d.age:d.stopped;
++    float settle=d.stopped<0?0:smooth(0,.123f,d.age-t);
++    float roll=t*d.spin.x,bank=roll*(plank?.781f:.85f);
++    // The final bounce kills yaw. Tip to the nearer face instead of
++    // snapping flat, or winding all the way back to the original face.
++    if(settle>0){
++        roll-=remainderf(roll,pi)*settle;
++        bank-=remainderf(bank,pi)*settle;
++    }
++    const float slope=descent(roadEnd);
++    M r=rx(slope*settle)*rz(t*d.spin.z+d.azimuth)*rx(roll)*ry(bank);
++    V up=vec(simd_transpose(r),v(0,-tanf(slope),1));
++    float support=.5f*dotp(simd_abs(up),box.size())-dotp(up,box.center());
++    if(settle<1&&(plank||slot!=int(Break::Timber))){
++        // The split stone and the stepped end of a plank need their
++        // actual outline until they rest on a broad face.
++        support=0;
++        for(uint32_t i=mesh.start;i<mesh.start+mesh.count;i++){
++            const auto& q=s.vertices[s.indices[i]].p;
++            support=std::max(support,-dotp(up,v(q.x,q.y,q.z)));
++        }
++    }
++    V p=d.p;
++    p.z=mix(p.z,z+air+k*support,weight);
++    draws.add(id,trans(p)*r*scale(k));
++    return true;
+ }
+ }
+@@ -400,4 +448,5 @@
+         float u=d.age/d.ttl;
+         float k=d.size*(1-smooth(.73f,1.f,u));
++        if(k>.001f&&d.type>=EffectTotal&&marketChip(l,m,d,k))continue;
+         if(d.mesh>=0&&k>.001f){
+             float t=d.stopped<0?d.age:d.stopped;

@@ -1,0 +1,78 @@
+--- a/Game/Draw.cpp
++++ b/Game/Draw.cpp
+@@ -310,15 +310,54 @@
+     struct Contact {float d; V p;float radius;};
+     std::vector<Contact> spots;
+-    // Rolling mandarins can be entirely in the pergola's shade. Seat the
+-    // contact at the moving foot, sharing the pickup cap and distance sort.
+-    if(p.x< -3.f)for(int j:routes){
+-        const auto& lot=m.sites[j];
+-        if(lot.kind!=K::Mandarin||gone(j))continue;
+-        V foot=town[j].pos;
+-        float d=len2(foot-p);
+-        if(d>=42.25f)continue;
+-        float r=lot.half.x*1.28f*(1-smooth(16.f,42.25f,d));
+-        // The rolling root is 6 mm above grade and the grass is at 15 mm.
+-        if(r>.014f)spots.push_back({d,foot+Z*.009f,r});
++    if(p.x< -3.f){
++        // Retain the close contacts even when the lens points elsewhere.
++        // Up to four more rolling fruit can borrow distant pickup slots.
++        struct Fruit { float priority=0,radius=0;size_t index=0; };
++        std::array<Fruit,5> best{};
++        float crowd=0;
++        for(int j:routes){
++            const auto& lot=m.sites[j];
++            if(lot.kind!=K::Mandarin)continue;
++            const auto& fruit=town[j];
++            // Eating removes the contact now, but eases the next one into its place.
++            float hold=fruit.gone()?1-smooth(0,.46f,time-fruit.eaten):1.f;
++            if(hold<=0)continue;
++            V foot=fruit.pos;
++            float d=len2(foot-p);
++            if(d>=256.f)continue;
++            crowd+=hold*(1-smooth(28.f,53.f,d));
++            float r=lot.half.x*1.28f;
++            float near=r*(1-smooth(16.f,42.25f,d));
++            V rel=foot-camera.eye;
++            // Keep the demand envelope stable during the bite zoom.
++            float depth=dotp(rel,camera.forward),h=depth*.56f;
++            float border=std::min(h-fabsf(dotp(rel,camera.up)),
++                                  h*camera.aspect-fabsf(dotp(rel,camera.right)));
++            float view=smooth(-.65f,1.12f,border)*(1-smooth(14.f,19.f,depth));
++            float far=r*(1-smooth(132.f,228.f,d))*(1-smooth(16.5f,18.f,foot.y));
++            if(std::max(near,far)<.014f)continue;
++            // GroveLand's curved walks are 31-35 mm above the turf.
++            // Soften across the brick lip. Outside the arch is the asphalt.
++            bool south=foot.y< -5.62f;
++            float a=south?(-5.28f-foot.y)*.28f:(16.07f-foot.y)*.47f;
++            float x=foot.x+(south?33.05f:32.94f)-(south?1.49f:1.05f)*sinf(a);
++            float slope=(south?.4172f:.4935f)*cosf(a);
++            float edge=fabsf(x)-(south?1.291f:1.74f)*sqrtf(1+slope*slope);
++            float grade=mix(south?.05f:.046f,.015f,smooth(-.13f,.27f,edge));
++            foot.z=ground(foot.y)+(foot.y>16.77f?-.031f:grade);
++            if(far>near){
++                Fruit q{hold*(far-near)/sqrtf(1.f+d),fruit.gone()?0.f:mix(near,far,view),spots.size()};
++                for(auto& slot:best)if(q.priority>slot.priority)std::swap(slot,q);
++            }
++            spots.push_back({d,foot,fruit.gone()?0.f:near});
++        }
++        // The first stretch beyond the arch is already dense with close fruit.
++        float spare=(1-smooth(2.f,4.f,crowd))*(1-smooth(16.f,18.f,p.y));
++        for(auto& q:best)if(q.priority>best.back().priority){
++            auto& f=spots[q.index];
++            float t=smooth(0.f,.412f,1-best.back().priority/q.priority);
++            f.radius=mix(f.radius,q.radius,t*spare);
++        }
++        std::erase_if(spots,[](auto& f){return f.radius<.014f;});
+     }
+     // Share the loose fruit's contact budget. Fade before the edge of the
+@@ -404,4 +443,9 @@
+         if(f.kind==Tin&&f.eaten<0&&portraitMix>.05f)l.back().tint.w=2.25f;
+         if((f.kind==CableDrum||f.kind==Basin)&&f.eaten<0)l.back().mark=scar(-1,int(&f-food.data()));
++        // A tree releases nine oranges at once. While they are above
++        // the floor contact cylinder, keep those slots for rolling fruit.
++        if(f.kind==CartOrange&&f.thrown&&f.p.x< -12.f&&f.p.x> -55.f&&
++           f.p.y<16.77f&&f.p.y> -31.8f&&
++           f.p.z-ground(f.p.y)>r*1.42f+.13f)continue;
+         if(f.eaten<0)spots.push_back({len2(f.p-p),f.p,r*1.42f});
+     }

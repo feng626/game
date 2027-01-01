@@ -1,0 +1,30 @@
+--- a/MacPlayer/Compass.inc
++++ b/MacPlayer/Compass.inc
+@@ -259,4 +259,10 @@
+             return g.lionCoach()?@"橘狮号":g.projectorBus()?@"放映小巴":g.projectorShop()?@"流动电影院":g.projectorTV()?@"皮影电视":str(power(g.body).name);
+         };
++        // Beyond the gate, even an empty area bite sets echo. Only ask for
++        // a catch while a real, uneaten fruit is still in flight.
++        bool lionCatch=!ui.scoreOnly&&g.lionCoach()&&g.hornLock>0.f&&g.echo>.052f&&
++            std::any_of(g.food.begin(),g.food.end(),[&](const Food& f){
++                return f.thrown&&(hill::citrus(f)||f.kind==CartOrange||f.kind==FallenMelon)&&g.canEat(f);
++            });
+         auto slope=ui.scoreOnly||race?SlopeGuide{}:slopeGuide(g);
+         const bool intro=g.starting()&&!g.swallowed&&!race;
+@@ -286,7 +292,6 @@
+             else if(!g.isBus())progressLine(75,58,121,3,clamp(float(g.points)/meal),gold,ink(warm,.28));
+             if(collection)[ui hot:TabAlbum rect:{26,24,183,45}];
+-            bool toss=g.lionCoach()&&g.echo>0.f;
+-            if(littleGift||boost||toss){
+-                auto label=toss?@"橘狮号  ·  按住 J 接果":littleGift?[NSString stringWithFormat:@"%@   ·   %@",formName(),str(power(g.body).ability)]:
++            if(littleGift||boost||lionCatch){
++                auto label=lionCatch?@"橘狮号  ·  按住 J 接果":littleGift?[NSString stringWithFormat:@"%@   ·   %@",formName(),str(power(g.body).ability)]:
+                     (g.chain>1?fmt(renewed?@"续上快咬  × %d":@"快咬  × %d",g.chain):@"快咬");
+                 text(label,32,86,font(13.5,NSFontWeightBold),cream,0,4);
+@@ -341,5 +346,5 @@
+             bool airborne=hillHint&&g.echo>.103f;
+             bool canToss=hillHint&&g.hornLock<=0&&hill::offer(g).fruit>=0;
+-            NSString* title=ui.scoreOnly?form:g.lionCoach()&&g.echo>0.f?@"橘狮号   ·   按住 J 空接":littleGift||inlineForm?
++            NSString* title=ui.scoreOnly?form:lionCatch?@"橘狮号   ·   按住 J 空接":littleGift||inlineForm?
+                 [NSString stringWithFormat:@"%@   ·   %@",form,str(power(g.body).ability)]:
+                 airborne?[NSString stringWithFormat:@"%@   ·   按住 J 接橘子",form]:

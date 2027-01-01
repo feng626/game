@@ -1,0 +1,28 @@
+--- a/Game/Hamper.cpp
++++ b/Game/Hamper.cpp
+@@ -7,20 +7,22 @@
+ bool Game::biteBoard(bool pound,V& hit){
+     if(!isBus()||size>3.25f||debris.empty())return false;
+     V lip=mouth(),front=heading(yaw),side=across(yaw);
++    // A stomp is radial about the landing point, even for a slat behind the bumper.
++    const V origin=pound?p:lip;
+     float reach=size*(pound?.74f:.456f)+.084f;
+     float best=1.e5f;
+     Broken* piece=nullptr;
+     for(auto& d:debris){
+         if(!d.board||d.stopped<0||d.taken>=0||d.age<d.stopped+.117f||
+-           d.mesh<0||boardSize(d)<.36f||len2(xy(d.p-lip))>(reach+.77f)*(reach+.77f))continue;
++           d.mesh<0||boardSize(d)<.36f||len2(xy(d.p-origin))>(reach+.77f)*(reach+.77f))continue;
+         const Bounds& b=scene->meshes[d.mesh].bounds;
+         M face=boardPose(*this,d,lip);
+-        V probe=pt(simd_inverse(face),pound?p:lip);
++        V probe=pt(simd_inverse(face),origin);
+         V edge=pt(face,simd_clamp(probe,b.l,b.h));
+         V arm=xy(edge-p);
+         if(fabsf(edge.z-p.z)>.224f*size+.137f||
+            (!pound&&(dotp(arm,front)<.049f*size||fabsf(dotp(arm,side))>.289f*size+.071f)))continue;
+-        float cost=len2(xy(edge-(pound?p:lip)));
++        float cost=len2(xy(edge-origin));
+         if(cost>=best||cost>reach*reach||!bitepath::open(*this,edge))continue;
+         hit=edge;best=cost;piece=&d;
+     }

@@ -1,0 +1,8 @@
+#!/bin/zsh -f
+# Resolve the desktop shortcut and use the project's existing Mac player.
+set -eu
+cd -- "${0:A:h:h:h:h}"
+if [[ -x ./.work/OldStreet ]]; then
+    exec ./.work/OldStreet -detail 2 "$@"
+fi
+exec ./试玩开发版.command -detail 2 "$@"

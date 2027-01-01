@@ -1,0 +1,66 @@
+[main-0]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 158 first impacts / 54 secondary bodies. Contact CPU median 0.854 p95 1.828 ms
+Dust: 74 floor contacts, 159 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+56bd8c5ade2b20d85e0c4f481d455502893cfce404f44724f47db37496c2e741  -
+
+[main-1]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 158 first impacts / 54 secondary bodies. Contact CPU median 0.872 p95 1.847 ms
+Dust: 74 floor contacts, 159 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+56bd8c5ade2b20d85e0c4f481d455502893cfce404f44724f47db37496c2e741  -
+
+[San-0]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+cloud lot=1000 side=2 tick=632 x=-86.324 y=-69.388 strength=0.21341
+hit lot=1000 side=2 piece=22 tick=632 radius=2.45713 thud=10.38842 remain=0.34008
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 159 first impacts / 54 secondary bodies. Contact CPU median 4.648 p95 10.871 ms
+Dust: 75 floor contacts, 161 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+57d26446736a8ebaf4fd9798c7712f93d38def090487f69edd53846e098da762  -
+
+[San-1]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+cloud lot=1000 side=2 tick=632 x=-86.324 y=-69.388 strength=0.21341
+hit lot=1000 side=2 piece=22 tick=632 radius=2.45713 thud=10.38842 remain=0.34008
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 159 first impacts / 54 secondary bodies. Contact CPU median 4.660 p95 10.921 ms
+Dust: 75 floor contacts, 161 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+57d26446736a8ebaf4fd9798c7712f93d38def090487f69edd53846e098da762  -
+
+[fast]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 158 first impacts / 54 secondary bodies. Contact CPU median 0.887 p95 1.919 ms
+Dust: 74 floor contacts, 159 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+56bd8c5ade2b20d85e0c4f481d455502893cfce404f44724f47db37496c2e741  -
+
+[on]
+hit lot=1000 side=2 piece=02 tick=000 radius=3.57223 thud=2.25036 remain=5.24675
+cloud lot=1000 side=2 tick=081 x=-87.217 y=-69.672 strength=0.27220
+hit lot=1000 side=2 piece=05 tick=081 radius=4.16425 thud=6.54183 remain=4.57175
+hit lot=1000 side=2 piece=05 tick=142 radius=2.47078 thud=3.77224 remain=1.42781
+cloud lot=1000 side=2 tick=632 x=-86.324 y=-69.388 strength=0.21341
+hit lot=1000 side=2 piece=22 tick=632 radius=2.45713 thud=10.38842 remain=0.34008
+Houses: 259 lots / 12 models / 48 strikes / 48 local grips / 81 hinges (2425 poses) / 159 first impacts / 54 secondary bodies. Contact CPU median 0.898 p95 1.871 ms
+Dust: 75 floor contacts, 161 active lobes sampled, 12 early removals, calm and expiry checks
+Pass: split surfaces, pin, impacts, returns, paper pursuit and relay
+ac0bfa166d8c85a1bde7f2d922c9f5596f34e04ab8657c15440487eca6aae892  -
+

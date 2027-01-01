@@ -1,0 +1,15 @@
+--- a/Game/ShopSign.cpp
++++ b/Game/ShopSign.cpp
+@@ -108,7 +108,11 @@
+         return;
+     }
+     if(!charging||front<-.026f||p.y>0||p.x<low+.057f||p.x>high-.057f||p.z>.536f)return;
+-    if(fitsInset(p.x,p.z,radius()*.94f,size*.76f))return;
++    // A dash only needs to break wood if this body would collide here.
++    // Use the standing clearance tested by touchInset, including taller toys.
++    float heightRatio=body==Body::Case?.416f:body==Body::Toy?.494f:
++        clamp(scene->rig[int(body)].height,.46f,1.18f);
++    if(fitsInset(p.x,p.z,radius()*.87f,size*heightRatio))return;
+     float pad=std::min(.45f,radius()+.078f);
+     float heightNeed=std::min(.95f,p.z+size*1.08f+.106f);
+     float center=clamp(p.x,low+pad,high-pad);

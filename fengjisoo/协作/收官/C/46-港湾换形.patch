@@ -1,0 +1,54 @@
+--- a/Game/Motion.cpp
++++ b/Game/Motion.cpp
+@@ -791,5 +791,18 @@
+     float broad=smooth(.99f,3.3f,size);
+-    float tower=body==Body::Clock||body==Body::Pavilion||body==Body::Beacon||body==Body::Lantern||towering(body)?1.f:
+-        body==Body::Lion||body==Body::Melon||body==Body::Mono||body==Body::Magnet?.68f:0.f;
++    // The outgoing clock, hull or wheel still occupies the screen at
++    // pickup. Share drawPlayer's .54 s hand-off across the shore, river
++    // and sky. A pair of bay rides has its own interruptible path below.
++    auto bell=[](Body b){return b==Body::Clock||b==Body::Pavilion;};
++    auto coastal=[&](Body b){return bell(b)||afloat(b)||flightForm(b);};
++    const bool dockSwap=formMix<1.f&&prior!=body&&marineStart<0.f&&
++        coastal(prior)&&coastal(body)&&!(marineForm(prior)&&marineForm(body));
++    auto preset=[&](auto value){
++        return dockSwap?mix(value(prior),value(body),formMix):value(body);
++    };
++    float tower=preset([&](Body b){
++        return bell(b)||b==Body::Beacon||b==Body::Lantern||towering(b)?1.f:
++               b==Body::Lion||b==Body::Melon||b==Body::Mono||b==Body::Magnet?.68f:0.f;
++    });
+     float tall=tower>0?.24f:.24f*shop+.088f*coach;
++    if(dockSwap)tall=.24f*tower;
+     // A low train and a tall carousel can use the same waterline.
+@@ -818,4 +831,3 @@
+     }
+-    if(body==Body::Clock||body==Body::Pavilion)elevation+=.148f;
+-    if(afloat(body))elevation-=.13f;
++    elevation+=preset([&](Body b){return bell(b)?.148f:afloat(b)?-.13f:0.f;});
+     if(inBay()){
+@@ -830,5 +842,9 @@
+     if(seaChange)aim.z-=.091f*size*(1.f-tower);
+-    else if(afloat(body)&&!towering(body))aim.z-=.091f*size;
+-    if(flightForm(body))aim.z-=.122f*size;
+-    if(body==Body::Arch)aim.z-=.048f*size;
++    else aim.z=preset([&](Body b){
++        float z=aim.z;
++        if(afloat(b)&&!towering(b))z-=.091f*size;
++        if(flightForm(b))z-=.122f*size;
++        if(b==Body::Arch)z-=.048f*size;
++        return z;
++    });
+     if(inWater())aim.z+=.026f*size;
+@@ -936,3 +952,5 @@
+         elevation=mix(elevation,clamp(.129f+viewPitch,.076f,.689f),portrait);
+-        float h=towering(body)?.448f:afloat(body)?.146f:isBus()?.225f+.096f*shop:.118f;
++        float h=preset([&](Body b){
++            return towering(b)?.448f:afloat(b)?.146f:isBus()?.225f+.096f*shop:.118f;
++        });
+         // Keep a tall toy's whole face in the frame, including while it
+@@ -940,3 +958,3 @@
+         h=h*(1.f-pocketWeight)+.51f*pocketHeight;
+-        float range=(towering(body)?1.528f:1.243f)+.78f*pocketHeight;
++        float range=preset([](Body b){return towering(b)?1.528f:1.243f;})+.78f*pocketHeight;
+         if(seaChange){

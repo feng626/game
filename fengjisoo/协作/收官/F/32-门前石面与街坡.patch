@@ -1,0 +1,59 @@
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -955,7 +955,29 @@
+             float exposed=smoothstep(.054,.22,wear.r-wear.g)*.83;
+             c=mix(c,wear.rgb*1.23,exposed);strength=1.0;
+         }
+-        else if(kind==3){c*=a.rgb/float3(.55,.49,.42);strength=1.35;}
++        else if(kind==3){
++            float3 aggregate=a.rgb/float3(.55,.49,.42);
++            strength=1.35f;
++            // The .80 apron and .89 stone() paving are built in world
++            // coordinates. Ignore posed pieces and the vertical faces.
++            if((in.params==0xcc03u||in.params==0xe203u)&&ng.z>.68f&&
++               p.y>=-.023f&&p.y<=24.5f&&abs(p.x)<6.74f&&all(abs(p-in.local.xyz)<.0005f)){
++                float h=p.z+.145f*clamp(p.y-1.1f,0.f,19.f)+.025f*saturate(2.f*p.y);
++                float path=(1.f-smoothstep(.136f,.172f,abs(h)))*smoothstep(.68f,.89f,ng.z);
++                float fade=smoothstep(.0012f,.0076f,footprint);
++                // The two pale paints use stone() too. Keep wear in the
++                // valleys, but don't let a quartz chip bleach out the edge.
++                float paint=smoothstep(.81f,.86f,in.color.r);
++                float3 grain=clamp(aggregate-1.f,-.38f,.31f);
++                float scuff=saturate(4.2f*(.463f-l));
++                float3 slab=1.f+grain*(.747f-.24f*fade-.174f*paint);
++                slab*=1.f-paint*(.053f+.126f*scuff);
++                aggregate=mix(aggregate,slab,path);
++                strength*=1.f-path*(.28f+.21f*fade+.18f*paint);
++                a.a=max(a.a,.339f*path);
++            }
++            c*=aggregate;
++        }
+         else if(kind==4){c*=a.rgb/float3(.72,.61,.47);strength=1.04;}
+         else if(kind==5){
+             // Worn steel. Keep the broad stains and limit isolated bright
+@@ -989,8 +1011,23 @@
+             float3 gravel=a.rgb-base;
+             gravel-=.49f*max(gravel-.041f,float3(0.f));
+             c*=(base+gravel*mix(grain,.64f-.29f*fade,seam))/float3(.42f,.411f,.4f);
+-            float4 wear=low.sample(tri,t*.721+float2(.137,.261),0);
+-            c*=.66+.64*wear.g;strength=1.1f*grain;
++            // Street's 4.10 m, .78 rough wearing course. The second layer
++            // uses the very same stone as the pavement. Average its grit over
++            // twice the footprint, leaving the primary fissures at full detail.
++            bool lane=in.params==0xc60bu;
++            float filterWidth=lane?1.442f:.721f;
++            float wear=low.sample(tri,t*.721f+float2(.137f,.261f),0,
++                                  gradient2d(d1*filterWidth,d2*filterWidth)).g;
++            if(lane){
++                float fleck=clamp(wear-.49f,-.187f,.16f);
++                float wash=.974f+fleck*(.48f-.24f*fade);
++                // The gutter darkens towards the drain, ending before the
++                // cross street. Keep the dry pitch distinct from warm stone.
++                float gutter=smoothstep(2.42f,3.09f,abs(p.x))*(1.f-smoothstep(17.9f,19.5f,p.y));
++                c*=wash*mix(float3(.971f,.995f,1.034f),float3(.914f,.926f,.933f),gutter);
++                a.a=max(a.a,.418f+.082f*fade);
++            }else c*=.66f+.64f*wear;
++            strength=1.1f*grain;
+         }
+         c=(c-in.color.rgb*.56)*contrast+in.color.rgb*.56;
+         ao*=mix(.53,1.f,n.b);

@@ -1,0 +1,16 @@
+--- a/Game/NewRigs.cpp
++++ b/Game/NewRigs.cpp
+@@ -140,9 +140,12 @@
+         if(!wings&&(!motor(b)||b==Body::Loco)){
+             float reach=std::min(dim.x*.437f,dim.y*.494f);
+             int n=dim.y>10?3:2;
++            // Wheel shaft wraps at 1,000 turns. Round the camera's
++            // (.025 / .361) / .103 gearing to 672 whole turns per wrap.
++            float roll=b==Body::CameraBox?spin*.672f:spin;
+             for(int d:{-1,1})for(int j=0;j<n;j++){
+                 V q=v(reach*d,dim.y*.574f*(float(j)/(n-1)-.5f),dim.y*.103);
+-                list.add(wheel,root*trans(q)*rz(j==n-1?turn:0)*rx(-spin)*ry(d*pi*.5f)*scale(dim.y*.103/wheelR));
++                list.add(wheel,root*trans(q)*rz(j==n-1?turn:0)*rx(-roll)*ry(d*pi*.5f)*scale(dim.y*.103/wheelR));
+             }
+         }
+     }

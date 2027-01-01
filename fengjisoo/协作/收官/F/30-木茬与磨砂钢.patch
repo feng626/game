@@ -1,0 +1,100 @@
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -849,6 +849,8 @@
+     bool mandarin=false;
+     bool twoSide=(kind==17||kind==21||kind==33u||kind==35u);
+     if(twoSide&&dot(ng,V)<0)ng=-ng;
++    float outer=1.-(1.-smoothstep(-.3,1.45,p.y))*(1.-smoothstep(2.63,3.35,abs(p.x)))
++                  *smoothstep(-5.71,-5.38,p.y)*f.world.y*(1-smoothstep(3.1,3.47,p.z));
+     if(kind<12){
+         float4 a,n;
+         if(kind<3){
+@@ -916,11 +918,35 @@
+         else if(kind==1){
+             float2 grainT=t*float2(.63,3.86);
+             float fibre=hi.sample(tri,grainT,0).g;
++            float2 ridge=hn.sample(tri,grainT,0).rg-.5f;
+             c*=a.rgb/float3(.42,.26,.15);
+             float fade=smoothstep(.0012f,.014f,footprint);
+-            c*=mix(.44f+1.43f*fibre,.886f,.58f*fade);
+-            n.rg+=(.48f-.29f*fade)*(hn.sample(tri,grainT,0).rg-.5f);
++            float fleck=mix(.44f+1.43f*fibre,.886f,.58f*fade);
++            float slope=.48f-.29f*fade;
+             strength=1.36f-.49f*fade;contrast=1.21f-.16f*fade;
++            if(outer<1.f&&f.world.x<1.39f&&p.y<.74f){
++                float shop=(1.f-outer)*(1.f-smoothstep(1.04f,1.39f,f.world.x))
++                          *(1.f-smoothstep(.26f,.74f,p.y))*(1.f-smoothstep(2.56f,2.73f,abs(p.x)));
++                // The scoop and its matching sliver share a 22/29 cm grain.
++                // Measure UV area per surface area, independent of camera angle.
++                // The original post and sill repeat at 46/83 cm instead.
++                float uvArea=d1.x*d2.y-d1.y*d2.x;
++                float3 area=cross(dp1,dp2);
++                float area2=max(1.e-24f,dot(area,area));
++                float raw=smoothstep(25.f*area2,49.f*area2,uvArea*uvArea);
++                // The secondary grain runs 3.86x faster along V. Let it merge
++                // first, keeping the broader stain and the carved lip's tint.
++                float blur=smoothstep(.0013f,.014f,max(.63f*uvWidth.x,3.86f*uvWidth.y));
++                float line=clamp(fibre-.312f,-.198f,.187f)*(1.f-.82f*blur);
++                fleck=mix(fleck,.908f+(.91f-.48f*raw)*line,shop);
++                slope=mix(slope,(.364f-.19f*raw)*(1.f-.81f*blur),shop);
++                c=mix(c,in.color.rgb,.32f*raw*shop);
++                strength*=1.f-shop*(.16f+.22f*raw);
++                contrast=mix(contrast,1.103f-.077f*fade-.131f*raw,shop);
++                a.a=mix(a.a,.54f+.18f*raw,shop*(.24f+.44f*raw+.17f*blur));
++            }
++            c*=fleck;
++            n.rg+=slope*ridge;
+         }
+         else if(kind==2){
+             float chips=smoothstep(.48,.78,l);
+@@ -1221,8 +1247,6 @@
+         }
+     }
+     float3 albedo=pow(clamp(c,.012,1.22),float3(2.2));
+-    float outer=1.-(1.-smoothstep(-.3,1.45,p.y))*(1.-smoothstep(2.63,3.35,abs(p.x)))
+-                  *smoothstep(-5.71,-5.38,p.y)*f.world.y*(1-smoothstep(3.1,3.47,p.z));
+     float sunN=dot(ng,L);
+     float slope=abs(sunN);
+     float shadow=0;
+@@ -1344,10 +1368,11 @@
+                  *floorLight*day;
+         }
+         bool glossy=kind==13u||kind==14u||kind==16u||kind==23u;
+-        if((boards||glossy)&&p.y<.2f){
+-            // Intersect the reflection ray with the actual opening. The rough floor
+-            // averages across grain normals so a camera pan yields one broad glint.
+-            float3 ray=boards?mix(reflect(-V,ng),R,.17f):R;
++        // The nut flats and the lip of the cut catch the same opening as
++        // the turned bevel. Broad facets average over the pitted surface.
++        bool brushed=kind==5u&&metal>.38f&&abs(p.x)<2.73f;
++        if((boards||glossy||brushed)&&p.y<.2f){
++            float3 ray=(boards||brushed)?mix(reflect(-V,ng),R,boards?.17f:.32f):R;
+             float2 raySlope=ray.xz/max(.09f,ray.y);
+             float depth=max(.0f,-p.y);
+             float blur=.043f+rough*(.21f+.153f*depth);
+@@ -1365,6 +1390,11 @@
+                 roomRef+=float3(1.21f,.743f,.316f)*glow/(1.f+dot(offset,offset)/(spread*spread));
+             }
+             float weight=ao*day*(1.f-smoothstep(-.27f,.2f,p.y));
++            if(brushed){
++                float tilt=saturate(.42f+.67f*ng.y+.53f*ng.z);
++                roomRef+=float3(.085f,.157f,.256f)*tilt;
++                weight*=1.f-smoothstep(2.56f,2.73f,abs(p.x));
++            }
+             hdr+=weight*(glossWeight*roomRef*(1.f-rough*.77f)-reflection);
+             if(boards){
+                 float graze=1.f-saturate(dot(ng,V));
+@@ -1378,7 +1408,12 @@
+         if(glossy){
+             // Compress sun-facing cream paint before the doorway exposure lift.
+             float peak=max(0.f,dot(hdr,float3(.26f,.62f,.12f))-.56f);
+-            hdr/=1.f+.34f*day*peak;
++            // The ferrule rings and narrow turned edges become subpixel
++            // before the broad paint does. Limit hot glints, not the base.
++            float shoulder=.34f;
++            if(kind==14u)shoulder+=.216f*smoothstep(.0014f,.012f,footprint)
++                                        *(1.f-smoothstep(2.56f,2.73f,abs(p.x)));
++            hdr/=1.f+shoulder*day*peak;
+         }
+     }
+     if(f.studio.w>=0.f && f.world.y>.5f && p.x< -2.7425f && p.x> -5.82f &&

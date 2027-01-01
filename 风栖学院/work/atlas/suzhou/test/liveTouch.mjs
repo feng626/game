@@ -1,0 +1,16 @@
+export default async({page,shot,width,height,assert})=>{
+ const check=async k=>assert.equal(await page.getAttribute('body','data-mode'),k)
+ const tap=async id=>page.locator(id).tap({timeout:4500})
+ const size=async(w,h)=>page.setViewportSize({width:w,height:h})
+ await shot('start',350);await check('ready');await tap('#free');await check('free')
+ const session=await page.context().newCDPSession(page)
+ const finger=(type,points)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(([x,y],id)=>({x,y,id}))})
+ await finger('touchStart',[[55,height-110]])
+ await finger('touchMove',[[73,height-160]]);await shot('climb',620)
+ await finger('touchEnd',[]);await tap('#menu');await shot('menu')
+ await tap('#hops button:nth-child(3)');await check('tour')
+ await tap('#take');await check('free')
+ await size(height,width);await shot('wide',700);await tap('#menu');await shot('wideMenu')
+ await tap('#home');await check('ready')
+ await tap('#auto');await check('tour');await tap('#cam');await shot('browse',270)
+}

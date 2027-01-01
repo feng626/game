@@ -1,0 +1,40 @@
+--- a/Game/Street.cpp
++++ b/Game/Street.cpp
+@@ -238,7 +238,20 @@
+                     continue;
+                 }
+                 block(v(x,-.036,c),v(w+.18,.12,h+.152),painted,.012);
+-                block(v(x,-.118,c),v(w,.048,h),window(style%2?0x28404a:0x323a37));
++                const Mat pane=window(style%2?0x28404a:0x323a37);
++                const size_t firstLight=vertices.size();
++                block(v(x,-.118,c),v(w,.048,h),pane);
++                // The soda shop and barbers by the street entrance kept their
++                // coloured side lights. Only the street face of the ground
++                // floor sash. The reveal, back and cut edges stay clear.
++                if(!k&&(style==1||style==2)){
++                    for(size_t i=firstLight;i<vertices.size();++i){
++                        auto& glass=vertices[i];
++                        if(s*glass.n.x>-.99f)continue;
++                        glass.uv=uv((glass.uv.x-x)/w,glass.uv.y+c+.281f);
++                        glass.params=pane.edge(.5f).packed();
++                    }
++                }
+                 block(v(x,-.128,c-.771),v(w+.357,.32,.083),concrete,.011);
+                 for(int i=-1;i<=1;i++)block(v(x+i*w*.251,-.169,c),v(.036,.049,h+.034),painted,.002);
+                 block(v(x,-.165,c+.281),v(w,.061,.057),painted.rotUV(false),.003);
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -1023,6 +1023,13 @@
+     }else if(kind==16u){
+         // Limit pin-sharp highlights on small panes. Keep nearby glass clear.
+         rough=max(rough,.16f+.09f*smoothstep(.003f,.031f,footprint));
++        if(in.params==0x7f892b10u){
++            // Tint the side lights by the threshold. Match the real bars at
++            // +/- .251 sash widths and the transom. Fade before a light is 2 px.
++            float2 panes=saturate(.5f+64.f*float2(abs(t.x)-.251f,-t.y));
++            float3 border=mix(float3(.020f,.110f,.044f),float3(.242f,.096f,-.040f),panes.y);
++            c+=saturate(1.34f-14.f*footprint)*(panes.x*border+panes.y*float3(.040f,.032f,.006f));
++        }
+     }
+     if(kind==25){
+         float glyph=letters.sample(tri,t).r;

@@ -1,0 +1,53 @@
+--- a/Game/ReceiverArt.cpp
++++ b/Game/ReceiverArt.cpp
+@@ -98,7 +98,16 @@
+                 }
+                 fabricFace(seed-gap,a-gap,b-gap,-Y);
+                 fabricFace(seed+gap,b+gap,a+gap,Y);
+-                quad(a-gap,a+gap,b+gap,b-gap,fibre,unit(crossp(Y,b-a)));
++                // Keep the matching cuts coincident until one side comes away.
++                // The exposed edge runs from worn thread to undyed cotton.
++                V out=unit(crossp(Y,b-a));
++                Mat edge=fibre;
++                edge.col=blend(0x7e4328,0xb0713f,fabsf(out.x));
++                uint32_t first=vertex(a-gap,out,flat(a-gap,out),edge);
++                vertex(a+gap,out,flat(a+gap,out),fibre);
++                vertex(b+gap,out,flat(b+gap,out),fibre);
++                vertex(b-gap,out,flat(b-gap,out),edge);
++                quadI(first,first+1,first+2,first+3);
+                 // The sewn upper edge turns around a row of brass knuckles.
+                 // Each one belongs to its own scrap, including on a high bite.
+                 if(a.z>height-.0001f&&b.z>height-.0001f&&fabsf(a.x-b.x)>.006f){
+@@ -148,7 +157,31 @@
+     }
+     grilleWhole=joined(grille.front().mesh,grille.back().mesh);
+     for(int k=0;k<2;k++)cotton[k]=model([&]{
+-        rod(-Z*.5f,Z*.5f,.00084f,k?fibre:Mat(0x98502e,Straw,.048f,.921f),5,.00079f,true);
++        // Both halves are stretched independently between the bite and the
++        // cloth. Keep round ends centred at +/- .5 and tease out one ply.
++        Mat yarn=k?fibre:Mat(0x995333,Straw,.048f,.921f);
++        V loop[3][5];
++        uint32_t first=uint32_t(vertices.size());
++        for(int h=0;h<3;h++){
++            float twist=(k?1.f:-1.f)*(.27f*h+.14f);
++            for(int j=0;j<5;j++){
++                float t=tau*j/5+twist;
++                V n=v(cosf(t),sinf(t));
++                float r=h==1?(j==0?.00183f:.00126f):.00096f;
++                Mat ply=yarn;
++                if(!j)ply.col=k?0xffeac4:0xe1a462;
++                loop[h][j]=n*r+Z*(.5f*h-.5f);
++                vertex(loop[h][j],n,uv(.0014f*j,.009f*h),ply);
++            }
++            if(h)for(int j=0;j<5;j++){
++                uint32_t a=first+5*h+j,b=first+5*h+(j+1)%5;
++                quadI(a-5,b-5,b,a);
++            }
++        }
++        for(int j=1;j<=3;j++){
++            tri(loop[0][0],loop[0][j+1],loop[0][j],yarn,-Z);
++            tri(loop[2][0],loop[2][j],loop[2][j+1],yarn,Z);
++        }
+     });
+     // The back has been removed for repair. Capacitors and tuning valves frame the
+     // opening but leave a second way out along the red cloth wire.

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#132537">
+<link rel="icon" href="data:,">
+<title>南极除雪 · 极光站环线</title>
+<style>/* style */</style>
+</head><body>
+<svg id="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="mountains" viewBox="0 0 32 24"><path d="m1 21 9-15 4 6 6-10 11 19H1zm8-12 3 2 4 4 4-4 4 2 2-1M9 21l5-9"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m8.4 9 3.6-2 3.6 2m-7.2 6 3.6 2 3.6-2M12 7v10"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.8"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="m5 17 7-6 7 6M5 10l7-6 7 6"/></symbol>
+<symbol id="toolSvg" viewBox="0 0 24 24"><path d="M4 6h16l2 11H2zm-2 14h20M8 9v5m4-5v5m4-5v5"/></symbol>
+<symbol id="blowerSvg" viewBox="0 0 24 24"><path d="M2 13h20v8H2zm6 8-2-8m8 8-2-8m8 8-2-8M10 13V9q0-6 7-6h2v4h-2q-3 0-3 4v2"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><path d="M4 6h4l2-3h5l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="cruise" viewBox="0 0 24 24"><path d="M4 18a10 10 0 1 1 16 0M12 14l5-6M5 12h1m1-5 1 1m4-3v1m6 6h1"/><circle cx="12" cy="14" r="1.4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V3m0 2q4-3 8-1t8 0v10q-4 2-8 0t-8 1"/></symbol>
+</svg>
+<canvas id="screen" aria-label="南极除雪驾驶画面"></canvas>
+<div id="veil"></div>
+<main id="hud" hidden>
+  <button class="panel job" id="job" data-key="KeyM" title="环线地图 M">
+    <span class="eyebrow"><svg><use href="#mountains"/></svg>南极除雪 <i></i> <span id="part">01 / 04</span></span>
+    <span class="mission"><strong id="sector">极光科考站</strong><b id="percent">0%</b></span>
+    <span class="progress"><i id="fill"></i></span>
+    <span class="pair caption"><span id="missionHint">沿标杆打通道路</span><span id="distance">92 m</span></span>
+  </button>
+  <div class="head">
+    <button class="panel" id="garage" data-key="KeyB" title="车库升级 B"><svg><use href="#coin"/></svg><b id="cash">0</b><span class="upgrade">升级</span><kbd>B</kbd></button>
+    <button class="panel square" id="soundToggle" data-key="KeyN" title="声音 N" aria-label="切换声音"><svg><use id="volumeIcon" href="#sound"/></svg></button>
+    <button class="panel square" data-key="Escape" title="暂停和设置 Esc" aria-label="暂停和设置"><svg><use href="#pause"/></svg></button>
+  </div>
+  <div id="toast" role="status"></div>
+  <div class="navigation">
+    <button id="mini" data-key="KeyM" aria-label="区域地图 M"><canvas id="miniMap" width="388" height="388"></canvas></button>
+    <button class="mapTitle" data-key="KeyM"><kbd>M</kbd> 环线地图</button>
+  </div>
+  <div id="instruments">
+    <div id="telemetry"><span id="moved">0.0</span> m³ <em></em> <span id="depth">0</span> cm</div>
+    <div id="dial"><b id="gear">N</b><strong id="kmh">0</strong><span>km/h</span></div>
+    <div id="meter"><i></i></div>
+    <button id="attachment" data-key="KeyF" title="F 升降铲刀">
+      <svg><use id="toolIcon" href="#toolSvg"/></svg><strong id="name">双向推雪铲</strong><span id="state">已落下</span>
+    </button>
+  </div>
+  <div class="bottom">
+    <div id="startHint"><kbd>W</kbd> 按住前进除雪 <kbd>A</kbd><kbd>D</kbd> 转向</div>
+    <div class="shortcuts">
+      <button data-key="KeyC" id="auto"><svg><use href="#cruise"/></svg><span>巡航</span><kbd>C</kbd></button>
+      <button data-key="KeyQ" id="switch"><svg><use href="#blowerSvg"/></svg><span>抛雪</span><kbd>Q</kbd></button>
+      <button data-key="KeyV"><svg><use href="#cam"/></svg><span>视角</span><kbd>V</kbd></button>
+    </div>
+  </div>
+  <div id="pad" aria-label="驾驶摇杆"><b></b></div>
+  <button id="foot" aria-label="刹车">刹车</button>
+</main>
+<dialog id="menu" aria-labelledby="heading">
+  <header><div><small id="legend">极光站环线</small><h1 id="heading">暂停</h1></div><button id="resume" class="square" aria-label="返回"><svg><use href="#close"/></svg></button></header>
+  <section id="content"></section>
+</dialog>
+<div id="loading"><div><svg><use href="#mountains"/></svg><h1>南极除雪</h1><div id="boot">正在装载极光站环线…</div><div class="loader"></div></div></div>
+<script>/* game */</script>
+</body></html>

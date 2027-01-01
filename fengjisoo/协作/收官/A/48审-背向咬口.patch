@@ -1,0 +1,11 @@
+--- a/Game/Delivery.cpp
++++ b/Game/Delivery.cpp
+@@ -159,7 +159,7 @@
+         return false;
+     }
+     if(fitsInset(p.x,p.z,radius()*.87f,gateHeight(*this))&&!pound&&len(velocity)>.07f)return false;
+-    if((p.y<0?1.f:-1.f)*cosf(yaw)<-.443f&&!pound&&inset.opened>=0)return false;
++    if(!pound&&(p.y<0?1.f:-1.f)*cosf(yaw)<-.443f)return false;
+     float target=clamp(p.x+.061f*sinf(yaw),low+.088f,high-.088f);
+     V at=v(target,0,clamp(p.z+size*.244f,.086f,.879f));
+     float best=1e6;int pick=-1;

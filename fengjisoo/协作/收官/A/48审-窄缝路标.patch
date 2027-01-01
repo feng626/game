@@ -1,0 +1,19 @@
+--- a/Game/FloorPlan.cpp
++++ b/Game/FloorPlan.cpp
+@@ -253,12 +253,10 @@
+         float x=inset.markX,half=.87f*radius();
+         if(p.y<0&&insetClear(*this,p.x,half))x=p.x;
+         else if(p.y<0&&!insetClear(*this,x,half)){
+-            float best=1.e6f;
+-            for(int k=0;k<wicket::columns*4;k++){
+-                float q=wicket::low+(k+.5f)*wicket::width*.25f;
+-                if(fabsf(q-p.x)<best&&insetClear(*this,q,half)){best=fabsf(q-p.x);x=q;}
+-            }
+-            if(best==1.e6f)return {mark.point,"再咬宽绿门缺口",true};
++            // The remaining legal centre interval may be narrower than a map cell.
++            auto lane=insetLane();
++            if(!lane.clear)return {v(lane.x,0,mark.point.z),"再咬宽绿门缺口",true};
++            x=lane.x;
+         }
+         return {v(x,streetLead,.173f),"从绿门缺口出去",true};
+     }

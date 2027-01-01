@@ -1,0 +1,48 @@
+{
+  "name": "dig-it-flat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "npm run build && node tests/play.mjs",
+    "polar": "node scripts/polar.mjs",
+    "antarctica": "npm run polar && node scripts/serve.mjs antarctica",
+    "test:polar": "npm run polar && node tests/polar.mjs",
+    "snow": "node scripts/snow.mjs",
+    "snow:play": "npm run snow && node scripts/serve.mjs snow",
+    "test:snow": "npm run snow && node tests/snow.mjs",
+    "dongbei": "node scripts/dongbei.mjs",
+    "build:pages": "node scripts/pages.mjs && python3 scripts/pack-pages.py",
+    "test:pages": "npm run build:pages && node tests/pages.mjs",
+    "village": "npm run dongbei && node scripts/serve.mjs dongbei",
+    "test:village": "npm run dongbei && node tests/village.mjs",
+    "test:liaoning": "npm run test:village && node tests/liaoning.mjs && node tests/village-economy.mjs && node tests/regional-build.mjs && node tests/rural-touch.mjs && node tests/village-migrate.mjs && node tests/archive.mjs && node tests/drive-trial.mjs && node tests/ground-check.mjs && node tests/county-paths.mjs && node tests/navigation.mjs && node tests/impact.mjs && node tests/lanes.mjs && node tests/carto.mjs && node tests/footpaths.mjs && node tests/walk-order.mjs && node tests/quickstart.mjs && node tests/reticle.mjs && node tests/materials.mjs && node tests/cordwood.mjs && node tests/winter.mjs && node tests/fruit.mjs && node tests/keepsakes.mjs && node tests/sled.mjs && node tests/river.mjs && node tests/map-layers.mjs && node tests/ambience.mjs && node tests/body.mjs && node tests/swing-space.mjs && node tests/eaves.mjs && node tests/supper.mjs && node tests/freeplay-touch.mjs && node tests/arrival.mjs",
+    "map:liaoning": "node scripts/atlas.mjs",
+    "tour:liaoning": "node tests/rural-trailer.mjs",
+    "music:liaoning": "node scripts/home-song.mjs",
+    "cover:liaoning": "node scripts/cover.mjs",
+    "pack:county": "npm run dongbei && python3 scripts/pack-hexi.py --county",
+    "film:county": "node tests/rural-trailer.mjs --county",
+    "test:county:panorama": "npm run dongbei && node tests/county-panorama.mjs",
+    "test:county:burst": "npm run dongbei && node tests/county-burst.mjs",
+    "test:county:long": "npm run dongbei && node tests/county-endurance.mjs && node tests/county-links.mjs && node tests/county-render.mjs && node tests/county-sounds.mjs",
+    "test:realism": "npm run dongbei && node --test tests/realism.test.mjs && node tests/impact-life.mjs && node tests/room-sound.mjs",
+    "test:county": "npm run dongbei && node --test tests/county.test.mjs && node tests/county-controls.mjs && node tests/county-controls.mjs --touch && node tests/county-views.mjs && node tests/county-camera.mjs && node tests/county-support.mjs && node tests/county-world.mjs && node tests/county-coast.mjs && node tests/county-mounts.mjs && node tests/county-cliff.mjs && node tests/county-challenges.mjs && node tests/county-save.mjs && node tests/open-world.mjs && node tests/county-cookhouse.mjs && node tests/county-staging.mjs && node tests/county-table.mjs",
+    "pack:hexi": "npm run dongbei && python3 scripts/pack-hexi.py",
+    "film:hexi": "node tests/rural-trailer.mjs --hexi",
+    "test:physics": "npm run dongbei && node tests/sandbox.mjs && node tests/physics-play.mjs && node tests/physics-load.mjs",
+    "test:hexi": "npm run dongbei && node --test tests/hexi.test.mjs && node tests/hexi-controls.mjs && node tests/hexi-touch.mjs && node tests/hexi-views.mjs && node tests/hexi-matter.mjs && node tests/hexi-timber.mjs && node tests/hexi-hammer.mjs && node tests/swing-space.mjs --hammer && node tests/hexi-embers.mjs && node tests/hexi-load.mjs && node tests/hexi-journey.mjs && node tests/hexi-offline.mjs",
+    "film:winter": "node tests/rural-trailer.mjs --winter"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "playwright-core": "1.56.1"
+  }
+}

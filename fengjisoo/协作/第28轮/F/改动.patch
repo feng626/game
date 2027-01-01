@@ -1,0 +1,36 @@
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -27,8 +27,9 @@
+             float variation=patina.rnd(.981f,1.024f);
+             slice=(slice+1+patina.integer(int(std::size(stock))-1))%std::size(stock);
+             V4 cut=stock[slice];
++            // On Boards the full edge byte identifies these longitudinal floor strips.
+             Mat grain=Mat(blend(color,0x8f7968,.36f*dust),Boards,1,.65f-.097f*traffic+.08f*dust)
+-                      .tint(variation*cut.w);
++                      .tint(variation*cut.w).edge(1.f);
+             float height=std::min(cut.z-cut.y,(hi-lo)*patina.rnd(607,714));
+             float start=patina.rnd(cut.y,cut.z-height);
+             float width=patina.rnd(43,48)/pitch;
+--- a/Assets/Street.metal
++++ b/Assets/Street.metal
+@@ -766,12 +766,18 @@
+         float l=dot(a.rgb,float3(.30,.59,.11));
+         float contrast=1.0;
+         if(kind==0){
+-            float2 grainT=t*float2(5.,1.27);
++            // Only the planed workshop floor has the full edge byte on Boards.
++            // 01C runs across 00C. Turn its fibres to follow the long cuts,
++            // keeping both sample sites and the original board joints.
++            bool strip=(in.params>>24)==255u;
++            float2 grainT=strip ? t.yx*float2(-.25f,.54f) : t*float2(5.,1.27);
+             float3 scratches=hi.sample(tri,grainT,1).rgb;
+             float2 fibres=hn.sample(tri,grainT,1).rg-.5;
++            // bump uses T*x - B*y. Pull the slope back through the same UV transform.
++            if(strip)fibres=fibres.yx*float2(-.54f,.25f);
+             float stain=saturate((dot(scratches,float3(.28,.55,.17))-.19)*7.);
+             c*=a.rgb/float3(.70,.49,.29);
+-            float grain=1.f-.64f*smoothstep(.00075f,.006f,footprint);
++            float grain=(strip ? .80f : 1.f)-.64f*smoothstep(.00075f,.006f,footprint);
+             c*=mix(.788f,.69f+.55f*stain,grain);
+             n.rg+=fibres*(.72f*grain);
+             // Eight joints per repeat. Spread a subpixel line over the pixel

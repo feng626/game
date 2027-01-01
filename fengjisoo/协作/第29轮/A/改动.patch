@@ -1,0 +1,74 @@
+--- a/Game/CinemaArt.cpp
++++ b/Game/CinemaArt.cpp
+@@ -88,13 +88,55 @@
+             }
+         }
+         block(v(.214,c::back+.033f,c::deck+.058f),v(4.15,.091,.14),jade,.004);
++        // Hand rewinder between the two western uprights. Work in the
++        // plane of the rail: right, up, then out towards the operator.
++        at(basis(Y,Z,X,v(c::left,-3.964f,c::deck+.269f)),[&]{
++            Mat enamel(0x30544e,Enamel,.52f,.59f,.13f),rim(0xb08d5c,WornSteel,.26f,.61f,.33f);
++            Mat film(0x382825,Solid,.31f,.47f);
++            block(v(-.187f,-.094f,-.022f),v(1.02f,.043f,.023f),beam,.004f);
++            block(v(0,-.009f,-.006f),v(.467f,.251f,.019f),enamel,.006f);
++            constexpr float pitch=.112f,full=.076f,bare=.042f;
++            for(int side:{-1,1}){
++                V hub=X*(pitch*side);
++                float radius=side<0?full:bare;
++                Mat tin=side<0?rim:iron;
++                spin(hub,{{.092f,.002f},{.092f,.007f},{.016f,.007f}},dark,20);
++                spin(hub,{{radius,.007f},{radius,.024f},{.014f,.024f}},film,20);
++                spin(hub,{{.075f,.026f},{.094f,.026f},{.094f,.032f},
++                          {.075f,.032f},{.075f,.026f}},tin,20);
++                for(int j=0;j<4;j++){
++                    V spoke=heading(.48f*side+j*pi*.5f);
++                    V center=hub+Z*.029f;
++                    this->beam(center+spoke*.013f,center+spoke*.081f,.019f,.005f,tin);
++                }
++                spin(hub,{{.020f,0},{.020f,.037f},{.016f,.041f},{.006f,.041f}},rim,12);
++            }
++            // The take-up pack is smaller. Twist the loose leader in the
++            // gap between flanges, with the ends tangent to both packs.
++            float dx=(full-bare)/(2*pitch);
++            V n=v(dx,sqrtf(1-dx*dx)),a=-X*pitch+n*full+Z*.016f,b=X*pitch+n*bare+Z*.016f;
++            V start=a-Z*.010f,stop=a+Z*.010f;
++            for(int i=1;i<=8;i++){
++                float t=i/8.f;
++                V p=mix(a,b,t),w=(Z*cosf(pi*t)+n*sinf(pi*t))*.010f;
++                quad(start,p-w,p+w,stop,i==4?end:film);
++                start=p-w;stop=p+w;
++            }
++            V axle=v(pitch,0,.044f),grip=axle+v(.039f,-.041f);
++            this->beam(axle,grip,.014f,.009f,rim);
++            rod(grip-Z*.003f,grip+Z*.015f,.0105f,wood(0xad5130,.18f),9,.012f,true);
++        });
+         for(int k=0;k<8;k++){
+             float x=-.827f+k*.25f+(k>4?1.014f:0);
+-            for(int j=0;j<2+(k%3);j++){
++            int height=2+k%3;
++            for(int j=0;j<height;j++){
+                 V p=v(x,c::back+.218,c::deck+.022f+j*.043f);
+                 cyl(p,.118,.041,j%2?night:iron,20,.003);
+-                ring(p+Z*.013,Z,.117f,.0024f,gold,19,4);
+-                cyl(p+Z*.021f,.071,.003,j%2?end:wine,16);
++                // Roll the lip on the same facets as the tin. A short buried
++                // spacer carries the next tin; only the top lid needs a label.
++                spin(p,{{.117f,.0106f},{.1194f,.013f},{.117f,.0154f}},gold,20);
++                if(j+1==height)cyl(p+Z*.021f,.071,.003,j%2?end:wine,16);
++                else rod(p+Z*.019f,p+Z*.023f,.071f,night,8);
+             }
+         }
+         // Painted arrow and loading plate on the weakened boards' long beam.
+@@ -129,6 +171,12 @@
+         }
+         for(int k:{-1,1})for(int j:{-1,1})bolts(v(k*.326,j*.316,.006f),.012f,gold);
+         streak(Z*.013f,Y*.291f,X*.212f,bulb);
++        // Crimp the ends of both lifting lines into the moving platform.
++        for(int side:{-1,1}){
++            V eye=v(.351f*side,-.217f,0);
++            block(eye-X*(.017f*side)+Z*.005f,v(.068f,.041f,.010f),dark,.0016f);
++            spin(eye,{{.0145f,.009f},{.012f,.014f},{.005f,.014f}},iron,10);
++        }
+     });
+     art.bulb=model([&]{ball(O,.023f,light,13,8);ring(O,Y,.027f,.006f,gold,16,6);});
+     art.arrow=model([&]{

@@ -1,0 +1,39 @@
+--- a/Game/Objects.cpp
++++ b/Game/Objects.cpp
+@@ -204,8 +204,34 @@
+     });
+     board=model([&]{
+         block(O,v(.559,.322,.042),old,.007);
+-        splitter(X*.279f,.027,.313,.039,8127,raw);
+-        for(int i:{-1,1})for(int j:{-1,1})bolts(v(i*.208,j*.109,.021),.008,iron);
++        // Seat the splinters on the flat cheek, inside both 7 mm bevels.
++        // The exposed end is held together by the two existing seat screws.
++        splitter(X*.279f,.027f,.307f,.027f,8127,raw);
++        Mat strap(0x546b60,WornSteel,.29f,.65f,.28f),seat(0x594438,WornSteel,.24f,.64f,.34f);
++        constexpr V2 stock[]={{-.136f,.012f},{-.125f,.022f},{-.097f,.022f},{-.072f,.014f},
++                              {.068f,.014f},{.098f,.022f},{.125f,.022f},{.136f,.012f}};
++        V a=O,b=O,fold=Z*.0013f;
++        for(size_t k=0;k<std::size(stock);k++){
++            V2 cut=stock[k];
++            V c=v(.208f-cut.y,cut.x,.02165f),d=c+X*(2.f*cut.y);
++            if(!k)quad(c-fold,d-fold,d,c,seat);
++            else{
++                quad(a,b,d,c,strap);
++                quad(a-fold,a,c,c-fold,seat);
++                quad(b,b-fold,d-fold,d,seat);
++            }
++            a=c;b=d;
++        }
++        quad(a,b,b-fold,a-fold,seat);
++        for(int i:{-1,1})for(int j:{-1,1}){
++            at(trans(v(i*.208f,j*.109f,.021f))*rz(i*.47f+j*.74f),[&]{
++                // A dark compressed seat and a shallow slot stay under the old crown.
++                spin(O,{{.017f,-.0004f},{.015f,.0009f},{.008f,.0009f}},seat,9);
++                spin(O,{{.008f,.0009f},{.007f,.00115f},{0,.00115f}},iron,9);
++                V p=Z*.00132f,u=X*.0055f,w=Y*.0012f;
++                quad(p-u-w,p+u-w,p+u+w,p-u+w,Mat(0x30251d),Z);
++            });
++        }
+         for(int k=0;k<4;k++)block(v(0,-.1609,-.008+.003*k),v(.469,.0006,.0011),old.tint(.72));
+     });
+     for(int bitten=0;bitten<4;bitten++)leg[bitten]=model([&]{

@@ -1,0 +1,36 @@
+--- a/Game/Street.cpp
++++ b/Game/Street.cpp
+@@ -356,6 +356,33 @@
+                 V p=v(-span*.43,-.38,2.041);
+                 block(p,v(.71,.122,.429),paint(0x587473),.009);
+                 letteringPanel(p-Y*.062,X*.654,Z*.351,style==2?RoadName:Keys,0x266766);
++                if(style==4&&s>0){
++                    // A cut brass blank hangs from the back lip of the east
++                    // locksmith's enamel board. Turn the hole towards the hill.
++                    V u=unit(v(.613f,.79f));
++                    at(basis(u,crossp(Z,u),Z,p+v(.024f,.056f,-.409f)),[&]{
++                        Mat brassFace(0xc89956,WornSteel,.42f,.59f,.46f);
++                        Mat edge=steel(0x775538,.71f);
++                        block(Z*.164f,v(.063f,.055f,.106f),pipe);
++                        V t=Y*.017f;
++                        auto ray=[](int i){
++                            float a=(i%12)*tau/12;
++                            return X*cosf(a)+Z*sinf(a);
++                        };
++                        for(int i=0;i<12;i++){
++                            V a=ray(i),b=ray(i+1);
++                            V l=a*.132f,r=b*.132f,h=a*.071f,k=b*.071f;
++                            quad(l-t,r-t,k-t,h-t,brassFace,-Y);
++                            quad(l+t,h+t,k+t,r+t,brassFace,Y);
++                            quad(l-t,l+t,r+t,r-t,edge);
++                            quad(h-t,k-t,k+t,h+t,edge);
++                        }
++                        block(-Z*.272f,v(.063f,.032f,.318f),brassFace);
++                        block(-Z*.157f,v(.104f,.042f,.035f),edge);
++                        block(v(.048f,0,-.322f),v(.052f,.03f,.032f),brassFace);
++                        block(v(.065f,0,-.401f),v(.091f,.03f,.051f),brassFace);
++                    });
++                }
+                 rod(p+v(.25,.038,.174),p+v(.25,.376,.23),.017,pipe);
+                 rod(p+v(-.25,.038,.174),p+v(-.25,.376,.23),.017,pipe);
+             }

@@ -1,0 +1,70 @@
+--- a/Game/Workshop.cpp
++++ b/Game/Workshop.cpp
+@@ -335,8 +335,50 @@
+         block(v(x,0,1.91),v(.029,.047,1.658),col,.003);
+         for(float z:{.229f,.83f,2.318f}) {
+             rod(v(0,0,z-.074),v(0,0,z+.074),.012,raw,12,-1,true);
+-            block(v(-side*.041,-.045,z),v(.078,.011,.056),steel(0x856240),.002);
+-            for(int i:{1,-1})at(trans(v(-side*.043,-.051,z+i*.018))*rx(pi/2),[&]{bolts(O,.0047,brass());});
++            // Fold the strap around the stile into the pin. The two lower
++            // tongues land on the rails; leave the glass above them clear.
++            bool repair=side<0&&z<.3f;
++            Mat iron(repair?0x695042:0x896645,WornSteel,.24f,.57f,.34f);
++            Mat edge(0xb18b5a,WornSteel,.24f,.49f,.42f);
++            auto p=[&](float u,float depth,float h){return v(-side*u,-depth,z+h);};
++            auto panel=[&](V a,V b,V c,V d,Mat m){
++                if(side<0)quad(a,b,c,d,m);else quad(d,c,b,a,m);
++            };
++            using Section=std::array<V,4>;
++            auto fold=[&](float u,float y,float inner,float back,float low,float high){
++                return Section{p(u,y,low),p(u,y,high),p(inner,back,high),p(inner,back,low)};
++            };
++            Section last=fold(-.0018f,.009f,.004f,.009f,-.021f,.021f);
++            auto carry=[&](Section next){
++                for(int i=0;i<4;i++){
++                    int j=(i+1)%4;
++                    panel(last[i],next[i],next[j],last[j],i==1?edge:i==3?iron.tint(.67f):iron);
++                }
++                last=next;
++            };
++            auto leaf=[&](float x,float h,float r){carry(fold(x,.049f,x,.0415f,h-r,h+r));};
++            carry(fold(-.0045f,.039f,.002f,.039f,-.025f,.025f));
++            carry(fold(.003f,.049f,.007f,.0415f,-.028f,.028f));
++            leaf(.044f,0,.028f);
++            auto screw=[&](float x,float h,float slot,Mat m){
++                at(trans(p(x,.049f,h))*rx(pi/2)*rz(slot),[&]{
++                    spin(O,{{.0068f,-.0006f},{.0054f,.002f}},m,8);
++                    V c=Z*.002f;
++                    for(int i=0;i<8;i++)
++                        tri(c,c+across(-i*tau/8)*.0054f,c+across(-(i+1)*tau/8)*.0054f,m,Z);
++                    block(c,v(.008f,.00182f,.0008f),Mat(0x412f24));
++                });
++            };
++            Mat head=steel(0xc89961,.57f);
++            screw(.026f,-.013f,-.42f*side,head);
++            screw(.027f,.013f,.81f*side,head);
++            if(z<1.f){
++                float h=(z<.3f?.257f:.853f)-z;
++                float end=repair?.181f:z<.3f?.147f:.117f;
++                leaf(.076f,h,.013f);leaf(end-.009f,h,.012f);leaf(end,h,.004f);
++                screw(end-.023f,h,repair?1.38f:.18f,repair?raw:head);
++            }else leaf(.052f,0,.019f);
++            panel(last[0],last[3],last[2],last[1],edge);
+         }
+         // Bridge the hinge barrels with a dark painted bead. Both ends
+         // finish inside the pins and turn with the right shutter.
+@@ -345,8 +387,12 @@
+         line({v(hand,-.046,.964),v(hand,-.095,.987),v(hand,-.095,1.084),v(hand,-.046,1.114)},.0106,brass(0xb98751),10);
+         for(float z:{.926f,1.094f})at(trans(v(hand,-.054,z))*rx(pi/2),[&]{bolts(O,.0051,brass());});
+         for(int k=0;k<4;k++){
+-            float xx=-side*(k+.75f)*.11;
+-            block(v(xx,-.029,.548),v(.0023,.0014,.498),wood(0x34271b));
++            // A shallow joint runs into both rails. Bury the two outer
++            // edges in the panel so no daylight shows at grazing angles.
++            V p=v(-side*(k+.75f)*.11f,-.0274f,.271f),h=Z*.568f;
++            V a=p+v(-.0021f,.0011f),b=p+v(.0013f,.0011f);
++            quad(a,p,p+h,a+h,Mat(0x2a352d));
++            quad(p,b,b+h,p+h,Mat(0x70543a));
+         }
+         Random flecks{unsigned(side+411)};
+         for(int j=0;j<146;j++){

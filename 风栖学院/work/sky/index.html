@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#091c29">
+<title>风栖学院 · 逐风之境</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='23' fill='%23102235' stroke='%23fece80' stroke-width='2'/%3E%3Cpath fill='%23fece80' d='M24 3 28 20 41 24 28 28 24 45 20 28 7 24 20 20Z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--paper:#fff7df;--gold:#f3d192;--cream:#ffe7b3;--line:#ddb07794;--abyss:#071925;--serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;--ui:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--gap:clamp(20px,2.65vw,52px)}
+*{box-sizing:border-box}
+html,body{padding:0;margin:0;width:100%;height:100%;overflow:hidden;background:var(--abyss);color:var(--paper);font:15px/1.5 var(--ui);user-select:none;-webkit-user-select:none;touch-action:none}
+button,input{font:inherit;color:inherit;outline:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button{border:0;background:none;display:inline-flex;align-items:center;justify-content:center;padding:0;white-space:nowrap;gap:10px;transition:background .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s}
+button:focus-visible,input:focus-visible{outline:2px solid #fff4b7;outline-offset:4px}
+button:active{transform:scale(.966)}
+svg{width:1.28em;height:1.28em;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+h1,h2,p{font-weight:normal;margin:0}
+#view,.layer{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{background:#98bbd1}
+#opening,#veil,#panel,#settings,#touch{display:none}
+[data-state=ready] #veil{display:block;pointer-events:none;background:linear-gradient(90deg,#041320c7 0%,#07162580 22%,transparent 56%),linear-gradient(0deg,#010e1dc2 0%,#01132845 18%,transparent 45%)}
+[data-state=ready] #opening{position:absolute;display:flex;flex-direction:column;align-items:flex-start;left:max(env(safe-area-inset-left),6.25%);top:52%;transform:translateY(-46%);text-shadow:0 2px 16px #00101f90;animation:enter .68s both}
+@keyframes enter{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+.strap{display:flex;gap:14px;align-items:center;font:600 clamp(12px,1vw,17px)/1.24 var(--serif);color:var(--gold);letter-spacing:.35em}
+.strap svg{width:68px;height:auto;fill:currentColor;stroke:none}
+h1{font:600 clamp(60px,6.3vw,126px)/1.38 var(--serif);letter-spacing:.09em;margin:.08em 0 .03em -.015em;text-shadow:0 3px 22px #050f1e66,0 1px 1px #2c231a44}
+.subtitle{display:flex;align-items:center;gap:17px;letter-spacing:.72em;color:var(--cream);font:500 clamp(17px,1.58vw,28px)/1.4 var(--serif)}
+.rule{display:block;width:clamp(50px,5.4vw,117px);height:1px;background:linear-gradient(90deg,#e5b36014,#f4d490);position:relative}
+.rule:after{content:"";position:absolute;top:-2px;right:-1px;transform:rotate(45deg);width:5px;height:5px;background:#f5d796}
+.rule:last-child{transform:rotate(180deg);margin-left:-.65em}
+.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#opening .actions{margin-top:clamp(32px,6.8vh,68px)}
+.actions button{position:relative;padding:0 24px;height:50px;letter-spacing:.08em;font:500 16px var(--ui);border:1px solid #f2d49796;border-radius:4px;background:linear-gradient(125deg,#132d40e6,#061b2be3);box-shadow:0 8px 16px #04142330}
+.actions .main{border:1px solid #ffdb8b;background:linear-gradient(110deg,#fceac2,#f5cf85 80%,#e7ba69);color:#2a2118;font-weight:600;padding:0 29px;box-shadow:0 6px 20px #1b120934,inset 0 0 0 3px #ffdc9980,inset 0 0 0 4px #86572670}
+#options{position:absolute;display:flex;align-items:center;gap:10px;right:max(var(--gap),env(safe-area-inset-right));top:max(var(--gap),env(safe-area-inset-top));transition:opacity .35s}
+.round{background:#081b29bf;border:1px solid #ecd3a474;color:#ffedc2;width:42px;height:42px;border-radius:50%;backdrop-filter:blur(8px);box-shadow:0 3px 18px #03112030}
+[data-state=play] #options{top:auto;bottom:max(var(--gap),env(safe-area-inset-bottom))}
+[data-state=play] #options.quiet:not(:hover):not(:focus-within){opacity:0}
+[data-state=play][data-mode=demo] #pause{display:inline-flex}
+body:not([data-state=play]) #pause,body:not([data-state=play]) .play,[data-state=play].clean #options,[data-state=play].clean .play,body:not([data-state=play]):not([data-state=ready]) #options{display:none!important}
+[data-state=play].clean #view{cursor:none}
+#radar{position:absolute;pointer-events:none;left:max(env(safe-area-inset-left),calc(var(--gap)*.79));top:max(env(safe-area-inset-top),calc(var(--gap)*.68));width:clamp(111px,min(12.5vw,21.7vh),224px);text-align:center;filter:drop-shadow(0 2px 8px #06142470)}
+#map{width:100%;display:block}
+#zone{display:inline-block;margin-top:4px;text-shadow:0 1px 4px #01080f,0 1px 2px #031527,0 2px 8px #031527,0 0 8px #01142085;font-size:clamp(13px,1.18vw,21px);font-weight:500;letter-spacing:.13em;color:#fff8dd}
+#instruments{position:absolute;right:max(env(safe-area-inset-right),calc(var(--gap)*.85));top:max(env(safe-area-inset-top),calc(var(--gap)*.84));width:clamp(150px,14.4vw,256px);font-variant-numeric:tabular-nums}
+.plate{background:linear-gradient(108deg,#061a20ed,#081c29c4);backdrop-filter:blur(8px);box-shadow:0 2px 12px #02131e30;border:1px solid #e0c18e80;border-radius:3px}
+#cycle{width:100%;height:2.75em;font-size:clamp(13px,1.12vw,20px);letter-spacing:.052em;gap:.73em}
+#cycle svg{color:var(--gold)}
+#speed{display:flex;align-items:center;justify-content:space-evenly;margin-top:.49em;position:relative;overflow:hidden;padding:.55em .48em .59em .3em;color:#fffdf1}
+#speed svg{stroke:var(--gold);stroke-width:1.32;width:1.43em}
+#velocity{font:400 clamp(26px,2.18vw,45px)/1.23 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;min-width:1.8em;letter-spacing:.025em;text-align:center}
+#speed small{font-size:clamp(11px,.92vw,18px);align-self:flex-end;margin-bottom:.31em;color:#e9ecdf}
+#track,#bar{position:absolute;bottom:0;left:0;height:3px}
+#track{width:100%;background:#041822}
+#bar{width:0;background:linear-gradient(90deg,#cfb77c,#fff0b2 65%,#a1faf0);box-shadow:0 -1px 7px #aaf3e798}
+#alt{font-size:clamp(12px,.99vw,18px);letter-spacing:.09em;text-align:right;padding:.39em .25em;text-shadow:0 1px 3px #001527,0 0 8px #021221,0 1px 4px #030e1e}
+#progress{position:absolute;left:50%;top:var(--gap);transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:10px 22px;white-space:nowrap;font-size:14px;letter-spacing:.08em}
+#score{font:600 19px var(--serif);color:var(--gold)}
+#time{padding-left:16px;border-left:1px solid var(--line);font:400 17px Arial;font-variant-numeric:tabular-nums}
+#hotkeys{position:absolute;pointer-events:none;bottom:var(--gap);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap;transition:opacity .53s;padding:9px 15px;border:1px solid #f5d49b42;background:#061b28c7;border-radius:5px}
+kbd{font:500 12px var(--ui);border:1px solid #e9d5b998;border-radius:4px;line-height:1;min-width:21px;text-align:center;padding:5px;color:var(--cream)}
+#hotkeys span:not(:last-child){margin-right:11px}
+#target{position:absolute;top:0;left:0;transform:translate(-50%,-50%);text-align:center;pointer-events:none;font-weight:bold;color:#fff4c0;filter:drop-shadow(0px 1px 3px #001827)}
+#needle{width:30px;height:30px;margin:auto;display:flex;align-items:center;justify-content:center}
+#needle svg{width:28px;height:28px}
+#distance{font:600 15px/1 Arial;letter-spacing:.02em;white-space:nowrap}
+#flash{position:absolute;pointer-events:none;bottom:16%;left:50%;transform:translate(-50%,-50%);color:#fff6d5;font:500 clamp(15px,1.44vw,26px) var(--serif);letter-spacing:.08em;transition:opacity .28s;text-shadow:0 1px 7px #001025,0 1px 3px #000,0 2px 15px #001329;white-space:nowrap;opacity:0}
+[data-state=paused] #panel,[data-state=finish] #panel,[data-state=settings] #settings{display:flex;align-items:center;justify-content:center;background:#03152375;backdrop-filter:blur(6px)}
+.paper{position:relative;width:min(480px,92vw);max-height:94vh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border:1px solid #b69858;box-shadow:0 32px 66px #00102082,inset 0 0 0 5px #132b3b,inset 0 0 0 6px #e2bc7038;background:linear-gradient(148deg,#18354af5,#081a2afd);padding:38px;text-align:center;border-radius:7px}
+.paper h2{font:600 31px/1.3 var(--serif);letter-spacing:.13em;color:#ffe2a0}
+.paper .actions{justify-content:center}
+.paper p{font:15px/2 var(--ui);margin:15px 0 24px}
+.paper .help{font-size:13px;color:#cee3e9}
+.paper .actions button{font-size:15px;height:44px}
+#settingsPause{color:var(--gold);font-size:14px;margin-top:22px}
+[data-state=finish] #settingsPause{display:none}
+#settings .paper{width:min(500px,94vw);padding:30px 36px}
+#settings h2{margin-bottom:23px}
+#settings .row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:11px;min-height:37px;font-size:15px}
+.row>span,.row>label{color:#ffebc8;letter-spacing:.03em;white-space:nowrap}
+.group{display:flex;flex-basis:74%;border-radius:4px}
+.group button{flex:1;font-size:14px;padding:7px 3px;border:1px solid #ffffff36;margin-left:-1px;background:#03162580;color:#d0e5eb}
+.group button:first-child{border-radius:4px 0 0 4px}
+.group button:last-child{border-radius:0 4px 4px 0}
+.group [aria-pressed=true]{background:#f4d396;color:#251e12;border-color:transparent;font-weight:600}
+.divider{border:none;border-top:1px solid #ffefcc24;margin:20px 0 14px}
+#sensitivity{width:54%;margin-left:auto;accent-color:#ffda93}
+#sensLabel{width:56px;color:#d8e4e8;text-align:right;font-size:13px}
+.check{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:14px;cursor:pointer;margin-top:13px;color:#dfeced;text-align:left}
+.check input{margin:0;appearance:none;width:36px;min-width:36px;height:20px;border:1px solid #ffffff4a;background:#040f1b;border-radius:28px}
+.check input:checked{background:#ffe4ac}
+.check input:before{content:'';display:block;width:14px;height:14px;background:#a2b2b7;border-radius:50%;margin:2px;transition:transform .2s}
+.check input:checked:before{transform:translateX(16px);background:#44392a}
+#settings .actions{margin-top:26px}
+#settingsClose{min-width:128px}
+#splash{display:grid;place-items:center;background:radial-gradient(ellipse at center,#102f41,#081726 70%);z-index:12;color:var(--gold);font:17px/1.7 var(--serif);letter-spacing:.2em}
+#splash div:after{content:'';margin-top:17px;display:block;width:100%;height:1px;background:linear-gradient(90deg,transparent,#ffe8a7,transparent);transform-origin:center;animation:pulse 1.6s infinite alternate}
+@keyframes pulse{from{transform:scaleX(.18);opacity:.36}to{transform:scaleX(1.8);opacity:1}}
+@media(hover:hover){
+ .actions button:hover,.round:hover,#cycle:hover{background:#1b3b4ee8;border-color:var(--gold);color:#fff0bf;box-shadow:0 4px 19px #060f1e57}
+ .actions .main:hover{color:#2a2118;background:#ffedc2;box-shadow:0 6px 23px #e7ad625c,inset 0 0 0 3px #ffdc9980,inset 0 0 0 4px #86572670}
+ .group [aria-pressed=false]:hover{background:#264257}
+}
+@media(max-width:1120px){
+ .actions{gap:9px}.actions button,.actions .main{padding:0 16px;height:45px;font-size:15px}
+ #hotkeys{left:var(--gap);transform:none;font-size:12px}
+ #hotkeys span:not(:last-child){margin-right:5px}
+}
+@media (max-width:830px),(max-height:560px){
+ :root{--gap:15px}
+ .actions{gap:7px}.actions button,.actions .main{padding:0 13px;height:42px;font-size:14px;gap:5px}
+ .strap{font-size:11px;gap:10px}.strap svg{width:48px}
+ h1{font-size:48px}.subtitle{font-size:14px}
+ #radar{width:88px}#zone{font-size:12px;margin-top:0}
+ #options{gap:7px}.round{height:36px;width:36px}
+ #instruments{width:119px}#cycle{font-size:12px;height:2.5em;gap:.35em}
+ #speed{padding:5px 4px 6px;font-size:12px}
+ #velocity{font-size:22px}#speed small{font-size:10px}
+ #alt{font-size:11px}
+ #progress{font-size:12px;padding:6px 12px;gap:8px}#score,#time{font-size:14px}
+ #hotkeys{display:none}#flash{font-size:14px}
+ .paper{padding:24px}.paper p{font-size:14px;margin:8px 0 15px}
+ .paper h2{font-size:26px}
+ .paper .actions button{height:40px;font-size:14px}
+ #settingsPause{margin-top:14px}
+}
+@media(pointer:coarse){
+ #hotkeys,#full{display:none!important}
+ [data-state=play] #options.quiet{opacity:.87!important}
+ #touch{position:absolute;display:flex;gap:8px;align-items:center;bottom:max(env(safe-area-inset-bottom),var(--gap));left:max(env(safe-area-inset-left),var(--gap));font-size:13px}
+ #touch button{border:1px solid #ffe8b7ce;background:#0b1e2bc7;border-radius:50%;height:52px;width:52px;padding:0;touch-action:none}
+ #touch #dash{background:#7d4817dc}
+ #touch button:active{background:#fff1b3;color:#583813}
+}
+@media(max-width:610px), (max-aspect-ratio:4/5){
+ [data-state=ready] #opening{top:auto;bottom:max(6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;width:98vw}
+ [data-state=ready] #veil{background:linear-gradient(0deg,#031021e8 0%,#08172870 27%,transparent 48%)}
+ #opening .actions{margin-top:23px;justify-content:center}
+ #opening .actions button{padding:0 12px;font-size:13px}
+ .strap{letter-spacing:.3em}
+ h1{font-size:min(13vw,65px);margin-left:.09em}
+ #radar{width:80px}#full{display:none}
+ #progress{top:105px}#mode{display:none}
+ #flash{max-width:84vw;white-space:normal;text-align:center}
+ #settings .paper{padding:22px 20px}#settings .row{font-size:13px;gap:8px}.group button{font-size:13px}
+ #options{gap:5px}
+}
+@media(max-height:420px){
+ #opening .actions{margin-top:22px}#opening .actions button{font-size:13px;height:38px;padding:0 13px}
+ #settings .paper{padding:15px 25px}
+ .paper h2{font-size:22px}#settings h2{margin-bottom:10px}
+ #settings .row{margin-top:5px;font-size:13px;min-height:29px}.group button{padding:4px 3px;font-size:12px}
+ .divider{margin:8px 0}.check{margin-top:6px;font-size:13px}#settings .actions{margin-top:12px}
+ #flash{bottom:18%}
+}
+#stick{position:absolute;pointer-events:none;left:0;top:0;transform:translate(-50%,-50%);opacity:0;border-radius:50%;border:1px solid #ffecbe96;box-shadow:0 0 18px #10213034,inset 0 0 20px #00182e52;background:#06233525;transition:opacity .14s}
+#stick i{position:absolute;left:50%;top:50%;width:31%;height:31%;background:#fff2ce91;border:1px solid #fff0b9e0;box-shadow:0 1px 12px #04142555;border-radius:50%}
+@media(max-width:610px){
+ #flash{width:92vw;max-width:92vw;letter-spacing:.035em;font-size:14px}
+}
+@media(max-width:359px){
+ #touch{gap:5px}#touch button{width:45px;height:45px}
+ .round{width:34px;height:34px}
+ #opening .actions button{padding:0 10px}
+}
+</style></head>
+<body data-state="ready">
+<canvas id="view" aria-label="风栖学院飞行场景"></canvas><div id="veil" class="layer"></div>
+<main id="opening">
+ <div class="strap"><svg viewBox="0 0 90 42"><path d="M45 0 49 15 61 21 49 25 45 42 41 25 29 21 41 15Z M0 7 37 15 31 18 10 15Z M12 19 27 21 37 27 20 25Z M25 29 38 30 40 36Z M90 7 53 15 59 18 80 15Z M78 19 63 21 53 27 70 25Z M65 29 52 30 50 36Z"/></svg>WINDMERE</div>
+ <h1>风栖学院</h1>
+ <div class="subtitle"><i class="rule"></i>逐风之境<i class="rule"></i></div>
+ <div class="actions">
+  <button class="main" id="free"><svg viewBox="0 0 24 24"><path d="M2 13 22 3 14 22l-3-7Zm9 2L22 3"/></svg>自由飞行</button>
+  <button id="demo"><svg viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>观看演示</button>
+  <button id="race">星环试炼</button>
+ </div>
+</main>
+<div id="radar" class="play"><canvas width="360" height="360" id="map"></canvas><span id="zone">风栖湖</span></div>
+<div id="progress" class="play plate"><span id="mode"></span><b id="score"></b><div id="time"></div></div>
+<div id="instruments" class="play">
+ <button id="cycle" class="plate" aria-label="切换光照" title="切换光照 (T)"><svg viewBox="0 0 24 24"><path d="M12 1 14.3 9.6 21 12 14.3 14.4 12 23 9.7 14.4 3 12 9.7 9.6Z"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg><span id="daylight"></span></button>
+ <div id="speed" class="plate"><svg viewBox="0 0 24 24"><path d="M4 5l3 7-3 7 M10 5l3 7-3 7 M16 5l3 7-3 7"/></svg><span id="velocity">0</span><small>km/h</small><div id="track"><div id="bar"></div></div></div>
+ <div id="alt"></div>
+</div>
+<div id="options">
+ <button class="round" id="sound" title="开启音效 (M)" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button class="round" id="full" title="全屏 (F)" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+ <button class="round" id="optionsBtn" title="飞行设置" aria-label="飞行设置"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+ <button class="round" id="pause" title="暂停 (P)" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M9 6v12m6-12v12" stroke-width="3"/></svg></button>
+</div>
+<div id="hotkeys" class="play"></div>
+<div id="touch" class="play"><button id="dash">冲刺</button><button id="brake">刹车</button><button id="reset">复位</button></div>
+<div id="target" class="play"><div id="needle"></div><div id="distance"></div></div>
+<div id="stick" class="play"><i></i></div>
+<div id="flash" class="play" aria-live="polite"></div>
+<div class="layer" id="panel"><section class="paper"><h2 id="heading"></h2><p id="message"></p><div class="actions"><button class="main" id="continue">继续飞行</button><button id="home">返回首页</button></div><button id="settingsPause">飞行设置</button></section></div>
+<div class="layer" id="settings">
+ <section class="paper">
+  <h2>飞行设置</h2>
+  <div class="row"><span>光照</span><div id="timeChoice" class="group"></div></div>
+  <div class="row"><span>画质</span><div id="detailChoice" class="group"></div></div>
+  <div class="row"><span>跟随镜头</span><div id="viewChoice" class="group"></div></div>
+  <hr class="divider">
+  <div class="row"><label for="sensitivity">转向灵敏度</label><input id="sensitivity" type="range" min=".55" max="1.45" step=".05" value="1"><span id="sensLabel"></span></div>
+  <label class="check">试炼时辅助对准星环<input id="assist" type="checkbox"></label>
+  <label class="check">减小镜头倾斜与冲刺模糊<input id="calm" type="checkbox"></label>
+  <label class="check">反转上下方向键和拖动方向<input id="invert" type="checkbox"></label>
+  <div class="actions"><button class="main" id="settingsClose">完成</button><button id="toHome">返回首页</button></div>
+ </section>
+</div>
+<div class="layer" id="splash"><div>正在展开风栖学院地图</div></div>
+<script>window.addEventListener('error',function(){const s=document.getElementById('splash');if(s)s.textContent='无法加载 3D 场景，请使用支持 WebGL 2 的浏览器并开启硬件加速。'})</script>
+<script>/*GAME*/</script>
+</body></html>
