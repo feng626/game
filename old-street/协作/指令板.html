@@ -48,7 +48,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);margin:22px 0;padding-
 </style></head><body>
 <main><div class="head"><div class="identity"><div class="stamp" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><path fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="3" d="M6 7l20-1-1 18-18 1z"/><circle cx="25" cy="12" r="3.5" fill="#ad4027"/><circle cx="25" cy="17.5" r="3" fill="#ad4027"/></svg></div><strong>一口老街</strong><span>会话指令板</span></div>
 <a href="分工.md">分工和资料清单 ↗</a></div>
-<div class="hero"><header><small>基础分工示例 · 四个会话</small><h1>分头打磨同一段游戏</h1><p>在 fengjisoo 项目新开三个会话，分别发 A、B、C。最后回到原会话发 D。</p></header>
+<div class="hero"><header><small>基础分工示例 · 四个会话</small><h1>分头打磨同一段游戏</h1><p>在 old-street 项目新开三个会话，分别发 A、B、C。最后回到原会话发 D。</p></header>
 <figure><img src="../design/02-threshold.png" alt="一口老街走出修理铺的设计图"><figcaption>概念图 · 门槛</figcaption></figure></div>
 <noscript>请打开上面的《分工和资料清单》，手动复制四条指令。</noscript>
 <section aria-label="配置本轮"><label>轮次<input id="round" min="1" max="999" type="number" value="101" step="1" required></label>
@@ -85,7 +85,7 @@ footer{border-top:1px solid var(--line);color:var(--soft);margin:22px 0;padding-
 <script>
 const root=location.protocol==="file:"
   ? decodeURIComponent(new URL("../",location.href).pathname).replace(/\/$/,"")
-  : "fengjisoo";
+  : "old-street";
 const jobs={"A":"用我给的两段视频对照本作实机，找出最影响判断的画面差距，动手改进场景美术。请标注视频时间点，给出三个同机位对比方法。","B":"打开分工文件里的 Bite Size Town 网页试玩，亲手比较点按与按住、正面与擦边、成长前后的反馈，据此改进本作的咬合和破坏。网页不可玩时用视频补充，明确记录哪些没有亲测。","C":"对照本作实机画面、参考视频和现有镜头代码，改进移动与视角变化。保留玩家对镜头的控制，让场景参照物帮助玩家感知体型。给出一条常规路线和一条极端操作的复现步骤。","D":"检查三个交接和对应的代码差异，核对基线，择优合入并解决冲突。实测、修复并复测，给我一份简短的前后对比、尚未解决的问题、可以亲手试的三个动作和最新版启动入口。"};
 const round=document.querySelector('#round'),goal=document.querySelector('#goal'),notice=document.querySelector('#status');
 const buttons=Array.from(document.querySelectorAll('button[data-key]'));

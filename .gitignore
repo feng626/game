@@ -9,19 +9,19 @@ __pycache__/
 !.env.example
 
 # Only keep the web release, dependency manifests and licenses from .work.
-/fengjisoo/.work/**
-!/fengjisoo/.work/weblab/
-!/fengjisoo/.work/weblab/npm/
-!/fengjisoo/.work/weblab/slang/
-!/fengjisoo/.work/weblab/toolchain/
-!/fengjisoo/.work/weblab/toolchain/emscripten/
-!/fengjisoo/.work/weblab/transfer/
-!/fengjisoo/.work/weblab/npm/package.json
-!/fengjisoo/.work/weblab/npm/package-lock.json
-!/fengjisoo/.work/weblab/slang/LICENSE
-!/fengjisoo/.work/weblab/toolchain/emscripten/LICENSE
-!/fengjisoo/.work/weblab/transfer/play.zip
+/old-street/.work/**
+!/old-street/.work/weblab/
+!/old-street/.work/weblab/npm/
+!/old-street/.work/weblab/slang/
+!/old-street/.work/weblab/toolchain/
+!/old-street/.work/weblab/toolchain/emscripten/
+!/old-street/.work/weblab/transfer/
+!/old-street/.work/weblab/npm/package.json
+!/old-street/.work/weblab/npm/package-lock.json
+!/old-street/.work/weblab/slang/LICENSE
+!/old-street/.work/weblab/toolchain/emscripten/LICENSE
+!/old-street/.work/weblab/transfer/play.zip
 
 # Flight test captures
-/风栖学院/work/atlas/suzhou/stills/
-/风栖学院/work/atlas/suzhou/local/*.mp4
+/windmere-flight/work/atlas/suzhou/stills/
+/windmere-flight/work/atlas/suzhou/local/*.mp4
